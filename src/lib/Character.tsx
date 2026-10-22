@@ -8,7 +8,7 @@ import React, {useId} from 'react';
  * ===================================================================== */
 
 export type Expr = 'neutral' | 'sleepy' | 'surprised' | 'sly' | 'happy' | 'annoyed' | 'excited' | 'worried' | 'asleep' | 'rem';
-export type Who = 'max' | 'worsley' | 'gaia' | 'darwin' | 'nora' | 'neuro';
+export type Who = 'max' | 'worsley' | 'gaia' | 'darwin' | 'nora' | 'neuro' | 'judge' | 'lawyer' | 'bishop' | 'villager';
 
 export const OUT = '#3a2216';
 const SKIN = '#f7d8bb';
@@ -53,7 +53,27 @@ export type CharProps = {
   walk?: number; // fase della camminata in radianti (undefined = fermo): gambe alternate, braccia che oscillano, rimbalzo
   mouthOpen?: number; // 0..1 bocca che parla (sovrascrive la bocca dell'espressione)
   back?: boolean; // visto di spalle (per orbite e camminate "in avanti")
+  side?: number; // vista di 3/4-profilo per camminare di lato: 1 verso destra, -1 verso sinistra (con walk = ciclo del passo vero)
 };
+
+/* ---------------------------------------------------------------- CICLO DEL PASSO (vista di profilo)
+ * Pose chiave: contatto (fase 0 e π, corpo in basso), appoggio, passaggio (π/2 e 3π/2, corpo in alto), spinta.
+ * In appoggio il piede resta fermo a terra mentre il corpo avanza: il piede scorre all'indietro rispetto al corpo
+ * alla stessa velocità con cui il personaggio trasla → usare stepX() per spostare il personaggio. */
+export const STRIDE = 150; // lunghezza del passo (px, scala 1)
+const THIGH = 100;
+const SHIN = 100;
+/** Spostamento orizzontale coerente col passo: fase = 2π·f·t → velocità = 2·STRIDE·f. */
+export const stepX = (seconds: number, f: number, s = 1) => seconds * 2 * STRIDE * f * s;
+/** Fase del passo per una camminata a f cicli al secondo. */
+export const stepPhase = (seconds: number, f: number) => seconds * Math.PI * 2 * f;
+const sideFoot = (p: number) => {
+  const q = ((p % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  if (q < Math.PI) return {x: (STRIDE / 2) * Math.cos(q), y: 0, swing: 0}; // appoggio: piede fermo nel mondo
+  const k = (q - Math.PI) / Math.PI; // slancio: il piede si stacca, passa sotto il corpo e torna avanti
+  return {x: -(STRIDE / 2) * Math.cos(Math.PI * k), y: -Math.sin(Math.PI * k) * 46, swing: Math.sin(Math.PI * k)};
+};
+const sideBounce = (ph: number) => 6 - Math.pow(Math.sin(ph), 2) * 14; // giù al contatto, su al passaggio (2 volte per ciclo)
 
 const ang = (deg: number) => (deg * Math.PI) / 180;
 
@@ -193,11 +213,19 @@ const LOOKS: Record<Who, {body: string; brow: string; browW: number; shirt?: str
   darwin: {body: 'darwin', brow: '#f4f1ea', browW: 24},
   nora: {body: 'nora', brow: '#1a1414', browW: 15},
   neuro: {body: 'neuro', brow: '#9c3a63', browW: 17},
+  judge: {body: 'judge', brow: '#d9d4cc', browW: 22},
+  lawyer: {body: 'lawyer', brow: '#2a1a12', browW: 18},
+  bishop: {body: 'bishop', brow: '#cfc8bb', browW: 20},
+  villager: {body: 'villager', brow: '#4a2c16', browW: 16},
 };
+/** Colori dei vestiti medievali: [chiaro, base, ombra]. */
+const ROBES: Record<string, [string, string, string]> = {judge: ['#b02a2a', '#8e1b1b', '#6a1212'], lawyer: ['#2c2c36', '#1d1d24', '#121217'], bishop: ['#ffffff', '#efeae0', '#d6cfc0'], villager: ['#8a6a4a', '#73563a', '#5a422c']};
 
 export const Character: React.FC<CharProps> = ({
-  who, expr, look = 0, lookY = 0, tilt = 0, armL = 0, armR = 0, legSwing = 0, blink = false, xray = false, eyeGlow = 0, electrodes = false, bodyless = false, walk, mouthOpen, back = false,
+  who, expr, look: look0, lookY = 0, tilt = 0, armL = 0, armR = 0, legSwing = 0, blink = false, xray = false, eyeGlow = 0, electrodes = false, bodyless = false, walk, mouthOpen, back = false, side,
 }) => {
+  const sv = side && !back ? Math.sign(side) : 0; // vista di profilo
+  const look = look0 ?? sv * 0.8;
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const f = FACES[expr];
   const eye: EyeKind = blink && (f.eye === 'dot' || f.eye === 'half' || f.eye === 'O') ? 'closed' : f.eye;
@@ -211,8 +239,54 @@ export const Character: React.FC<CharProps> = ({
   // camminata: gambe alternate, braccia in controfase, piccolo rimbalzo del corpo
   const walking = walk !== undefined;
   const ph = walk ?? 0;
-  const bounce = walking ? -Math.abs(Math.sin(ph)) * 14 : 0;
-  const swingA = walking ? Math.sin(ph) * 26 : 0;
+  const bounce = walking ? (sv ? sideBounce(ph) : -Math.abs(Math.sin(ph)) * 14) : 0;
+  const swingA = walking && !sv ? Math.sin(ph) * 26 : 0;
+  // profilo: gamba a due segmenti (anca → ginocchio → piede) con il ginocchio che si piega in avanti
+  const sideLeg = (off: number, far: boolean) => {
+    const ft = walking ? sideFoot(ph + off) : {x: 0, y: 0, swing: 0};
+    const hx = sv * (far ? -8 : 8);
+    const hy = -186 + bounce;
+    const fx = sv * ft.x;
+    const fy = ft.y;
+    let dx = fx - hx;
+    let dy = fy - hy;
+    let d = Math.hypot(dx, dy);
+    const maxD = THIGH + SHIN - 2;
+    if (d > maxD) {
+      dx *= maxD / d;
+      dy *= maxD / d;
+      d = maxD;
+    }
+    const h = Math.sqrt(Math.max(0, THIGH * THIGH - (d / 2) * (d / 2)));
+    // normale alla linea anca-piede, orientata verso la direzione di marcia
+    const nx = -dy / d;
+    const ny = dx / d;
+    const sgn = nx * sv >= 0 ? 1 : -1;
+    const kx = hx + dx / 2 + nx * h * sgn;
+    const ky = hy + dy / 2 + ny * h * sgn;
+    const ex = hx + dx;
+    const ey = hy + dy;
+    const toe = ang(ft.swing * 32);
+    const col = far ? (xray ? line : '#5a3426') : line;
+    return (
+      <g key={off}>
+        <path d={`M ${hx} ${hy} L ${kx} ${ky} L ${ex} ${ey}`} stroke={col} strokeWidth={11} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <path d={`M ${ex - sv * 4} ${ey} L ${ex + sv * Math.cos(toe) * 30} ${ey + Math.sin(toe) * 30}`} stroke={col} strokeWidth={13} strokeLinecap="round" fill="none" />
+      </g>
+    );
+  };
+  // profilo: braccia avanti e indietro in opposizione alla gamba dello stesso lato
+  const sideArm = (off: number, far: boolean) => {
+    const sx = sv * (far ? -10 : 10);
+    const sy = -418 + bounce;
+    const a = ang(walking ? -28 * Math.cos(ph + off) : 0) * sv;
+    const L = 210;
+    const ex = sx + Math.sin(a) * L;
+    const ey = sy + Math.cos(a) * L;
+    const mx = (sx + ex) / 2 + sv * 12;
+    const my = (sy + ey) / 2;
+    return <path key={off} d={`M ${sx} ${sy} Q ${mx} ${my} ${ex} ${ey}`} stroke={far ? (xray ? line : '#5a3426') : line} strokeWidth={11} strokeLinecap="round" fill="none" />;
+  };
 
   // braccia: dalla spalla, angolo dal riposo (18° verso l'esterno), leggera curva
   const arm = (side: number, extra: number) => {
@@ -283,6 +357,13 @@ export const Character: React.FC<CharProps> = ({
           <stop offset="65%" stopColor="#f99ab9" />
           <stop offset="100%" stopColor="#e7779d" />
         </radialGradient>
+        {Object.entries(ROBES).map(([k, c]) => (
+          <linearGradient key={k} id={`${k}${uid}`} x1="0" x2="1" y1="0" y2="0.3">
+            <stop offset="0%" stopColor={c[0]} />
+            <stop offset="60%" stopColor={c[1]} />
+            <stop offset="100%" stopColor={c[2]} />
+          </linearGradient>
+        ))}
         <radialGradient id="eyeGlowGrad">
           <stop offset="0%" stopColor="#fff7a0" stopOpacity={1} />
           <stop offset="45%" stopColor="#ffd84a" stopOpacity={0.55} />
@@ -296,9 +377,19 @@ export const Character: React.FC<CharProps> = ({
 
       {!bodyless && (
         <g>
-          {leg(-1)}
-          {leg(1)}
-          <g transform={`translate(0 ${bounce})`}>
+          {sv ? (
+            <>
+              {sideArm(Math.PI, true)}
+              {sideLeg(Math.PI, true)}
+              {sideLeg(0, false)}
+            </>
+          ) : (
+            <>
+              {leg(-1)}
+              {leg(1)}
+            </>
+          )}
+          <g transform={`translate(0 ${bounce})${sv ? ` translate(${sv * 6} 0) scale(0.84 1)` : ''}`}>
           {/* cappuccio sulle spalle (Max) */}
           {isMax && !xray && <ellipse cx={0} cy={-446} rx={104} ry={34} fill="#3d6f48" stroke={line} strokeWidth={9} />}
           <path d={bean} fill={bodyFill} stroke={line} strokeWidth={10} strokeLinejoin="round" />
@@ -311,6 +402,10 @@ export const Character: React.FC<CharProps> = ({
               {[-280, -240, -200].map((y) => <circle key={y} cx={0} cy={y} r={7} fill="#1a1210" />)}
             </g>
           )}
+          {who === 'judge' && !xray && !back && <path d="M -30 -452 L 0 -410 L 30 -452 Z M -12 -420 L -12 -360 M 12 -420 L 12 -360" fill="#fffaf0" stroke="#fffaf0" strokeWidth={10} strokeLinecap="round" />}
+          {who === 'lawyer' && !xray && !back && <path d="M -16 -440 L -20 -380 L -4 -380 Z M 16 -440 L 20 -380 L 4 -380 Z" fill="#fffaf0" stroke={line} strokeWidth={4} />}
+          {who === 'bishop' && !xray && !back && <path d="M 0 -420 L 0 -250 M -50 -360 L 50 -360" stroke="#d4a72c" strokeWidth={18} strokeLinecap="round" />}
+          {who === 'villager' && !xray && !back && <path d="M -110 -300 L 110 -300" stroke="#4a3622" strokeWidth={16} />}
           {who === 'nora' && !xray && !back && (
             <g>
               <path d="M -38 -452 L 0 -392 L 38 -452 Z" fill="#6E4BA8" stroke={line} strokeWidth={6} strokeLinejoin="round" />
@@ -338,8 +433,14 @@ export const Character: React.FC<CharProps> = ({
             </g>
           )}
           </g>
-          {arm(-1, armL)}
-          {arm(1, armR)}
+          {sv ? (
+            sideArm(0, false)
+          ) : (
+            <>
+              {arm(-1, armL)}
+              {arm(1, armR)}
+            </>
+          )}
         </g>
       )}
 
@@ -419,7 +520,28 @@ export const Character: React.FC<CharProps> = ({
             </g>
           )}
           {who === 'nora' && <path d={noraFront} fill={hairFill} stroke={line} strokeWidth={10} strokeLinejoin="round" />}
+          {who === 'judge' && !xray && (
+            <g>
+              {darwinTufts.map((d, i) => <path key={i} d={d} fill="#e9e4da" stroke={line} strokeWidth={8} strokeLinejoin="round" />)}
+              <path d="M -150 -90 Q -150 -200 0 -205 Q 150 -200 150 -90 Q 0 -125 -150 -90 Z" fill="#1a1414" stroke={line} strokeWidth={9} strokeLinejoin="round" />
+              <path d="M -150 -92 Q 0 -126 150 -92" stroke="#b08a2a" strokeWidth={10} fill="none" />
+            </g>
+          )}
+          {who === 'lawyer' && !xray && (
+            <g>
+              <path d="M -140 -100 L -120 -200 L 120 -200 L 140 -100 Q 0 -130 -140 -100 Z" fill="#141418" stroke={line} strokeWidth={9} strokeLinejoin="round" />
+              <path d="M -150 40 C -150 150 -80 200 0 205 C 80 200 150 150 150 40 C 120 90 80 96 0 92 C -80 96 -120 90 -150 40 Z" fill="#3a2418" stroke={line} strokeWidth={8} strokeLinejoin="round" />
+            </g>
+          )}
+          {who === 'bishop' && !xray && (
+            <g>
+              <path d="M -120 -110 L -96 -280 Q 0 -360 96 -280 L 120 -110 Q 0 -140 -120 -110 Z" fill="#f4efe4" stroke={line} strokeWidth={9} strokeLinejoin="round" />
+              <path d="M 0 -310 L 0 -130 M -50 -220 L 50 -220" stroke="#d4a72c" strokeWidth={14} strokeLinecap="round" />
+            </g>
+          )}
+          {who === 'villager' && !xray && <path d="M -175 30 C -200 -150 -60 -230 40 -215 C 160 -200 205 -110 175 30 C 150 -60 110 -110 0 -112 C -110 -110 -150 -60 -175 30 Z" fill="#5a422c" stroke={line} strokeWidth={10} strokeLinejoin="round" />}
           {who === 'darwin' && !xray && <path d="M -60 -130 Q -20 -150 30 -138" stroke="#fff6ea" strokeWidth={10} fill="none" strokeLinecap="round" opacity={0.7} />}
+          <g transform={`translate(${sv * 44} 0)`}>
           {/* guance */}
           {!xray && (
             <g opacity={0.28}>
@@ -459,6 +581,7 @@ export const Character: React.FC<CharProps> = ({
             )}
           </g>
           {f.sweat && !xray && <path d="M 132 -50 Q 146 -24 140 -12 Q 132 0 122 -10 Q 116 -22 132 -50 Z" fill="#8fd3ff" stroke={line} strokeWidth={5} />}
+          </g>
           {electrodes && (
             <g>
               {[[-70, -120, '#e94b3c'], [0, -140, '#3b82f6'], [70, -118, '#f2c94c'], [-120, -60, '#3b82f6'], [120, -58, '#e94b3c']].map(([x, y, c], i) => (

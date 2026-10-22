@@ -6,9 +6,11 @@ import path from 'node:path';
 const [id, ...rest] = process.argv.slice(2);
 const frames = rest.map(Number);
 const serveUrl = await bundle({entryPoint: path.resolve('src/index.ts')});
-const composition = await selectComposition({serveUrl, id});
+// stills: true → le composition possono saltare l'audio (i fotogrammi non ne hanno bisogno, e gli SFX possono non esistere ancora)
+const inputProps = {stills: true};
+const composition = await selectComposition({serveUrl, id, inputProps});
 for (const frame of frames) {
   const t0 = Date.now();
-  await renderStill({composition, serveUrl, frame, output: `out/${id}/stills/f${String(frame).padStart(5, '0')}.jpg`, imageFormat: 'jpeg', jpegQuality: 85, logLevel: 'error'});
+  await renderStill({composition, serveUrl, frame, inputProps, output: `out/${id}/stills/f${String(frame).padStart(5, '0')}.jpg`, imageFormat: 'jpeg', jpegQuality: 85, logLevel: 'error'});
   console.log('ok', frame, `${Date.now() - t0} ms`);
 }

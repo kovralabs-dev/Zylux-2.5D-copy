@@ -5,6 +5,7 @@ Questa repository è il **template collaudato** per creare Short verticali YouTu
 Short realizzati:
 - **"Clock Dream"** (`src/videos/clock-dream`): 51 s, il trucco dell'orologio per i sogni lucidi e la storia di Alan Worsley (1975). Consegnato e approvato. Camera 2D con parallasse.
 - **"Walk in Circles"** (`src/videos/walk-circles`): 48,6 s, camminare sblocca le idee (studio di Stanford 2014, Darwin e il suo Sandwalk). Cast nuovo (Gaia, Darwin, Neuro, Max) e **SFX v2**. L'utente ha chiesto: personaggi diversi, transizioni nuove e dinamiche, camera con cambi di prospettiva, effetti sonori nuovi e di qualità più alta, e soprattutto **un MIX: la base resta 2.5D (scenografie dipinte con parallasse, `World2D`), con solo qualche scena in 3D vero (`Stage3D`) come momento speciale**. Una prima versione tutta in 3D è stata scartata. In questo video il 3D è usato per 5 momenti: gru dall'alto sul cerchio, orbita sul tapis roulant, giri dall'alto con la pietra in camera, esplosione di idee verso lo spettatore e finale "forward".
+- **"The Pig on Trial"** (`src/videos/pig-trial`): 52,6 s, il processo al maiale di Falaise (1386), i processi agli animali in Europa, l'avvocato Chassenée che difende i ratti, la scomunica degli insetti; gioco di parole finale "grilled… by a judge". Prima storia medievale: cast nuovo (il maiale, il giudice, l'avvocato, il vescovo, i popolani, ratti, gatti, insetti), luce "marchio" = lanterna a olio. Base 2.5D + 4 momenti 3D (volo nell'aula fino al giudice, gru sulla folla in piazza, carrellata bassa nella strada dei gatti, orbita sul banco degli imputati). Transizioni nuove: sigillo di ceralacca, pergamena che si srotola, portone della chiesa. Prima applicazione del nuovo ciclo del passo (vista di profilo `side`, trotto del maiale con zampe ferme a terra). Audio: SFX medievali nuovi in `gen_sfx_v2.py` e musica `tools/music/pig_trial.py` (Re dorico, liuto, bordone, tamburo a cornice).
 
 **Formato separato dagli altri:** i documentari 16:9 stile noir (es. "The Demon Core") stanno nella repo `video-studio` e hanno regole diverse (foto d'archivio in B/N, musica -8 dB, colori noir). **Non mescolare le regole dei due formati.**
 
@@ -23,8 +24,18 @@ Short realizzati:
 ## Struttura
 ```
 src/lib/                  componenti riutilizzabili dello stile
-  Character.tsx           personaggi 2D: Max, Gaia, Dott.ssa Nora, Neuro, Darwin (il "Barone" con la barba), Worsley;
-                          10 espressioni, sguardo, camminata (walk = fase), bocca che parla, vista di spalle (back), raggi X
+  Character.tsx           personaggi 2D: Max, Gaia, Dott.ssa Nora, Neuro, Darwin (il "Barone" con la barba), Worsley,
+                          e i medievali: giudice, avvocato, vescovo, popolano;
+                          10 espressioni, sguardo, camminata (walk = fase), bocca che parla, vista di spalle (back), raggi X;
+                          `side` = vista di 3/4-profilo con ciclo del passo vero (contatto, appoggio, passaggio, spinta: piede
+                          fermo a terra, ginocchio in avanti, braccia opposte, testa su e giù 2 volte per ciclo). Per spostare
+                          il personaggio senza farlo scivolare usa stepX(secondi, f, scala) con walk = stepPhase(secondi, f)
+  Animals.tsx             animali di profilo: maiale (6 espressioni, vestiti a strati 0–3, trotto con zampe ferme: trotX),
+                          ratto, gatto seduto, insetto
+  propsMedieval.tsx       set medievali: aula (muro di pietra, banco del giudice, banco degli imputati, martelletto, candele,
+                          lanterna con cono), cella con sbarre, città di Falaise con insegna e stendardo, pergamene, mappa
+                          d'Europa (contorni lon/lat), chiesa con vetrata e portone, pulpito, scopa, libro, targhetta, stendardi,
+                          folla in controluce, "puf"; per i piani 3D: muro, lanterna, torcia, selciato, case a graticcio, strada
   World2D.tsx             mondo 2.5D: livelli a profondità diverse (parallasse), camera 2D, DOF, vertigine (zoomMul): il look BASE
   Stage3D.tsx             palco 3D a teatrino di carta (solo per i momenti speciali): Plane nello spazio (pavimenti rx=90, pareti, cartonati billboard),
                           camera vera in 3D (lookAt, orbit, cam3At: gru, orbite, dolly zoom, carrellate)
@@ -34,7 +45,7 @@ src/lib/                  componenti riutilizzabili dello stile
                           calendario, cartellina, nuvola del sogno, catene, lavagna, marcatempo, bokeh, shockwave…
   kit.ts                  camera (camAt/camTransform con parallasse), snapAt, blinkAt, bob, FPS = 30
   fonts.ts                Montserrat ExtraBold (sottotitoli), Permanent Marker, Caveat, Oswald (locali)
-  CharSheet.tsx           foglio di controllo dei personaggi (composition "char-sheet")
+  CharSheet.tsx           fogli di controllo dei personaggi (composition "char-sheet") e del cast medievale/animali/camminata ("med-sheet")
 src/videos/<id>/          un video per cartella (id = id della composition in src/Root.tsx)
   script.txt              testo della voce
   data/words.json         tempi di ogni parola (tools/transcribe.py)
@@ -55,7 +66,7 @@ Ambiente: `npm install` e `python3 -m venv .venv && .venv/bin/pip install faster
 4. Lista scene (una riga per frase: personaggio + espressione, luogo, metafora visiva, camera, transizione) → riscrivi `cues.ts`, `Scenes.tsx` e il montaggio `SEGS`. Registra la composition in `src/Root.tsx`.
 5. `node tools/export_cues.mjs <id>` e poi la musica: copia `tools/music/clock_dream.py` → `tools/music/<id>.py` e riscrivi solo la sezione COMPOSIZIONE (strumenti, mix e normalizzazione restano).
 6. Effetti nuovi, se servono: aggiungili a `tools/gen_sfx_v2.py` (sintesi fisica: impulsi + risonanze modali + grani, stanza con prime riflessioni, varianti casuali, loop senza giunture) e ricrea con `.venv/bin/python tools/gen_sfx_v2.py`. `tools/gen_sfx.py` contiene i primi effetti, più semplici.
-7. **Fotogrammi di controllo PRIMA del render:** `node tools/stills.mjs <id> 0 150 …`. Guardali (tile con ffmpeg) e correggi.
+7. **Fotogrammi di controllo PRIMA del render:** `node tools/stills.mjs <id> 0 150 …`. Guardali (tile con ffmpeg) e correggi. Lo script passa `inputProps.stills = true`: nel montaggio salta il `<Soundtrack />` (`{!getInputProps().stills && <Soundtrack />}`), così i fotogrammi funzionano anche prima che esistano gli SFX. Controlla sempre che i sottotitoli (a ~1180 px) non coprano volti o scritte nel mondo.
 8. Render + master: `(setsid nohup sh tools/render.sh <id> > out/<id>/render.log 2>&1 &)`. Produce `out/<id>/<id>-short.mp4`.
 9. Pacchetto CapCut: `node tools/export_audio_plan.mjs <id> && .venv/bin/python tools/stems.py <id>` → `out/<id>/<id>-capcut.zip`.
 10. Invia MP4 e zip, poi committa.
@@ -73,6 +84,7 @@ Ambiente: `npm install` e `python3 -m venv .venv && .venv/bin/pip install faster
 - **Audio:** voce ≈ -20 LUFS. Musica originale composta sui cue, ~20 dB sotto la voce, con ducking (attacco 150 ms, rilascio 800 ms) e silenzi netti prima dei climax. Whoosh su ogni transizione, effetti normalizzati in loudness. **Vietato il suono "campanella / TIIINNN"**: niente toni puri acuti e lunghi. Master a -14 LUFS, -1 dBTP.
 
 ## Feedback dell'utente su "Walk in Circles" (da migliorare nel prossimo video)
+Stato: la camminata è stata rifatta in "The Pig on Trial" (vista di profilo `side` + `stepX`, trotto del maiale con `trotX`). Il tapis roulant 3D vero è ancora da fare se servirà di nuovo.
 Video giudicato buono nel complesso e tenuto così, ma:
 - **Camminata fatta male:** non è un vero ciclo del passo. I piedi non si piantano (il personaggio scivola), le gambe si alzano a curva e le braccia oscillano verso l'esterno invece che avanti e indietro. → Serve un ciclo con le pose chiave (contatto, appoggio, passaggio, spinta): ginocchia che si piegano, piede fermo a terra mentre il corpo avanza (velocità di traslazione = lunghezza del passo × cadenza), braccia in opposizione alle gambe, testa che sale e scende due volte per ciclo. Aggiungere una **vista di profilo** ai personaggi per le camminate.
 - **Tapis roulant fatto male, e anche il movimento di Gaia sopra:** era un disegno piatto sempre rivolto alla camera, con Gaia che ci "fluttuava" sopra. → Costruirlo come oggetto 3D vero (pedana, nastro, montanti, console su più piani che ruotano con la camera), con il nastro che scorre alla velocità del passo e i piedi sincronizzati e poggiati sul nastro.

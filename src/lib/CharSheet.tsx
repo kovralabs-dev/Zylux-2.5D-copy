@@ -1,5 +1,6 @@
 import React from 'react';
-import {AbsoluteFill} from 'remotion';
+import {AbsoluteFill, useCurrentFrame} from 'remotion';
+import {Bug, Cat, Pig, PigExpr, Rat} from './Animals';
 import {Character, Expr, Who} from './Character';
 
 /* Foglio di controllo dei personaggi (composition "char-sheet"): pose intere, camminata ed espressioni. */
@@ -28,3 +29,37 @@ export const CharSheet: React.FC = () => (
     </svg>
   </AbsoluteFill>
 );
+
+/* Foglio di controllo del cast medievale e degli animali (composition "med-sheet"; il frame fa avanzare il trotto). */
+export const MedSheet: React.FC = () => {
+  const f = useCurrentFrame();
+  const ph = (f / 30) * Math.PI * 2 * 1.6;
+  return (
+    <AbsoluteFill style={{background: '#efe7da'}}>
+      <svg width={1080} height={1920} viewBox="0 0 1080 1920">
+        {(['judge', 'lawyer', 'bishop', 'villager'] as Who[]).map((w, i) => (
+          <g key={w} transform={`translate(${150 + i * 260} 720) scale(0.4)`}>
+            <Character who={w} expr={i % 2 ? 'sly' : 'neutral'} />
+          </g>
+        ))}
+        {[0, 1, 2, 3].map((k) => (
+          <g key={k} transform={`translate(${140 + k * 250} 260) scale(0.36)`}>
+            <line x1={-300} x2={300} y1={0} y2={0} stroke="#999" strokeWidth={4} />
+            <Character who={(['lawyer', 'judge', 'villager', 'max'] as Who[])[k]} expr="neutral" walk={ph + (k * Math.PI) / 2} side={k === 3 ? -1 : 1} />
+          </g>
+        ))}
+        {(['neutral', 'worried', 'surprised', 'happy', 'sly', 'scared'] as PigExpr[]).map((e, i) => (
+          <g key={e} transform={`translate(${190 + (i % 3) * 340} ${1010 + Math.floor(i / 3) * 290}) scale(0.62)`}>
+            <Pig expr={e} phase={i === 0 ? ph : undefined} clothes={i === 3 ? 3 : 0} sweat={i === 1} />
+            <text y={70} textAnchor="middle" fontSize={44} fontFamily="sans-serif" fill="#333">{e}</text>
+          </g>
+        ))}
+        <g transform="translate(180 1640) scale(0.9)"><Rat phase={ph * 2} /></g>
+        <g transform="translate(420 1640) scale(0.9)"><Rat phase={ph * 2 + 1} color="#6f6253" look={1} /></g>
+        <g transform="translate(680 1700) scale(0.8)"><Cat tail={Math.sin(ph)} /></g>
+        <g transform="translate(930 1700) scale(0.8)"><Cat color="#3b3b44" look={-1} blink /></g>
+        <g transform="translate(540 1860) scale(1.2)"><Bug phase={ph * 3} /></g>
+      </svg>
+    </AbsoluteFill>
+  );
+};

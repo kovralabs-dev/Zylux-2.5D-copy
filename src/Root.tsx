@@ -1,7 +1,9 @@
 import React from 'react';
 import {Composition} from 'remotion';
-import {CharSheet} from './lib/CharSheet';
+import {CharSheet, MedSheet} from './lib/CharSheet';
 import {StageTest} from './videos/stage-test/StageTest';
+import {PigTrial} from './videos/pig-trial/PigTrial';
+import {DURATION_IN_FRAMES as PIG_TRIAL_FRAMES} from './videos/pig-trial/timeline';
 import {WalkCircles} from './videos/walk-circles/WalkCircles';
 import {DURATION_IN_FRAMES as WALK_CIRCLES_FRAMES} from './videos/walk-circles/timeline';
 import {ClockDream} from './videos/clock-dream/ClockDream';
@@ -13,7 +15,9 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="clock-dream" component={ClockDream} durationInFrames={CLOCK_DREAM_FRAMES} fps={30} width={1080} height={1920} />
     {/* foglio di controllo dei personaggi e delle espressioni */}
     <Composition id="walk-circles" component={WalkCircles} durationInFrames={WALK_CIRCLES_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="pig-trial" component={PigTrial} durationInFrames={PIG_TRIAL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="stage-test" component={StageTest} durationInFrames={120} fps={30} width={1080} height={1920} />
     <Composition id="char-sheet" component={CharSheet} durationInFrames={1} fps={30} width={1080} height={1920} />
+    <Composition id="med-sheet" component={MedSheet} durationInFrames={30} fps={30} width={1080} height={1920} />
   </>
 );
