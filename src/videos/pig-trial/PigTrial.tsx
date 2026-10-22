@@ -59,18 +59,16 @@ export const TRANSITIONS = SEGS.slice(1).map((s) => ({at: s.start, type: s.in?.t
 
 const Layer: React.FC<{children: React.ReactNode; style?: React.CSSProperties}> = ({children, style}) => <AbsoluteFill style={style}>{children}</AbsoluteFill>;
 
-/** Anta del portone (transizione "doors"): assi di legno con fasce di ferro. */
+/** Anta del portone (transizione "doors"): ricalca il portone di Kick25 visto a tutto schermo (camera z 2.45). */
 const DoorLeaf: React.FC<{side: number}> = ({side}) => (
   <svg width={540} height={1920} style={{display: 'block'}}>
-    <rect width={540} height={1920} fill="#5e3a22" />
-    {Array.from({length: 6}, (_, i) => <rect key={i} x={i * 90} y={0} width={90} height={1920} fill={i % 2 ? '#6b4329' : '#5a3620'} stroke="#2a1a10" strokeWidth={6} />)}
-    {[0.22, 0.62].map((k) => <rect key={k} x={0} y={1920 * k} width={540} height={60} fill="#2a2a2e" stroke="#111" strokeWidth={5} />)}
-    {[0.22, 0.62].map((k) => [60, 200, 340, 480].map((x) => <circle key={`${k}${x}`} cx={x} cy={1920 * k + 30} r={10} fill="#77777f" />))}
-    <circle cx={side > 0 ? 470 : 70} cy={1000} r={46} fill="none" stroke="#2a2a2e" strokeWidth={14} />
+    <rect width={540} height={1920} fill="#2c3038" />
+    <rect x={side > 0 ? 0 : 0} y={62} width={540} height={1703} fill="#5e3a22" stroke="#3a2216" strokeWidth={14} />
+    {[466, 1062].map((y) => <rect key={y} x={side > 0 ? 22 : 0} y={y} width={518} height={45} fill="#2a2a2a" />)}
     <rect width={540} height={1920} fill={`url(#doorShade${side})`} />
     <defs>
       <linearGradient id={`doorShade${side}`} x1={side > 0 ? 0 : 1} x2={side > 0 ? 1 : 0}>
-        <stop offset="0%" stopColor="#000" stopOpacity={0.45} />
+        <stop offset="0%" stopColor="#000" stopOpacity={0.35} />
         <stop offset="100%" stopColor="#000" stopOpacity={0} />
       </linearGradient>
     </defs>
