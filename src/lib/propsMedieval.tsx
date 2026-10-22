@@ -425,16 +425,26 @@ export const CrowdHeads: React.FC<{w: number; y: number; t: number; seed?: numbe
   );
 };
 
-/** Nuvoletta "puf" (vestiti che compaiono, polvere). p 0..1 */
-export const Poof: React.FC<{x: number; y: number; p: number; s?: number; color?: string}> = ({x, y, p, s = 1, color = '#fff6e6'}) => {
+/** Nuvoletta "puf" (vestiti che compaiono) o, con soft, polvere/vapore sfumati. p 0..1 */
+export const Poof: React.FC<{x: number; y: number; p: number; s?: number; color?: string; soft?: boolean}> = ({x, y, p, s = 1, color = '#fff6e6', soft = false}) => {
   if (p <= 0 || p >= 1) return null;
+  const r = rand(Math.round(x * 7 + y));
   return (
-    <g transform={`translate(${x} ${y}) scale(${s})`} opacity={1 - p}>
-      {Array.from({length: 8}, (_, i) => {
-        const a = (i / 8) * Math.PI * 2;
-        const d = 40 + p * 90;
-        return <circle key={i} cx={Math.cos(a) * d} cy={Math.sin(a) * d * 0.7} r={34 * (1 - p * 0.5)} fill={color} stroke={OUT} strokeWidth={5} />;
-      })}
+    <g transform={`translate(${x} ${y}) scale(${s})`} opacity={(1 - p) * (soft ? 0.55 : 1)}>
+      {soft && (
+        <defs>
+          <filter id="poofSoft" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation={10} />
+          </filter>
+        </defs>
+      )}
+      <g filter={soft ? 'url(#poofSoft)' : undefined}>
+        {Array.from({length: soft ? 12 : 8}, (_, i) => {
+          const a = (i / (soft ? 12 : 8)) * Math.PI * 2 + (soft ? r() : 0);
+          const d = (40 + p * 90) * (soft ? 0.6 + r() * 0.8 : 1);
+          return <circle key={i} cx={Math.cos(a) * d} cy={Math.sin(a) * d * (soft ? 0.45 : 0.7) - (soft ? p * 30 : 0)} r={34 * (1 - p * 0.5) * (soft ? 1.3 : 1)} fill={color} stroke={soft ? 'none' : OUT} strokeWidth={5} />;
+        })}
+      </g>
     </g>
   );
 };

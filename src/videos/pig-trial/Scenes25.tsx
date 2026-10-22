@@ -103,7 +103,7 @@ export const Court2D: React.FC<CourtProps> = ({t, cam, id, pig, judge = {expr: '
               <g transform="translate(940 932) scale(0.55)">
                 <Gavel x={0} y={0} a={gavel} />
               </g>
-              <Poof x={905} y={925} p={dust} s={0.7} color="#d9c7a4" />
+              <Poof x={905} y={925} p={dust} s={0.8} color="#d9c7a4" soft />
             </g>
           ),
         },
@@ -1020,7 +1020,7 @@ export const Kick25: React.FC<{t: number}> = ({t}) => {
   const cam = camAt(t, [
     [S.kick, {x: 540, y: 1180, z: 1.3, r: 2}],
     [C.church2, {x: 540, y: 1100, z: 1.55, r: -1}, 'power2.in'],
-    [S.turns - 0.2, {x: 540, y: 1078, z: 2.45, r: 0}, 'power2.inOut'],
+    [C.church2 + 0.26, {x: 540, y: 1078, z: 2.45, r: 0}, 'power3.out'],
   ]);
   const sweep = Math.sin(clamp((t - C.kicking + 0.15) / 0.5, 0, 3) * Math.PI) * 35;
   const r = rand(9);
@@ -1059,7 +1059,7 @@ export const Kick25: React.FC<{t: number}> = ({t}) => {
                 );
               })}
               <Broom x={300 + ramp(t, C.kicking - 0.2, C.out, 'sine.inOut') * 380} y={1880} rot={sweep - 10} />
-              <Poof x={540} y={1440} p={ramp(t, C.church2, C.church2 + 0.6)} s={1.4} color="#c9c4ba" />
+              <Poof x={540} y={1440} p={ramp(t, C.church2, C.church2 + 0.6)} s={1.6} color="#b8b2a6" soft />
             </g>
           ),
         },
@@ -1121,7 +1121,7 @@ export const Grilled25: React.FC<{t: number}> = ({t}) => {
               <g transform={`translate(${pig.x} ${pig.y}) scale(${pig.s})`}>{pigNode}</g>
               <rect x={-200} y={600} width={1500} height={1100} fill="url(#grillPat)" mask="url(#pigMask)" opacity={0.7 * grill} />
               {[0, 1, 2, 3].map((i) => (
-                <Poof key={i} x={430 + i * 90} y={1100 - ramp(t, C.grilled + i * 0.12, C.grilled + 0.9 + i * 0.12) * 260} p={ramp(t, C.grilled + i * 0.12, C.grilled + 0.9 + i * 0.12)} s={0.6} color="#e8e4dc" />
+                <Poof key={i} x={380 + i * 90} y={1100 - ramp(t, C.grilled + i * 0.12, C.grilled + 0.9 + i * 0.12) * 260} p={ramp(t, C.grilled + i * 0.12, C.grilled + 0.9 + i * 0.12)} s={0.8} color="#f4f1ea" soft />
               ))}
               <rect x={60} y={1440} width={760} height={330} rx={10} fill="#6b4329" stroke={OUT} strokeWidth={9} />
               <rect x={60} y={1440} width={760} height={30} rx={8} fill="#8a5a36" stroke={OUT} strokeWidth={8} />

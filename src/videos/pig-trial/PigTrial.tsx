@@ -105,17 +105,25 @@ const Edit: React.FC<{t: number}> = ({t}) => {
       break;
     }
     case 'seal': {
-      // un sigillo di ceralacca timbra lo schermo; la scena dopo si apre dal centro del sigillo
+      // un sigillo di ceralacca timbra lo schermo; poi la scena dopo si apre dal centro del sigillo,
+      // con un anello di ceralacca che si allarga sul bordo
       const st = ramp(ql, 0, 0.36, 'power3.in');
-      const rv = ramp(ql, 0.4, 1, 'power2.in');
-      if (rv > 0) out.push(<Layer key={`n${k}`} style={{clipPath: `circle(${rv * 1150}px at 50% 45%)`}}>{next.render(t)}</Layer>);
+      const rv = ramp(ql, 0.42, 1, 'power2.in');
+      const rc = 190 + rv * 1000;
+      if (rv > 0) out.push(<Layer key={`n${k}`} style={{clipPath: `circle(${rc}px at 50% 45%)`}}>{next.render(t)}</Layer>);
       if (st > 0)
         out.push(
           <svg key="seal" width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
-            <circle cx={540} cy={864} r={260 * (2.6 - 1.6 * st)} fill="#000" opacity={0.35 * st * (1 - rv)} />
-            <g transform={`translate(540 864) scale(${(2.6 - 1.6 * st) * (1 + rv * 2.2)})`} opacity={1 - ramp(rv, 0.15, 0.6)}>
-              <WaxSeal r={230} />
-            </g>
+            {rv === 0 ? (
+              <>
+                <circle cx={540} cy={864} r={260 * (2.6 - 1.6 * st)} fill="#000" opacity={0.35 * st} />
+                <g transform={`translate(540 864) scale(${2.6 - 1.6 * st})`}>
+                  <WaxSeal r={230} />
+                </g>
+              </>
+            ) : (
+              <circle cx={540} cy={864} r={rc + 20 * (1 - rv)} fill="none" stroke="#a3221b" strokeWidth={70 * (1 - rv) + 6} opacity={1 - ramp(rv, 0.6, 1)} />
+            )}
           </svg>,
         );
       break;
