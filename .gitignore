@@ -1,0 +1,6 @@
+node_modules/
+out/
+.venv/
+__pycache__/
+# musica generata da tools/music/*.py
+public/videos/*/music.wav

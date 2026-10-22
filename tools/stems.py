@@ -1,0 +1,106 @@
+"""Tracce separate di uno Short per il montaggio in CapCut (o altro editor).
+Ricostruisce lo stesso mix di src/videos/<id>/Soundtrack.tsx (piano esportato da tools/export_audio_plan.mjs)
+ma su file distinti, tutti lunghi quanto il video e allineati a 0:00: basta metterli tutti all'inizio della timeline.
+Stesso equilibrio del video finito; il guadagno è il più alto possibile senza clipping (picchi a -1 dBFS).
+
+Uso:  node tools/export_audio_plan.mjs <id> && .venv/bin/python tools/stems.py <id>
+Output: out/<id>/capcut/ (+ video senza audio se out/<id>/<id>-short.mp4 esiste) e out/<id>/<id>-capcut.zip
+"""
+import json
+import pathlib
+import subprocess
+import sys
+
+import numpy as np
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+VID = sys.argv[1]
+PUB = ROOT / "public"
+OUT = ROOT / "out" / VID / "capcut"
+OUT.mkdir(parents=True, exist_ok=True)
+plan = json.loads((ROOT / "out" / VID / "audio-plan.json").read_text())
+SR = 48000
+FPS = plan["fps"]
+N = int(round(plan["total"] * SR))
+
+
+def load(rel):
+    pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", str(PUB / rel), "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(pcm, np.float32).reshape(-1, 2).astype(np.float64)
+
+
+def put(buf, x, at, g=1.0):
+    i = int(round(at * FPS)) * SR // FPS  # le Sequence di Remotion partono a fotogramma intero
+    n = min(len(x), N - i)
+    if n > 0:
+        buf[i:i + n] += x[:n] * g
+
+
+def loop_bed(rel, a, b, level, fade):
+    x = load(rel)
+    buf = np.zeros((N, 2))
+    i0 = int(round(a * FPS)) * SR // FPS
+    i1 = min(N, int(round(b * FPS)) * SR // FPS)
+    reps = np.tile(x, ((i1 - i0) // len(x) + 1, 1))[: i1 - i0]
+    sec = (np.arange(i0, i1) / SR)
+    env = level * np.minimum(np.clip((sec - a) / fade, 0, 1), np.clip((b - sec) / fade, 0, 1))
+    buf[i0:i1] = reps * env[:, None]
+    return buf
+
+
+TRANS = {"whoosh", "whoosh_deep", "swish", "reverse", "scan"}
+IMPACT = {"hit_soft", "hit", "subdrop", "flash", "chain", "kachunk", "clunk", "glitch"}
+stems = {k: np.zeros((N, 2)) for k in ("voce", "musica", "sfx_transizioni", "sfx_impatti", "sfx_oggetti", "ambiente")}
+
+put(stems["voce"], load(plan["voice"]), 0)
+music = load(plan["music"])[:N]
+duck = np.array(plan["duck"])
+fr = np.minimum((np.arange(len(music)) * FPS) // SR, len(duck) - 1).astype(int)
+put(stems["musica"], music * (plan["musicLevel"] * (1 - (1 - plan["duckTo"]) * duck[fr]))[:, None], 0)
+cache = {}
+for h in plan["hits"]:
+    if h["at"] >= plan["total"] - 0.05:
+        continue
+    name = pathlib.Path(h["src"]).stem
+    cache.setdefault(h["src"], load(h["src"]))
+    cat = "sfx_transizioni" if name in TRANS else "sfx_impatti" if name in IMPACT else "sfx_oggetti"
+    put(stems[cat], cache[h["src"]], max(0.0, h["at"]), h["vol"])
+for b in plan["beds"]:
+    stems["ambiente"] += loop_bed(b["src"], b["a"], b["b"], b["level"], b["fade"])
+
+mix = sum(stems.values())
+tmp = OUT / "_mix.wav"
+
+
+def write(path, x):
+    pcm = (np.clip(x, -1, 1) * 32767).astype("<i2").tobytes()
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(SR), "-ac", "2", "-i", "-", str(path)], input=pcm, check=True)
+
+
+def lufs(path):
+    err = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(path), "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr
+    lines = [ln.split() for ln in err.splitlines() if ln.strip().startswith(("I:", "Peak:"))]
+    return float(lines[-2][1]), float(lines[-1][1])
+
+
+write(tmp, mix)
+i_mix, _ = lufs(tmp)
+# stesso guadagno del master (-14 LUFS), ma senza clipping: nessun file supera -1 dBFS di picco
+peak = max(np.abs(x).max() for x in [mix, *stems.values()])
+gain = min(10 ** ((-14 - i_mix) / 20), 10 ** (-1 / 20) / peak)
+tmp.unlink()
+write(OUT / "mix_completo_riferimento.wav", mix * gain)
+for k, (name, x) in enumerate(stems.items(), start=1):
+    write(OUT / f"{k}_{name}.wav", x * gain)
+print(f"mix {i_mix:.1f} LUFS -> guadagno {20 * np.log10(gain):+.1f} dB")
+for f in sorted(OUT.glob("*.wav")):
+    i, pk = lufs(f)
+    print(f"  {f.name:32s} {i:6.1f} LUFS  picco {pk:5.1f} dBFS")
+
+video = ROOT / "out" / VID / f"{VID}-short.mp4"
+if video.exists():
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), "-an", "-c:v", "copy", str(OUT / "0_video_senza_audio.mp4")], check=True)
+zipf = ROOT / "out" / VID / f"{VID}-capcut.zip"
+zipf.unlink(missing_ok=True)
+subprocess.run(["zip", "-q", "-0", "-j", str(zipf), *sorted(str(f) for f in OUT.iterdir())], check=True)
+print("pacchetto CapCut:", zipf)

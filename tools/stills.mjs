@@ -1,0 +1,14 @@
+// Fotogrammi di controllo PRIMA del render.  node tools/stills.mjs <id> 0 150 900 ...  (numeri di frame) → out/<id>/stills/
+import {bundle} from '@remotion/bundler';
+import {renderStill, selectComposition} from '@remotion/renderer';
+import path from 'node:path';
+
+const [id, ...rest] = process.argv.slice(2);
+const frames = rest.map(Number);
+const serveUrl = await bundle({entryPoint: path.resolve('src/index.ts')});
+const composition = await selectComposition({serveUrl, id});
+for (const frame of frames) {
+  const t0 = Date.now();
+  await renderStill({composition, serveUrl, frame, output: `out/${id}/stills/f${String(frame).padStart(5, '0')}.jpg`, imageFormat: 'jpeg', jpegQuality: 85, logLevel: 'error'});
+  console.log('ok', frame, `${Date.now() - t0} ms`);
+}

@@ -1,0 +1,25 @@
+{
+  "name": "shorts-25d",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Short verticali animati in stile 2.5D (RicksClips3000) generati via codice con Remotion",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.536",
+    "@remotion/cli": "4.0.536",
+    "@remotion/fonts": "4.0.536",
+    "@remotion/renderer": "4.0.536",
+    "gsap": "^3.15.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "remotion": "4.0.536"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "esbuild": "^0.28.1",
+    "typescript": "^7.0.2"
+  }
+}
