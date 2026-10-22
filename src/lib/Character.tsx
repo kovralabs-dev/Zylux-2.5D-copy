@@ -8,7 +8,7 @@ import React, {useId} from 'react';
  * ===================================================================== */
 
 export type Expr = 'neutral' | 'sleepy' | 'surprised' | 'sly' | 'happy' | 'annoyed' | 'excited' | 'worried' | 'asleep' | 'rem';
-export type Who = 'max' | 'worsley' | 'gaia' | 'darwin' | 'nora' | 'neuro' | 'judge' | 'lawyer' | 'bishop' | 'villager';
+export type Who = 'max' | 'worsley' | 'gaia' | 'darwin' | 'nora' | 'neuro' | 'judge' | 'lawyer' | 'bishop' | 'villager' | 'regent' | 'regent2' | 'secretary' | 'noble' | 'angel' | 'emperor';
 
 export const OUT = '#3a2216';
 const SKIN = '#f7d8bb';
@@ -217,9 +217,17 @@ const LOOKS: Record<Who, {body: string; brow: string; browW: number; shirt?: str
   lawyer: {body: 'lawyer', brow: '#2a1a12', browW: 18},
   bishop: {body: 'bishop', brow: '#cfc8bb', browW: 20},
   villager: {body: 'villager', brow: '#4a2c16', browW: 16},
+  regent: {body: 'regent', brow: '#2a1a12', browW: 18},
+  regent2: {body: 'regent', brow: '#cfc8bb', browW: 20},
+  secretary: {body: 'secretary', brow: '#7a4a26', browW: 15},
+  noble: {body: 'noble', brow: '#3a2216', browW: 20},
+  angel: {body: 'angel', brow: '#c9a24a', browW: 14},
+  emperor: {body: 'emperor', brow: '#d9d4cc', browW: 22},
 };
 /** Colori dei vestiti medievali: [chiaro, base, ombra]. */
-const ROBES: Record<string, [string, string, string]> = {judge: ['#b02a2a', '#8e1b1b', '#6a1212'], lawyer: ['#2c2c36', '#1d1d24', '#121217'], bishop: ['#ffffff', '#efeae0', '#d6cfc0'], villager: ['#8a6a4a', '#73563a', '#5a422c']};
+const ROBES: Record<string, [string, string, string]> = {judge: ['#b02a2a', '#8e1b1b', '#6a1212'], lawyer: ['#2c2c36', '#1d1d24', '#121217'], bishop: ['#ffffff', '#efeae0', '#d6cfc0'], villager: ['#8a6a4a', '#73563a', '#5a422c'],
+  regent: ['#2c2c36', '#1d1d24', '#121217'], secretary: ['#8a5a36', '#6e4428', '#52321c'], noble: ['#3f7a4a', '#2f6a3a', '#22502b'],
+  angel: ['#ffffff', '#f4f1ff', '#dcd6ee'], emperor: ['#c0392b', '#a32a1f', '#7a1d15']};
 
 export const Character: React.FC<CharProps> = ({
   who, expr, look: look0, lookY = 0, tilt = 0, armL = 0, armR = 0, legSwing = 0, blink = false, xray = false, eyeGlow = 0, electrodes = false, bodyless = false, walk, mouthOpen, back = false, side,
@@ -390,6 +398,16 @@ export const Character: React.FC<CharProps> = ({
             </>
           )}
           <g transform={`translate(0 ${bounce})${sv ? ` translate(${sv * 6} 0) scale(0.84 1)` : ''}`}>
+          {who === 'angel' && !xray && (
+            <g>
+              {[-1, 1].map((sd) => (
+                <path key={sd} d={`M ${sd * 60} -400 C ${sd * 200} -560 ${sd * 330} -470 ${sd * 300} -330 C ${sd * 280} -260 ${sd * 200} -250 ${sd * 90} -280 Z`} fill="#ffffff" stroke={line} strokeWidth={9} strokeLinejoin="round" />
+              ))}
+              {[-1, 1].map((sd) => (
+                <path key={`f${sd}`} d={`M ${sd * 140} -420 Q ${sd * 210} -390 ${sd * 250} -340 M ${sd * 120} -360 Q ${sd * 180} -330 ${sd * 220} -300`} stroke="#d6d0e6" strokeWidth={7} fill="none" strokeLinecap="round" />
+              ))}
+            </g>
+          )}
           {/* cappuccio sulle spalle (Max) */}
           {isMax && !xray && <ellipse cx={0} cy={-446} rx={104} ry={34} fill="#3d6f48" stroke={line} strokeWidth={9} />}
           <path d={bean} fill={bodyFill} stroke={line} strokeWidth={10} strokeLinejoin="round" />
@@ -406,6 +424,30 @@ export const Character: React.FC<CharProps> = ({
           {who === 'lawyer' && !xray && !back && <path d="M -16 -440 L -20 -380 L -4 -380 Z M 16 -440 L 20 -380 L 4 -380 Z" fill="#fffaf0" stroke={line} strokeWidth={4} />}
           {who === 'bishop' && !xray && !back && <path d="M 0 -420 L 0 -250 M -50 -360 L 50 -360" stroke="#d4a72c" strokeWidth={18} strokeLinecap="round" />}
           {who === 'villager' && !xray && !back && <path d="M -110 -300 L 110 -300" stroke="#4a3622" strokeWidth={16} />}
+          {(who === 'regent' || who === 'regent2' || who === 'secretary') && !xray && (
+            <g>
+              {/* gorgiera bianca a "macina" */}
+              <ellipse cx={0} cy={-448} rx={who === 'secretary' ? 96 : 118} ry={who === 'secretary' ? 26 : 34} fill="#fffaf0" stroke={line} strokeWidth={7} />
+              {Array.from({length: 9}, (_, i) => <path key={i} d={`M ${-90 + i * 22.5} -470 Q ${-84 + i * 22.5} -448 ${-90 + i * 22.5} -426`} stroke="#d9d2c4" strokeWidth={4} fill="none" transform={who === 'secretary' ? 'scale(0.82 0.8) translate(0 -112)' : undefined} />)}
+              {who !== 'secretary' && !back && [-360, -310, -260].map((y) => <circle key={y} cx={0} cy={y} r={7} fill="#c9a24a" />)}
+              {who === 'secretary' && !back && <path d="M -112 -300 L 112 -300" stroke="#3a2216" strokeWidth={14} />}
+            </g>
+          )}
+          {who === 'noble' && !xray && !back && (
+            <g>
+              <path d="M -60 -452 L 0 -405 L 60 -452 Z" fill="#fffaf0" stroke={line} strokeWidth={6} strokeLinejoin="round" />
+              <path d="M -100 -430 L 100 -250" stroke="#d4a72c" strokeWidth={22} strokeLinecap="round" />
+              {[-370, -320, -270].map((y) => <circle key={y} cx={-30} cy={y} r={7} fill="#fffaf0" />)}
+            </g>
+          )}
+          {who === 'angel' && !xray && !back && <path d="M -110 -290 Q 0 -270 110 -290" stroke="#e8c14a" strokeWidth={12} fill="none" strokeLinecap="round" />}
+          {who === 'emperor' && !xray && (
+            <g>
+              <path d="M -126 -452 Q 0 -360 126 -452 Q 140 -400 120 -370 Q 0 -310 -120 -370 Q -140 -400 -126 -452 Z" fill="#fffaf0" stroke={line} strokeWidth={8} strokeLinejoin="round" />
+              {[-90, -50, 0, 50, 90].map((x, i) => <path key={i} d={`M ${x} ${-400 + (i % 2) * 14} l -5 12 l 5 6 l 5 -6 Z`} fill="#1a1414" />)}
+              {!back && <path d="M -80 -350 Q 0 -280 80 -350" stroke="#e8c14a" strokeWidth={10} fill="none" />}
+            </g>
+          )}
           {who === 'nora' && !xray && !back && (
             <g>
               <path d="M -38 -452 L 0 -392 L 38 -452 Z" fill="#6E4BA8" stroke={line} strokeWidth={6} strokeLinejoin="round" />
@@ -540,6 +582,45 @@ export const Character: React.FC<CharProps> = ({
             </g>
           )}
           {who === 'villager' && !xray && <path d="M -175 30 C -200 -150 -60 -230 40 -215 C 160 -200 205 -110 175 30 C 150 -60 110 -110 0 -112 C -110 -110 -150 -60 -175 30 Z" fill="#5a422c" stroke={line} strokeWidth={10} strokeLinejoin="round" />}
+          {(who === 'regent' || who === 'regent2') && !xray && (
+            <g>
+              <path d="M -160 -40 C -170 -150 -90 -175 0 -172 C 90 -175 170 -150 160 -40 C 130 -110 80 -122 0 -120 C -80 -122 -130 -110 -160 -40 Z" fill={who === 'regent' ? '#2a1a12' : '#cfc8bb'} stroke={line} strokeWidth={9} strokeLinejoin="round" />
+              <path d="M -46 118 Q 0 260 46 118 Q 0 136 -46 118 Z" fill={who === 'regent' ? '#2a1a12' : '#cfc8bb'} stroke={line} strokeWidth={7} strokeLinejoin="round" />
+              <path d="M -56 70 Q -20 52 0 64 Q 20 52 56 70 Q 30 84 0 74 Q -30 84 -56 70 Z" fill={who === 'regent' ? '#2a1a12' : '#cfc8bb'} stroke={line} strokeWidth={5} />
+            </g>
+          )}
+          {who === 'secretary' && !xray && (
+            <g>
+              <path d="M -165 -20 C -175 -150 -60 -185 30 -170 C 130 -160 175 -100 165 -20 C 150 -90 100 -130 -10 -118 C -40 -90 -110 -80 -165 -20 Z" fill="#a8743e" stroke={line} strokeWidth={9} strokeLinejoin="round" />
+              <path d="M 130 -40 L 220 -190" stroke="#f4f1ea" strokeWidth={12} strokeLinecap="round" />
+              <path d="M 220 -190 Q 195 -140 168 -95" stroke="#d6cfc0" strokeWidth={18} strokeLinecap="round" fill="none" />
+            </g>
+          )}
+          {who === 'noble' && !xray && (
+            <g>
+              <path d="M -175 -80 C -170 -150 -90 -165 0 -165 C 90 -165 170 -150 175 -80" fill="#3a2216" stroke={line} strokeWidth={8} />
+              <ellipse cx={0} cy={-128} rx={230} ry={40} fill="#1a1414" stroke={line} strokeWidth={9} />
+              <path d="M -120 -140 C -120 -260 120 -260 120 -140 Z" fill="#1a1414" stroke={line} strokeWidth={9} strokeLinejoin="round" />
+              <path d="M -110 -150 L 110 -150" stroke="#b02a2a" strokeWidth={14} />
+              <path d="M 90 -170 C 160 -300 260 -280 300 -230 C 240 -250 180 -220 120 -160 Z" fill="#f4f1ea" stroke={line} strokeWidth={7} strokeLinejoin="round" />
+              <path d="M -70 72 Q -40 50 0 64 Q 40 50 70 72 M -70 72 q -14 -10 -10 -26 M 70 72 q 14 -10 10 -26" stroke="#3a2216" strokeWidth={12} fill="none" strokeLinecap="round" />
+            </g>
+          )}
+          {who === 'angel' && !xray && (
+            <g>
+              {[-130, -90, -45, 0, 45, 90, 130].map((x, i) => <circle key={i} cx={x} cy={-120 - Math.cos((x / 130) * 1.2) * 40} r={44} fill="#f6d36a" stroke={line} strokeWidth={8} />)}
+              <ellipse cx={0} cy={-235} rx={110} ry={24} fill="none" stroke="#f6c53a" strokeWidth={16} />
+              <ellipse cx={0} cy={-235} rx={110} ry={24} fill="none" stroke="#fff3b0" strokeWidth={5} />
+            </g>
+          )}
+          {who === 'emperor' && !xray && (
+            <g>
+              {darwinTufts.map((d, i) => <path key={i} d={d} fill="#e9e4da" stroke={line} strokeWidth={8} strokeLinejoin="round" />)}
+              <path d="M -120 -110 L -130 -250 L -70 -190 L 0 -280 L 70 -190 L 130 -250 L 120 -110 Q 0 -140 -120 -110 Z" fill="#e8c14a" stroke={line} strokeWidth={9} strokeLinejoin="round" />
+              {[-70, 0, 70].map((x) => <circle key={x} cx={x} cy={-150} r={14} fill={x === 0 ? '#c0392b' : '#2f6db3'} stroke={line} strokeWidth={5} />)}
+              <path d="M -130 60 C -130 170 -60 220 0 222 C 60 220 130 170 130 60 C 100 100 60 104 0 100 C -60 104 -100 100 -130 60 Z" fill="#e9e4da" stroke={line} strokeWidth={8} strokeLinejoin="round" />
+            </g>
+          )}
           {who === 'darwin' && !xray && <path d="M -60 -130 Q -20 -150 30 -138" stroke="#fff6ea" strokeWidth={10} fill="none" strokeLinecap="round" opacity={0.7} />}
           <g transform={`translate(${sv * 44} 0)`}>
           {/* guance */}
@@ -553,6 +634,13 @@ export const Character: React.FC<CharProps> = ({
           <BrowPath b={f.browR} side={1} color={browColor} w={lk.browW} />
           <Eye kind={eye} side={-1} look={look} lookY={lookY} lid={f.lid ?? 0} glow={eyeGlow} xray={xray} />
           <Eye kind={eye} side={1} look={look} lookY={lookY} lid={f.lid ?? 0} glow={eyeGlow} xray={xray} />
+          {who === 'secretary' && (
+            <g fill="none" stroke={line} strokeWidth={6}>
+              <circle cx={-56} cy={10} r={34} />
+              <circle cx={56} cy={10} r={34} />
+              <path d="M -22 6 Q 0 -4 22 6" />
+            </g>
+          )}
           {who === 'nora' && (
             <g fill="none" stroke={line} strokeWidth={6}>
               <circle cx={-56} cy={10} r={36} />

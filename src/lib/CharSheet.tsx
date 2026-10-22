@@ -37,8 +37,8 @@ export const MedSheet: React.FC = () => {
   return (
     <AbsoluteFill style={{background: '#efe7da'}}>
       <svg width={1080} height={1920} viewBox="0 0 1080 1920">
-        {(['judge', 'lawyer', 'bishop', 'villager'] as Who[]).map((w, i) => (
-          <g key={w} transform={`translate(${150 + i * 260} 720) scale(0.4)`}>
+        {(['judge', 'lawyer', 'bishop', 'villager', 'regent', 'regent2', 'secretary', 'noble', 'angel', 'emperor'] as Who[]).map((w, i) => (
+          <g key={w} transform={`translate(${110 + (i % 5) * 215} ${i < 5 ? 560 : 880}) scale(0.32)`}>
             <Character who={w} expr={i % 2 ? 'sly' : 'neutral'} />
           </g>
         ))}

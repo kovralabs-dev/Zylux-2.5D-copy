@@ -29,7 +29,9 @@ pcm = subprocess.run(
 audio = np.frombuffer(pcm, np.int16).astype(np.float32) / 32768.0
 model = WhisperModel("small.en", device="cpu", compute_type="int8")
 script_text = SCRIPT.read_text()
-segments, _ = model.transcribe(audio, word_timestamps=True, beam_size=5, initial_prompt=script_text)
+# niente prompt con lo script: con il prompt whisper a volte salta intere frasi (successo in window-fall);
+# l'allineamento qui sotto corregge comunque la grafia dei nomi
+segments, _ = model.transcribe(audio, word_timestamps=True, beam_size=5, condition_on_previous_text=False)
 heard = [(w.word.strip(), w.start, w.end) for seg in segments for w in seg.words]
 
 # allineamento script <-> audio: ogni parola dello script prende i tempi della parola sentita corrispondente
