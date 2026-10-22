@@ -14,6 +14,8 @@ Short realizzati:
 - I video sono SEMPRE in **inglese americano (US English)**: script, voce, sottotitoli e scritte in scena.
 - Lo script deve essere **originale**, con un hook che faccia views e lo schema della guida: hook paradossale → istruzioni concrete → "here's the weird part" → obiezione → personaggio storico → termine tecnico → gioco di parole finale → frase che si aggancia all'inizio. Durata circa 40 s (va bene anche qualche secondo in più o in meno), circa 140–150 parole. **Tutti i fatti vanno verificati**: dove un fatto non è garantito, scrivi "might", senza promettere.
 - **Loop:** l'ultima riga è solo un frammento che si collega alla prima (es. "So…"). Non ripetere la frase d'apertura per intero: è un errore già fatto e corretto.
+- **"Here's the weird part" va variato:** l'utente non vuole sempre la stessa frase ("Now here's the weird part" è già stata usata). Usa formule simili e diverse da un video all'altro, es. "And this is where it gets ridiculous.", "But here's the twist.", "And it gets stranger.", "Now here's the crazy bit.", "Wait, it gets better."
+- **Idee per le prossime storie:** `docs/IDEE_STORIE.md` (proposte, stato di ciascuna). Quando l'utente chiede nuove idee, parti da lì e aggiornalo.
 - Lo script va dato in **un solo riquadro di codice**, solo testo parlato, un paragrafo per riga, niente righe vuote, per Google AI Studio (Gemini TTS, voce **Algenib**).
 - L'utente genera la voce da solo. Di solito la rifà lui finché il ritmo va bene ("So…" finale allungato, nessuna pausa morta). **Quando la manda dicendo "usa questo", non ritoccarla.**
 - Ritocchi alla voce, solo se li chiede: accorciare le pause morte è ok; accelerare oltre il +2% o allungare le vocali con algoritmi semplici suona troppo veloce o robotico.
