@@ -4,7 +4,7 @@ Questa repository è il **template collaudato** per creare Short verticali YouTu
 
 Short realizzati:
 - **"Clock Dream"** (`src/videos/clock-dream`): 51 s, il trucco dell'orologio per i sogni lucidi e la storia di Alan Worsley (1975). Consegnato e approvato. Camera 2D con parallasse.
-- **"Walk in Circles"** (`src/videos/walk-circles`): 48,6 s, camminare sblocca le idee (studio di Stanford 2014, Darwin e il suo Sandwalk). Primo Short con il **palco 3D**, un cast nuovo (Gaia, Darwin, Neuro, Max) e gli **SFX v2**. Per questo video l'utente ha chiesto esplicitamente: personaggi diversi, transizioni nuove e dinamiche, camera anche in 3D con cambi di prospettiva, effetti sonori nuovi e di qualità più alta.
+- **"Walk in Circles"** (`src/videos/walk-circles`): 48,6 s, camminare sblocca le idee (studio di Stanford 2014, Darwin e il suo Sandwalk). Cast nuovo (Gaia, Darwin, Neuro, Max) e **SFX v2**. L'utente ha chiesto: personaggi diversi, transizioni nuove e dinamiche, camera con cambi di prospettiva, effetti sonori nuovi e di qualità più alta, e soprattutto **un MIX: la base resta 2.5D (scenografie dipinte con parallasse, `World2D`), con solo qualche scena in 3D vero (`Stage3D`) come momento speciale**. Una prima versione tutta in 3D è stata scartata. In questo video il 3D è usato per 5 momenti: gru dall'alto sul cerchio, orbita sul tapis roulant, giri dall'alto con la pietra in camera, esplosione di idee verso lo spettatore e finale "forward".
 
 **Formato separato dagli altri:** i documentari 16:9 stile noir (es. "The Demon Core") stanno nella repo `video-studio` e hanno regole diverse (foto d'archivio in B/N, musica -8 dB, colori noir). **Non mescolare le regole dei due formati.**
 
@@ -25,7 +25,8 @@ Short realizzati:
 src/lib/                  componenti riutilizzabili dello stile
   Character.tsx           personaggi 2D: Max, Gaia, Dott.ssa Nora, Neuro, Darwin (il "Barone" con la barba), Worsley;
                           10 espressioni, sguardo, camminata (walk = fase), bocca che parla, vista di spalle (back), raggi X
-  Stage3D.tsx             palco 3D a teatrino di carta: Plane nello spazio (pavimenti rx=90, pareti, cartonati billboard),
+  World2D.tsx             mondo 2.5D: livelli a profondità diverse (parallasse), camera 2D, DOF, vertigine (zoomMul): il look BASE
+  Stage3D.tsx             palco 3D a teatrino di carta (solo per i momenti speciali): Plane nello spazio (pavimenti rx=90, pareti, cartonati billboard),
                           camera vera in 3D (lookAt, orbit, cam3At: gru, orbite, dolly zoom, carrellate)
   props3d.tsx             disegni per i piani 3D: parquet, pareti, lampadina con cono, scrivania, timer, gomitolo, impronte,
                           tabellone, tapis roulant, giardino (cielo, prato con sentiero, alberi, casa, lampione), cervello…

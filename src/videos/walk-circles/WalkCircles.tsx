@@ -5,14 +5,16 @@ import {clamp, rand, ramp, useT} from '../../lib/kit';
 import {BookPage} from '../../lib/props3d';
 import {Captions} from './Captions';
 import {C, PUNCHES, S, SHAKES} from './cues';
+import {SceneBurst, SceneCrane, SceneForward, SceneStoneCam, SceneTreadmill} from './Scenes';
 import {
-  SceneBeam, SceneBrain, SceneBurst, SceneCrane, SceneDarwin, SceneDesk, SceneForward, SceneLaps, SceneLoop, SceneObjection, ScenePath, ScenePhone, SceneSitDown,
-  SceneStandUp, SceneStoneCam, SceneStudy, SceneTimer, SceneToss, SceneTreadmill, SceneWeird, SceneWheel,
-} from './Scenes';
+  Beam25, Brain25, Darwin25, Desk25, Kick25, Loop25, Objection25, Path25, Phone25, SitDown25, StandUp25, Study25, Timer25, Toss25, Weird25, Wheel25,
+} from './Scenes25';
 import {Soundtrack} from './Soundtrack';
 
 /* =====================================================================
- * SHORT "WALK IN CIRCLES" (1080×1920, 30 fps) – stile 2.5D con palco 3D
+ * SHORT "WALK IN CIRCLES" (1080×1920, 30 fps) – mix: inquadrature 2.5D (scenografie dipinte, parallasse)
+ * + 5 momenti in 3D vero (gru sul cerchio, orbita sul tapis roulant, giri dall'alto con la pietra in camera,
+ * esplosione di idee verso lo spettatore, finale "forward")
  * Transizioni nuove: whip verso l'alto (gru), dolly zoom, zoom-blur, scivolata "nastro",
  * pagina di libro che si gira in 3D, pietra che crepa lo schermo, iride; loop sul primo fotogramma.
  * ===================================================================== */
@@ -21,27 +23,27 @@ type InType = 'cut' | 'dissolve' | 'whipUp' | 'whip' | 'zoomBlur' | 'page' | 'cr
 type Seg = {start: number; render: (t: number) => React.ReactNode; in?: {type: InType; d?: number}};
 
 export const SEGS: Seg[] = [
-  {start: S.desk, render: (t) => <SceneDesk t={t} />},
+  {start: S.desk, render: (t) => <Desk25 t={t} />},
   {start: S.crane, render: (t) => <SceneCrane t={t} />, in: {type: 'whipUp', d: 0.32}},
-  {start: S.standUp, render: (t) => <SceneStandUp t={t} />, in: {type: 'cut'}},
-  {start: S.timer, render: (t) => <SceneTimer t={t} />, in: {type: 'whip', d: 0.24}},
-  {start: S.phone, render: (t) => <ScenePhone t={t} />, in: {type: 'cut'}},
-  {start: S.toss, render: (t) => <SceneToss t={t} />, in: {type: 'dissolve', d: 0.14}},
-  {start: S.weird, render: (t) => <SceneWeird t={t} />, in: {type: 'cut'}},
-  {start: S.study, render: (t) => <SceneStudy t={t} />, in: {type: 'zoomBlur', d: 0.34}},
+  {start: S.standUp, render: (t) => <StandUp25 t={t} />, in: {type: 'cut'}},
+  {start: S.timer, render: (t) => <Timer25 t={t} />, in: {type: 'whip', d: 0.24}},
+  {start: S.phone, render: (t) => <Phone25 t={t} />, in: {type: 'cut'}},
+  {start: S.toss, render: (t) => <Toss25 t={t} />, in: {type: 'dissolve', d: 0.14}},
+  {start: S.weird, render: (t) => <Weird25 t={t} />, in: {type: 'cut'}},
+  {start: S.study, render: (t) => <Study25 t={t} />, in: {type: 'zoomBlur', d: 0.34}},
   {start: S.treadmill, render: (t) => <SceneTreadmill t={t} />, in: {type: 'whip', d: 0.3}},
-  {start: S.objection, render: (t) => <SceneObjection t={t} />, in: {type: 'cut'}},
-  {start: S.darwin, render: (t) => <SceneDarwin t={t} />, in: {type: 'page', d: 0.6}},
-  {start: S.path, render: (t) => <ScenePath t={t} />, in: {type: 'dissolve', d: 0.2}},
-  {start: S.laps, render: (t) => <SceneLaps t={t} />, in: {type: 'cut'}},
+  {start: S.objection, render: (t) => <Objection25 t={t} />, in: {type: 'cut'}},
+  {start: S.darwin, render: (t) => <Darwin25 t={t} />, in: {type: 'page', d: 0.6}},
+  {start: S.path, render: (t) => <Path25 t={t} />, in: {type: 'dissolve', d: 0.2}},
+  {start: S.laps, render: (t) => <Kick25 t={t} />, in: {type: 'cut'}},
   {start: S.stoneCam, render: (t) => <SceneStoneCam t={t} />, in: {type: 'whipUp', d: 0.26}},
-  {start: S.brain, render: (t) => <SceneBrain t={t} />, in: {type: 'crack', d: 0.45}},
-  {start: S.beam, render: (t) => <SceneBeam t={t} />, in: {type: 'cut'}},
+  {start: S.brain, render: (t) => <Brain25 t={t} />, in: {type: 'crack', d: 0.45}},
+  {start: S.beam, render: (t) => <Beam25 t={t} />, in: {type: 'cut'}},
   {start: S.burst, render: (t) => <SceneBurst t={t} />, in: {type: 'cut'}},
-  {start: S.wheel, render: (t) => <SceneWheel t={t} />, in: {type: 'flash', d: 0.2}},
-  {start: S.sitDown, render: (t) => <SceneSitDown t={t} />, in: {type: 'cut'}},
+  {start: S.wheel, render: (t) => <Wheel25 t={t} />, in: {type: 'flash', d: 0.2}},
+  {start: S.sitDown, render: (t) => <SitDown25 t={t} />, in: {type: 'cut'}},
   {start: S.forward, render: (t) => <SceneForward t={t} />, in: {type: 'iris', d: 0.45}},
-  {start: S.loop, render: (t) => <SceneLoop t={t} />, in: {type: 'dissolve', d: 0.22}},
+  {start: S.loop, render: (t) => <Loop25 t={t} />, in: {type: 'dissolve', d: 0.22}},
 ];
 
 export const TRANSITIONS = SEGS.slice(1).map((s) => ({at: s.start, type: s.in?.type ?? 'cut', d: s.in?.d ?? 0}));
