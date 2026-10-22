@@ -8,7 +8,7 @@ import React, {useId} from 'react';
  * ===================================================================== */
 
 export type Expr = 'neutral' | 'sleepy' | 'surprised' | 'sly' | 'happy' | 'annoyed' | 'excited' | 'worried' | 'asleep' | 'rem';
-export type Who = 'max' | 'worsley';
+export type Who = 'max' | 'worsley' | 'gaia' | 'darwin' | 'nora' | 'neuro';
 
 export const OUT = '#3a2216';
 const SKIN = '#f7d8bb';
@@ -50,18 +50,21 @@ export type CharProps = {
   eyeGlow?: number; // 0..1 occhi gialli luminosi (raggi X)
   electrodes?: boolean;
   bodyless?: boolean; // solo testa (primissimi piani o letto)
+  walk?: number; // fase della camminata in radianti (undefined = fermo): gambe alternate, braccia che oscillano, rimbalzo
+  mouthOpen?: number; // 0..1 bocca che parla (sovrascrive la bocca dell'espressione)
+  back?: boolean; // visto di spalle (per orbite e camminate "in avanti")
 };
 
 const ang = (deg: number) => (deg * Math.PI) / 180;
 
 /** Sopracciglio: tratto arrotondato spesso. side = -1 sinistro, 1 destro. */
-const BrowPath: React.FC<{b: Brow; side: number; color: string}> = ({b, side, color}) => {
+const BrowPath: React.FC<{b: Brow; side: number; color: string; w?: number}> = ({b, side, color, w = 17}) => {
   const y0 = -48 + b.dy;
   const outer = {x: side * 90, y: y0 - side * 0 + b.tilt * -0.5};
   const inner = {x: side * 28, y: y0 + b.tilt * 0.5};
   const mx = (outer.x + inner.x) / 2;
   const my = (outer.y + inner.y) / 2 - b.arch;
-  return <path d={`M ${outer.x} ${outer.y} Q ${mx} ${my} ${inner.x} ${inner.y}`} stroke={color} strokeWidth={17} strokeLinecap="round" fill="none" />;
+  return <path d={`M ${outer.x} ${outer.y} Q ${mx} ${my} ${inner.x} ${inner.y}`} stroke={color} strokeWidth={w} strokeLinecap="round" fill="none" />;
 };
 
 /** Occhio a puntino / a "O" / socchiuso / felice / chiuso. */
@@ -147,8 +150,53 @@ const worsleyHair = (() => {
   );
 })();
 
+/** Gaia: caschetto castano con frangia di lato (davanti) + coda alta con elastico rosa (dietro). */
+const gaiaBack = 'M -168 40 C -190 -120 -80 -200 30 -190 C 150 -180 196 -90 172 40 Q 150 70 130 40 L 130 -20 L -130 -20 L -132 40 Q -150 70 -168 40 Z';
+const gaiaTail = 'M 92 -150 C 170 -210 262 -150 250 -40 C 244 40 214 110 236 170 C 170 140 150 60 168 -10 C 178 -70 150 -110 104 -112 Z';
+const gaiaFront =
+  'M -164 30 C -186 -120 -70 -196 40 -184 C 138 -174 182 -100 166 10 C 152 -40 126 -78 84 -88 C 40 -56 -14 -46 -66 -64 C -104 -78 -132 -50 -148 4 Z';
+const gaiaShine = ['M -100 -150 Q -60 -176 -10 -178', 'M 190 -120 Q 220 -90 222 -40'];
+
+/** Darwin (il "Barone" con barba bianca): calvo, ciuffi bianchi ai lati, barbone bianco lungo. */
+const darwinTufts = ['M -150 -70 C -200 -60 -206 30 -160 60 C -176 20 -170 -30 -150 -70 Z', 'M 150 -70 C 200 -60 206 30 160 60 C 176 20 170 -30 150 -70 Z'];
+const darwinBeard =
+  'M -150 10 C -170 120 -120 250 -40 300 Q 0 330 40 300 C 120 250 170 120 150 10 C 120 60 80 70 50 56 Q 0 84 -50 56 C -80 70 -120 60 -150 10 Z';
+const darwinBeardLines = ['M -90 90 Q -100 170 -60 240', 'M -40 110 Q -40 200 -10 270', 'M 30 110 Q 40 200 20 270', 'M 90 90 Q 100 170 60 240'];
+const darwinMoustache = 'M -74 52 Q -40 22 0 40 Q 40 22 74 52 Q 40 70 0 58 Q -40 70 -74 52 Z';
+
+/** Dott.ssa Nora: capelli neri raccolti, chignon con matita gialla. */
+const noraBack = 'M -170 30 C -190 -130 -70 -196 30 -188 C 150 -178 194 -90 170 30 Q 150 56 134 30 L 132 -40 L -132 -40 L -134 30 Q -152 56 -170 30 Z';
+const noraFront = 'M -160 0 C -170 -120 -70 -184 30 -176 C 130 -168 172 -100 160 0 C 140 -60 90 -98 0 -98 C -90 -98 -140 -60 -160 0 Z';
+
+/** Neuro: la testa È un cervello rosa con le pieghe. */
+const neuroHead = (() => {
+  const pts: string[] = [];
+  const n = 14;
+  for (let k = 0; k < n; k++) {
+    const a0 = (k / n) * Math.PI * 2;
+    const a1 = ((k + 0.5) / n) * Math.PI * 2;
+    const a2 = ((k + 1) / n) * Math.PI * 2;
+    const rr = R + 6;
+    const bump = R + 30 + (k % 3) * 6;
+    if (k === 0) pts.push(`M ${(Math.cos(a0) * rr).toFixed(1)} ${(Math.sin(a0) * rr * 0.92).toFixed(1)}`);
+    pts.push(`Q ${(Math.cos(a1) * bump).toFixed(1)} ${(Math.sin(a1) * bump * 0.92).toFixed(1)} ${(Math.cos(a2) * rr).toFixed(1)} ${(Math.sin(a2) * rr * 0.92).toFixed(1)}`);
+  }
+  return pts.join(' ') + ' Z';
+})();
+const neuroFolds = ['M -120 -60 Q -80 -100 -40 -70 Q -10 -50 -30 -10', 'M 10 -150 Q 30 -110 0 -90', 'M 60 -120 Q 110 -110 120 -60', 'M -140 60 Q -110 80 -90 120', 'M 100 70 Q 130 80 140 30', 'M -20 -150 Q -60 -130 -70 -110'];
+
+/** Stile di ogni personaggio: vestito, colore delle sopracciglia, capelli. */
+const LOOKS: Record<Who, {body: string; brow: string; browW: number; shirt?: string}> = {
+  max: {body: 'hoodie', brow: '#a8441a', browW: 17},
+  worsley: {body: 'pj', brow: '#4a2c16', browW: 17},
+  gaia: {body: 'gaia', brow: '#4a2a18', browW: 16},
+  darwin: {body: 'darwin', brow: '#f4f1ea', browW: 24},
+  nora: {body: 'nora', brow: '#1a1414', browW: 15},
+  neuro: {body: 'neuro', brow: '#9c3a63', browW: 17},
+};
+
 export const Character: React.FC<CharProps> = ({
-  who, expr, look = 0, lookY = 0, tilt = 0, armL = 0, armR = 0, legSwing = 0, blink = false, xray = false, eyeGlow = 0, electrodes = false, bodyless = false,
+  who, expr, look = 0, lookY = 0, tilt = 0, armL = 0, armR = 0, legSwing = 0, blink = false, xray = false, eyeGlow = 0, electrodes = false, bodyless = false, walk, mouthOpen, back = false,
 }) => {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const f = FACES[expr];
@@ -156,15 +204,21 @@ export const Character: React.FC<CharProps> = ({
   const line = xray ? '#c9f3ff' : OUT;
   const skin = xray ? 'rgba(120,210,255,0.16)' : `url(#skin${uid})`;
   const isMax = who === 'max';
-  const bodyFill = xray ? 'rgba(120,210,255,0.12)' : isMax ? `url(#hoodie${uid})` : `url(#pj${uid})`;
-  const hairFill = xray ? 'rgba(160,225,255,0.10)' : isMax ? '#e2662a' : '#6a4426';
-  const browColor = xray ? '#c9f3ff' : isMax ? '#a8441a' : '#4a2c16';
+  const lk = LOOKS[who];
+  const bodyFill = xray ? 'rgba(120,210,255,0.12)' : `url(#${lk.body}${uid})`;
+  const hairFill = xray ? 'rgba(160,225,255,0.10)' : isMax ? '#e2662a' : who === 'gaia' ? '#5a3420' : who === 'nora' ? '#1d1a1f' : '#6a4426';
+  const browColor = xray ? '#c9f3ff' : lk.brow;
+  // camminata: gambe alternate, braccia in controfase, piccolo rimbalzo del corpo
+  const walking = walk !== undefined;
+  const ph = walk ?? 0;
+  const bounce = walking ? -Math.abs(Math.sin(ph)) * 14 : 0;
+  const swingA = walking ? Math.sin(ph) * 26 : 0;
 
   // braccia: dalla spalla, angolo dal riposo (18° verso l'esterno), leggera curva
   const arm = (side: number, extra: number) => {
     const sx = side * 98;
-    const sy = -418;
-    const a = ang(16 + extra);
+    const sy = -418 + bounce;
+    const a = ang(16 + extra + side * swingA);
     const L = 215;
     const ex = sx + side * Math.sin(a) * L;
     const ey = sy + Math.cos(a) * L;
@@ -174,6 +228,11 @@ export const Character: React.FC<CharProps> = ({
   };
   const leg = (side: number) => {
     const sw = legSwing * side;
+    if (walking) {
+      // passo: il piede si alza a turno, il ginocchio si piega verso l'esterno
+      const lift = Math.max(0, Math.sin(ph + (side > 0 ? Math.PI : 0))) * 52;
+      return <path d={`M ${side * 42} ${-186 + bounce} Q ${side * (58 + lift * 0.5)} ${-90 - lift * 0.6} ${side * 46} ${-lift}`} stroke={line} strokeWidth={11} strokeLinecap="round" fill="none" />;
+    }
     return <path d={`M ${side * 42} -186 Q ${side * 46 + sw * 0.5} -90 ${side * 48 + sw} 0`} stroke={line} strokeWidth={11} strokeLinecap="round" fill="none" />;
   };
   const bean = 'M -92 -452 C -134 -446 -132 -320 -121 -244 C -115 -198 -108 -178 -62 -174 L 62 -174 C 108 -178 115 -198 121 -244 C 132 -320 134 -446 92 -452 Z';
@@ -199,6 +258,31 @@ export const Character: React.FC<CharProps> = ({
           <stop offset="0%" stopColor="#6c8db3" />
           <stop offset="100%" stopColor="#4d6d92" />
         </linearGradient>
+        <linearGradient id={`gaia${uid}`} x1="0" x2="1" y1="0" y2="0.3">
+          <stop offset="0%" stopColor="#f4c650" />
+          <stop offset="60%" stopColor="#E8B53A" />
+          <stop offset="100%" stopColor="#cf9a26" />
+        </linearGradient>
+        <linearGradient id={`darwin${uid}`} x1="0" x2="1" y1="0" y2="0.3">
+          <stop offset="0%" stopColor="#4a3a31" />
+          <stop offset="60%" stopColor="#3b2e27" />
+          <stop offset="100%" stopColor="#2a201b" />
+        </linearGradient>
+        <linearGradient id={`nora${uid}`} x1="0" x2="1" y1="0" y2="0.3">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="60%" stopColor="#f1efea" />
+          <stop offset="100%" stopColor="#d9d5cc" />
+        </linearGradient>
+        <linearGradient id={`neuro${uid}`} x1="0" x2="1" y1="0" y2="0.3">
+          <stop offset="0%" stopColor="#4fbcb4" />
+          <stop offset="60%" stopColor="#3FA7A0" />
+          <stop offset="100%" stopColor="#2f8781" />
+        </linearGradient>
+        <radialGradient id={`brainHead${uid}`} cx="40%" cy="32%" r="75%">
+          <stop offset="0%" stopColor="#ffc6da" />
+          <stop offset="65%" stopColor="#f99ab9" />
+          <stop offset="100%" stopColor="#e7779d" />
+        </radialGradient>
         <radialGradient id="eyeGlowGrad">
           <stop offset="0%" stopColor="#fff7a0" stopOpacity={1} />
           <stop offset="45%" stopColor="#ffd84a" stopOpacity={0.55} />
@@ -214,18 +298,36 @@ export const Character: React.FC<CharProps> = ({
         <g>
           {leg(-1)}
           {leg(1)}
+          <g transform={`translate(0 ${bounce})`}>
           {/* cappuccio sulle spalle (Max) */}
           {isMax && !xray && <ellipse cx={0} cy={-446} rx={104} ry={34} fill="#3d6f48" stroke={line} strokeWidth={9} />}
           <path d={bean} fill={bodyFill} stroke={line} strokeWidth={10} strokeLinejoin="round" />
-          {!isMax && !xray && <path d={bean} fill={`url(#pjStripe${uid})`} opacity={0.55} />}
-          {isMax && !xray && (
+          {who === 'worsley' && !xray && <path d={bean} fill={`url(#pjStripe${uid})`} opacity={0.55} />}
+          {who === 'gaia' && !xray && !back && <path d="M -44 -452 L 0 -398 L 44 -452" fill="none" stroke="#b9861c" strokeWidth={9} strokeLinejoin="round" />}
+          {who === 'darwin' && !xray && !back && (
+            <g>
+              <path d="M -40 -452 L 0 -330 L 40 -452 Z" fill="#f4f1ea" stroke={line} strokeWidth={6} strokeLinejoin="round" />
+              <path d="M -84 -446 L -10 -300 L -60 -420 Z M 84 -446 L 10 -300 L 60 -420 Z" fill="#54443a" stroke={line} strokeWidth={6} strokeLinejoin="round" />
+              {[-280, -240, -200].map((y) => <circle key={y} cx={0} cy={y} r={7} fill="#1a1210" />)}
+            </g>
+          )}
+          {who === 'nora' && !xray && !back && (
+            <g>
+              <path d="M -38 -452 L 0 -392 L 38 -452 Z" fill="#6E4BA8" stroke={line} strokeWidth={6} strokeLinejoin="round" />
+              <path d="M -38 -452 L 0 -392 L 0 -180 M 38 -452 L 0 -392" fill="none" stroke="#c9c4ba" strokeWidth={6} />
+              <rect x={30} y={-330} width={60} height={50} rx={6} fill="none" stroke="#c9c4ba" strokeWidth={5} />
+              <line x1={46} y1={-346} x2={46} y2={-318} stroke="#d63b3b" strokeWidth={7} strokeLinecap="round" />
+              <line x1={62} y1={-350} x2={62} y2={-318} stroke="#3366cc" strokeWidth={7} strokeLinecap="round" />
+            </g>
+          )}
+          {isMax && !xray && !back && (
             <g>
               <path d="M -74 -300 L 74 -300 L 88 -214 L -88 -214 Z" fill="#46805300" stroke={line} strokeWidth={7} strokeLinejoin="round" />
               <path d="M -24 -436 L -28 -372" stroke="#f4efe6" strokeWidth={7} strokeLinecap="round" />
               <path d="M 24 -436 L 28 -368" stroke="#f4efe6" strokeWidth={7} strokeLinecap="round" />
             </g>
           )}
-          {!isMax && !xray && <path d="M -46 -452 L 0 -392 L 46 -452" fill="none" stroke="#e9eef5" strokeWidth={10} strokeLinejoin="round" />}
+          {who === 'worsley' && !xray && <path d="M -46 -452 L 0 -392 L 46 -452" fill="none" stroke="#e9eef5" strokeWidth={10} strokeLinejoin="round" />}
           {xray && (
             <g>
               {/* scheletro stilizzato: colonna con impulso nervoso giallo */}
@@ -235,16 +337,62 @@ export const Character: React.FC<CharProps> = ({
               ))}
             </g>
           )}
+          </g>
           {arm(-1, armL)}
           {arm(1, armR)}
         </g>
       )}
 
       {/* TESTA */}
-      <g transform={`rotate(${tilt} 0 ${NECK_Y})`}>
+      {back ? (
+        <g transform={`translate(0 ${bounce}) rotate(${tilt} 0 ${NECK_Y})`}>
+          <g transform={`translate(0 ${HEAD_Y})`}>
+            {who === 'neuro' ? (
+              <g>
+                <path d={neuroHead} fill={`url(#brainHead${uid})`} stroke={line} strokeWidth={10} strokeLinejoin="round" />
+                {neuroFolds.map((d, i) => <path key={i} d={d} transform="scale(-1 1)" stroke="#d8648c" strokeWidth={8} strokeLinecap="round" fill="none" />)}
+              </g>
+            ) : (
+              <circle r={R} fill={who === 'darwin' ? `url(#skin${uid})` : hairFill} stroke={line} strokeWidth={10} />
+            )}
+            {who === 'darwin' && <path d="M -150 20 Q 0 110 150 20 Q 160 80 120 120 Q 0 170 -120 120 Q -160 80 -150 20 Z" fill="#f4f1ea" stroke={line} strokeWidth={8} strokeLinejoin="round" />}
+            {who === 'gaia' && (
+              <g>
+                <path d="M -40 -150 C -70 -60 -40 60 0 120 C 40 60 70 -60 40 -150 Z" fill="#4c2c1a" opacity={0.5} />
+                <path d="M -46 -120 C -90 -10 -60 140 -10 230 C 30 160 70 40 46 -120 Z" fill={hairFill} stroke={line} strokeWidth={9} strokeLinejoin="round" transform={`rotate(${walking ? Math.sin(ph) * 8 : 0} 0 -120)`} />
+                <circle cx={0} cy={-128} r={18} fill="#f06292" stroke={line} strokeWidth={6} />
+              </g>
+            )}
+            {isMax && <path d={maxHair} fill={hairFill} stroke={line} strokeWidth={10} strokeLinejoin="round" transform="translate(0 40) scale(1 1.15)" />}
+          </g>
+        </g>
+      ) : (
+      <g transform={`translate(0 ${bounce}) rotate(${tilt} 0 ${NECK_Y})`}>
         <g transform={`translate(0 ${HEAD_Y})`}>
-          {!isMax && <path d={worsleyHair} fill={hairFill} stroke={line} strokeWidth={10} strokeLinejoin="round" />}
-          <circle r={R} fill={skin} stroke={line} strokeWidth={10} />
+          {who === 'worsley' && <path d={worsleyHair} fill={hairFill} stroke={line} strokeWidth={10} strokeLinejoin="round" />}
+          {who === 'gaia' && (
+            <g>
+              <path d={gaiaTail} fill={hairFill} stroke={line} strokeWidth={10} strokeLinejoin="round" transform={`rotate(${walking ? Math.sin(ph * 2) * 6 : 0} 110 -130)`} />
+              <path d={gaiaBack} fill={hairFill} stroke={line} strokeWidth={10} strokeLinejoin="round" />
+            </g>
+          )}
+          {who === 'nora' && (
+            <g>
+              <circle cx={0} cy={-196} r={58} fill={hairFill} stroke={line} strokeWidth={10} />
+              <line x1={-20} y1={-270} x2={30} y2={-150} stroke="#f2c94c" strokeWidth={13} strokeLinecap="round" />
+              <path d="M 24 -164 L 34 -140 L 38 -166 Z" fill="#3a2216" />
+              <path d={noraBack} fill={hairFill} stroke={line} strokeWidth={10} strokeLinejoin="round" />
+            </g>
+          )}
+          {who === 'darwin' && !xray && darwinTufts.map((d, i) => <path key={i} d={d} fill="#f4f1ea" stroke={line} strokeWidth={8} strokeLinejoin="round" />)}
+          {who === 'neuro' ? (
+            <g>
+              <path d={neuroHead} fill={xray ? skin : `url(#brainHead${uid})`} stroke={line} strokeWidth={10} strokeLinejoin="round" />
+              {!xray && neuroFolds.map((d, i) => <path key={i} d={d} stroke="#d8648c" strokeWidth={8} strokeLinecap="round" fill="none" />)}
+            </g>
+          ) : (
+            <circle r={R} fill={skin} stroke={line} strokeWidth={10} />
+          )}
           {xray && (
             <g>
               <path
@@ -262,7 +410,16 @@ export const Character: React.FC<CharProps> = ({
               {!xray && maxHighlights.map((d, i) => <path key={i} d={d} stroke="#f6a560" strokeWidth={9} strokeLinecap="round" fill="none" />)}
             </g>
           )}
-          {!isMax && !xray && <path d="M -20 -150 Q 30 -170 70 -140" stroke="#8a5a34" strokeWidth={8} fill="none" strokeLinecap="round" />}
+          {who === 'worsley' && !xray && <path d="M -20 -150 Q 30 -170 70 -140" stroke="#8a5a34" strokeWidth={8} fill="none" strokeLinecap="round" />}
+          {who === 'gaia' && (
+            <g>
+              <path d={gaiaFront} fill={hairFill} stroke={line} strokeWidth={10} strokeLinejoin="round" />
+              {!xray && gaiaShine.map((d, i) => <path key={i} d={d} stroke="#7d4c30" strokeWidth={9} strokeLinecap="round" fill="none" />)}
+              <circle cx={112} cy={-150} r={17} fill="#f06292" stroke={line} strokeWidth={6} />
+            </g>
+          )}
+          {who === 'nora' && <path d={noraFront} fill={hairFill} stroke={line} strokeWidth={10} strokeLinejoin="round" />}
+          {who === 'darwin' && !xray && <path d="M -60 -130 Q -20 -150 30 -138" stroke="#fff6ea" strokeWidth={10} fill="none" strokeLinecap="round" opacity={0.7} />}
           {/* guance */}
           {!xray && (
             <g opacity={0.28}>
@@ -270,13 +427,29 @@ export const Character: React.FC<CharProps> = ({
               <circle cx={98} cy={52} r={24} fill="#ff8c8c" />
             </g>
           )}
-          <BrowPath b={f.browL} side={-1} color={browColor} />
-          <BrowPath b={f.browR} side={1} color={browColor} />
+          <BrowPath b={f.browL} side={-1} color={browColor} w={lk.browW} />
+          <BrowPath b={f.browR} side={1} color={browColor} w={lk.browW} />
           <Eye kind={eye} side={-1} look={look} lookY={lookY} lid={f.lid ?? 0} glow={eyeGlow} xray={xray} />
           <Eye kind={eye} side={1} look={look} lookY={lookY} lid={f.lid ?? 0} glow={eyeGlow} xray={xray} />
-          {!isMax && <path d="M -62 54 Q -32 28 0 42 Q 32 28 62 54 Q 34 66 0 56 Q -34 66 -62 54 Z" fill={xray ? 'rgba(200,240,255,0.25)' : '#5a3a20'} stroke={line} strokeWidth={6} strokeLinejoin="round" />}
-          <g transform={`translate(0 ${isMax ? 78 : 86})`}>
-            {f.mouthFill ? (
+          {who === 'nora' && (
+            <g fill="none" stroke={line} strokeWidth={6}>
+              <circle cx={-56} cy={10} r={36} />
+              <circle cx={56} cy={10} r={36} />
+              <path d="M -20 6 Q 0 -6 20 6" />
+            </g>
+          )}
+          {who === 'worsley' && <path d="M -62 54 Q -32 28 0 42 Q 32 28 62 54 Q 34 66 0 56 Q -34 66 -62 54 Z" fill={xray ? 'rgba(200,240,255,0.25)' : '#5a3a20'} stroke={line} strokeWidth={6} strokeLinejoin="round" />}
+          {who === 'darwin' && (
+            <g>
+              <path d={darwinBeard} fill={xray ? 'rgba(220,245,255,0.2)' : '#f4f1ea'} stroke={line} strokeWidth={9} strokeLinejoin="round" />
+              {!xray && darwinBeardLines.map((d, i) => <path key={i} d={d} stroke="#d9d2c4" strokeWidth={7} strokeLinecap="round" fill="none" />)}
+              <path d={darwinMoustache} fill={xray ? 'rgba(220,245,255,0.3)' : '#fbf8f2'} stroke={line} strokeWidth={6} strokeLinejoin="round" />
+            </g>
+          )}
+          <g transform={`translate(0 ${isMax || who === 'gaia' || who === 'nora' || who === 'neuro' ? 78 : 86})`}>
+            {mouthOpen !== undefined ? (
+              <path d={`M -26 -4 Q 0 ${-8 + 0} 26 -4 Q 22 ${10 + mouthOpen * 30} 0 ${14 + mouthOpen * 34} Q -22 ${10 + mouthOpen * 30} -26 -4 Z`} fill={xray ? 'rgba(255,255,255,0.2)' : '#6b2a1c'} stroke={line} strokeWidth={7} strokeLinejoin="round" />
+            ) : f.mouthFill ? (
               <g>
                 <path d={f.mouth} fill={xray ? 'rgba(255,255,255,0.2)' : '#6b2a1c'} stroke={line} strokeWidth={7} strokeLinejoin="round" />
                 {f.teeth && !xray && <path d="M -42 -8 Q 0 -13 42 -8 L 38 8 Q 0 4 -38 8 Z" fill="#fffaf2" />}
@@ -295,6 +468,7 @@ export const Character: React.FC<CharProps> = ({
           )}
         </g>
       </g>
+      )}
     </g>
   );
 };

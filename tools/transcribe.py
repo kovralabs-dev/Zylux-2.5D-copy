@@ -57,5 +57,7 @@ for i, tm in enumerate(times):
 words = [{"t": w, "s": round(s, 3), "e": round(e, 3)} for w, (s, e) in zip(script_words, times)]
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text(json.dumps(words, ensure_ascii=False, indent=1))
+# durata della voce (il video dura quanto la voce)
+(OUT.parent / "meta.json").write_text(json.dumps({"duration": round(len(audio) / 16000, 3), "estimated": False}))
 print("sentite:", " ".join(h[0] for h in heard))
 print(f"scritto {OUT} ({len(words)} parole)")
