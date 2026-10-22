@@ -2,7 +2,9 @@
 
 Questa repository è il **template collaudato** per creare Short verticali YouTube nello stile di "Your Brain's Secret Idea Zone" (@RicksClips3000). Lo stile è descritto in `docs/GUIDA_STILE.md`, con le immagini dei personaggi in `docs/guida-stile-shorts-2-5d.pdf`. I video sono fatti **interamente via codice** con Remotion: niente generatori di immagini IA.
 
-Il primo Short è **"Clock Dream"** (`src/videos/clock-dream`): 51 s, il trucco dell'orologio per i sogni lucidi e la storia di Alan Worsley (1975). È stato consegnato all'utente e approvato.
+Short realizzati:
+- **"Clock Dream"** (`src/videos/clock-dream`): 51 s, il trucco dell'orologio per i sogni lucidi e la storia di Alan Worsley (1975). Consegnato e approvato. Camera 2D con parallasse.
+- **"Walk in Circles"** (`src/videos/walk-circles`): 48,6 s, camminare sblocca le idee (studio di Stanford 2014, Darwin e il suo Sandwalk). Primo Short con il **palco 3D**, un cast nuovo (Gaia, Darwin, Neuro, Max) e gli **SFX v2**. Per questo video l'utente ha chiesto esplicitamente: personaggi diversi, transizioni nuove e dinamiche, camera anche in 3D con cambi di prospettiva, effetti sonori nuovi e di qualità più alta.
 
 **Formato separato dagli altri:** i documentari 16:9 stile noir (es. "The Demon Core") stanno nella repo `video-studio` e hanno regole diverse (foto d'archivio in B/N, musica -8 dB, colori noir). **Non mescolare le regole dei due formati.**
 
@@ -21,8 +23,13 @@ Il primo Short è **"Clock Dream"** (`src/videos/clock-dream`): 51 s, il trucco 
 ## Struttura
 ```
 src/lib/                  componenti riutilizzabili dello stile
-  Character.tsx           personaggi 2D (Max, Worsley/"Barone"), 10 espressioni, sguardo, raggi X, elettrodi
-  props.tsx               set e oggetti: stanza+lampadina+cono di luce, orologio, post-it, letto, poligrafo,
+  Character.tsx           personaggi 2D: Max, Gaia, Dott.ssa Nora, Neuro, Darwin (il "Barone" con la barba), Worsley;
+                          10 espressioni, sguardo, camminata (walk = fase), bocca che parla, vista di spalle (back), raggi X
+  Stage3D.tsx             palco 3D a teatrino di carta: Plane nello spazio (pavimenti rx=90, pareti, cartonati billboard),
+                          camera vera in 3D (lookAt, orbit, cam3At: gru, orbite, dolly zoom, carrellate)
+  props3d.tsx             disegni per i piani 3D: parquet, pareti, lampadina con cono, scrivania, timer, gomitolo, impronte,
+                          tabellone, tapis roulant, giardino (cielo, prato con sentiero, alberi, casa, lampione), cervello…
+  props.tsx               (2D) set e oggetti: stanza+lampadina+cono di luce, orologio, post-it, letto, poligrafo,
                           calendario, cartellina, nuvola del sogno, catene, lavagna, marcatempo, bokeh, shockwave…
   kit.ts                  camera (camAt/camTransform con parallasse), snapAt, blinkAt, bob, FPS = 30
   fonts.ts                Montserrat ExtraBold (sottotitoli), Permanent Marker, Caveat, Oswald (locali)
@@ -41,12 +48,12 @@ tools/                    pipeline (vedi sotto); tools/music/<id>.py = colonna s
 
 ## Pipeline per un NUOVO Short
 Ambiente: `npm install` e `python3 -m venv .venv && .venv/bin/pip install faster-whisper numpy scipy`.
-1. Script: dallo all'utente (vedi sopra) e aspetta il WAV.
+1. Script: dallo all'utente (vedi sopra) e aspetta il WAV. Nel frattempo puoi già lavorare: `.venv/bin/python tools/estimate_words.py <id>` crea tempi stimati e una voce muta; quando arriva il WAV, `transcribe.py` riallinea tutto da solo (i cue sono parole, non secondi).
 2. Crea `src/videos/<id>/` copiando `clock-dream` come modello. Metti `script.txt` e `public/videos/<id>/voice.wav`.
 3. `.venv/bin/python tools/transcribe.py <id>`: parole con i tempi, riallineate allo script.
 4. Lista scene (una riga per frase: personaggio + espressione, luogo, metafora visiva, camera, transizione) → riscrivi `cues.ts`, `Scenes.tsx` e il montaggio `SEGS`. Registra la composition in `src/Root.tsx`.
 5. `node tools/export_cues.mjs <id>` e poi la musica: copia `tools/music/clock_dream.py` → `tools/music/<id>.py` e riscrivi solo la sezione COMPOSIZIONE (strumenti, mix e normalizzazione restano).
-6. Effetti nuovi, se servono: aggiungili a `tools/gen_sfx.py` e ricrea con `.venv/bin/python tools/gen_sfx.py`.
+6. Effetti nuovi, se servono: aggiungili a `tools/gen_sfx_v2.py` (sintesi fisica: impulsi + risonanze modali + grani, stanza con prime riflessioni, varianti casuali, loop senza giunture) e ricrea con `.venv/bin/python tools/gen_sfx_v2.py`. `tools/gen_sfx.py` contiene i primi effetti, più semplici.
 7. **Fotogrammi di controllo PRIMA del render:** `node tools/stills.mjs <id> 0 150 …`. Guardali (tile con ffmpeg) e correggi.
 8. Render + master: `(setsid nohup sh tools/render.sh <id> > out/<id>/render.log 2>&1 &)`. Produce `out/<id>/<id>-short.mp4`.
 9. Pacchetto CapCut: `node tools/export_audio_plan.mjs <id> && .venv/bin/python tools/stems.py <id>` → `out/<id>/<id>-capcut.zip`.
@@ -63,6 +70,14 @@ Ambiente: `npm install` e `python3 -m venv .venv && .venv/bin/pip install faster
 - **Loop:** l'ultimo fotogramma è identico al primo. Nella scena finale il tempo dell'ambiente arriva a 0 a fine video (vedi `SceneLoop`).
 - **Sottotitoli:** 1–3 parole per volta, sincronizzate parola per parola, Montserrat ExtraBold bianco con contorno nero spesso e ombra leggera, al ~60% dell'altezza, niente parole orfane.
 - **Audio:** voce ≈ -20 LUFS. Musica originale composta sui cue, ~20 dB sotto la voce, con ducking (attacco 150 ms, rilascio 800 ms) e silenzi netti prima dei climax. Whoosh su ogni transizione, effetti normalizzati in loudness. **Vietato il suono "campanella / TIIINNN"**: niente toni puri acuti e lunghi. Master a -14 LUFS, -1 dBTP.
+
+## Palco 3D: lezioni imparate
+- **Ordine di disegno:** il riordino 3D automatico del browser sbaglia con piani vicini (la scrivania finiva dietro Gaia). `Stage3D` proietta ogni piano da solo e lo ordina con `layer` (0 pavimento/cielo, 1 pareti/decalcomanie/ombre, 2 oggetti) e poi per distanza dalla camera. Pavimenti e pareti vanno messi esplicitamente su layer 0/1.
+- I piani enormi (pavimenti, cieli) usano `px` < 1 per alleggerire il render.
+- I cartonati dei personaggi sono billboard (guardano sempre la camera). Visti dall'alto usa `face`; nelle orbite oltre 90° passa alla vista di spalle (`back`).
+- Prima di ogni inquadratura controlla che nessun oggetto copra la faccia: lampioni, timer, gomitoli in primo piano. I fotogrammi di controllo servono proprio a questo.
+- Non fare dissolvenze tra due inquadrature dello stesso personaggio in posizioni diverse: sembra doppio. Usa un taglio.
+- Velocità misurata: ~3–4 fps (più veloce del 2D con filtri SVG).
 
 ## Render: note pratiche
 - È tutto SVG (niente WebGL): un solo passaggio, ~0,9 fps su 4 CPU, quindi circa 30 min per 50 s, più 3 min di master. Effetti più costosi: feDisplacementMap (sogno) e sfocature DOF.
