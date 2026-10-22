@@ -72,6 +72,11 @@ Ambiente: `npm install` e `python3 -m venv .venv && .venv/bin/pip install faster
 - **Sottotitoli:** 1–3 parole per volta, sincronizzate parola per parola, Montserrat ExtraBold bianco con contorno nero spesso e ombra leggera, al ~60% dell'altezza, niente parole orfane.
 - **Audio:** voce ≈ -20 LUFS. Musica originale composta sui cue, ~20 dB sotto la voce, con ducking (attacco 150 ms, rilascio 800 ms) e silenzi netti prima dei climax. Whoosh su ogni transizione, effetti normalizzati in loudness. **Vietato il suono "campanella / TIIINNN"**: niente toni puri acuti e lunghi. Master a -14 LUFS, -1 dBTP.
 
+## Feedback dell'utente su "Walk in Circles" (da migliorare nel prossimo video)
+Video giudicato buono nel complesso e tenuto così, ma:
+- **Camminata fatta male:** non è un vero ciclo del passo. I piedi non si piantano (il personaggio scivola), le gambe si alzano a curva e le braccia oscillano verso l'esterno invece che avanti e indietro. → Serve un ciclo con le pose chiave (contatto, appoggio, passaggio, spinta): ginocchia che si piegano, piede fermo a terra mentre il corpo avanza (velocità di traslazione = lunghezza del passo × cadenza), braccia in opposizione alle gambe, testa che sale e scende due volte per ciclo. Aggiungere una **vista di profilo** ai personaggi per le camminate.
+- **Tapis roulant fatto male, e anche il movimento di Gaia sopra:** era un disegno piatto sempre rivolto alla camera, con Gaia che ci "fluttuava" sopra. → Costruirlo come oggetto 3D vero (pedana, nastro, montanti, console su più piani che ruotano con la camera), con il nastro che scorre alla velocità del passo e i piedi sincronizzati e poggiati sul nastro.
+
 ## Palco 3D: lezioni imparate
 - **Ordine di disegno:** il riordino 3D automatico del browser sbaglia con piani vicini (la scrivania finiva dietro Gaia). `Stage3D` proietta ogni piano da solo e lo ordina con `layer` (0 pavimento/cielo, 1 pareti/decalcomanie/ombre, 2 oggetti) e poi per distanza dalla camera. Pavimenti e pareti vanno messi esplicitamente su layer 0/1.
 - I piani enormi (pavimenti, cieli) usano `px` < 1 per alleggerire il render.
