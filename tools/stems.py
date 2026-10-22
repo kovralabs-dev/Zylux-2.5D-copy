@@ -48,8 +48,8 @@ def loop_bed(rel, a, b, level, fade):
     return buf
 
 
-TRANS = {"whoosh", "whoosh_deep", "swish", "reverse", "scan"}
-IMPACT = {"hit_soft", "hit", "subdrop", "flash", "chain", "kachunk", "clunk", "glitch"}
+TRANS = {"whoosh", "whoosh_deep", "swish", "reverse", "scan", "whoosh2_short", "whoosh2_mid", "whoosh2_long", "whip2", "crane_up", "orbit", "page_flip", "head_dive", "dolly_zoom"}
+IMPACT = {"hit_soft", "hit", "subdrop", "flash", "chain", "kachunk", "clunk", "glitch", "punch2", "glass_crack", "stone_kick"}
 stems = {k: np.zeros((N, 2)) for k in ("voce", "musica", "sfx_transizioni", "sfx_impatti", "sfx_oggetti", "ambiente")}
 
 put(stems["voce"], load(plan["voice"]), 0)
