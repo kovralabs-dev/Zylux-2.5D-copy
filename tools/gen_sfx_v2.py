@@ -1011,3 +1011,435 @@ x = rum * 0.6 + air * 0.12 + ev * 0.5
 x = tile_proc(x, lambda z: reverb(z, 4.5, 0.75, 1415, damp=2200))
 out("church_loop.wav", x, -30)
 print("ok medioevo")
+
+
+# ================================================================== PRAGA 1618 (Window Fall)
+# Defenestrazione di Praga: imposte spalancate, colluttazione nella cancelleria, caduta di ~21 m nel letame, coro
+# degli angeli, nobili arrabbiati, domino della guerra, cannone lontano, dizionario gigante, scala che cigola.
+# Seme proprio: gli effetti sopra restano identici. Stesso metodo del Medioevo: impatti = rumore + risonanze modali
+# smorzate (legno: modi inarmonici di una trave libera), voci = impulsi glottali con formanti, aria = rumore filtrato
+# con banda mobile (mai un fischio), loop = eventi nel periodo con le code ripiegate (loop/tile_proc) + letti periodici.
+# Niente toni puri: i "giri di stelle" sono pizzicati sordi nel registro medio (fondamentali < 800 Hz), il ferro dei
+# cardini è un "clic" smorzato in pochi millisecondi.
+from dsp import mtof  # noqa: E402
+
+rng = np.random.default_rng(1618)
+print("SFX Praga 1618 (Window Fall)")
+BAR = (1.0, 2.756, 5.404, 8.933)  # modi di una trave/asse libera alle estremità
+
+
+def bp_tv(x, fc, k=1.6, block=256):
+    """Passa-banda che si sposta nel tempo (centro fc(t), banda da fc/k a fc*k), con stato tra i blocchi."""
+    fc = np.broadcast_to(np.asarray(fc, float), (len(x),))
+    y = np.zeros(len(x))
+    zi = np.zeros((2, 2))
+    for i in range(0, len(x), block):
+        f = fc[i]
+        sos = butter(2, [max(30, f / k), min(SR / 2 - 200, f * k)], "band", fs=SR, output="sos")
+        y[i:i + block], zi = sosfilt(sos, x[i:i + block], zi=zi)
+    return y
+
+
+def stereo_c(x, pan=0.0, width_ms=0.0):
+    """stereo() per i loop: il ritardo Haas è circolare (la fine rientra all'inizio, nessuna giuntura)."""
+    r = np.roll(x, int(width_ms / 1000 * SR))
+    return np.stack([x * np.sqrt((1 - pan) / 2) * 1.414, r * np.sqrt((1 + pan) / 2) * 1.414], axis=1)
+
+
+def creak(sec, freqs=(180, 330, 560), rate=(32, 55), g=1.0):
+    """Cigolio del legno (attrito a scatti) nel registro grave, breve."""
+    ts = t_axis(sec)
+    r = rate[0] + (rate[1] - rate[0]) * np.sin(np.pi * ts / sec) + 6 * ctrl(sec, 25)
+    pulses = (np.diff(np.floor(np.cumsum(r) / SR), prepend=0) > 0) * rng.uniform(0.4, 1.0, len(ts))
+    x = sum(reson(pulses, f * rng.uniform(0.95, 1.05), q) * a for f, q, a in zip(freqs, (4, 5, 7), (6, 4, 2)))
+    x = x + bp(n(sec), 300, 1400) * 0.06 * (0.5 + 0.5 * np.abs(ctrl(sec, 30)))
+    return lp(x, 2200) * np.clip(ts / 0.02, 0, 1) * np.clip((sec - ts) / 0.06, 0, 1) * g
+
+
+def grains(sec, rate, lo, hi, gmax, decay=0.0, dmin=0.0004, dmax=0.002, start=0.0):
+    """Granelli di rumore brevissimi (paglia, carta, stoffa che si tende, crepitio)."""
+    x = np.zeros(int(sec * SR))
+    tg = start
+    while tg < sec - dmax:
+        k = int(rng.uniform(dmin, dmax) * SR) + 3
+        place(x, bp(rng.standard_normal(k + 64), lo, hi)[:k] * np.hanning(k), tg, rng.uniform(0.15, 1.0) * gmax * np.exp(-tg * decay))
+        tg += rng.exponential(1 / rate)
+    return x
+
+
+# ------------------------------------------------------------------ IMPOSTE spalancate che sbattono contro il muro di pietra (impatto a 0.0, seconda anta a 0.072)
+def shutter(f1, sec=0.6):
+    tt = t_axis(sec)
+    x = np.zeros(len(tt))
+    place(x, hp(n(0.004), 1500) * env_exp(0.004, 1300), 0.0, 1.0)                              # spigolo dell'anta sulla pietra
+    place(x, bp(n(0.06), 300, 3500) * env_exp(0.06, 110), 0.0, 0.7)                              # schiaffo dell'asse (aria compressa)
+    x += modal([f1 * r for r in BAR], [24, 40, 66, 110], [1.0, 0.55, 0.32, 0.16], sec, 0.04)      # tavole dell'anta
+    x += modal([rng.uniform(95, 115), rng.uniform(230, 270)], [32, 48], [0.55, 0.3], sec)        # massa dell'anta contro il muro
+    x += lp(n(sec), 380) * env_exp(sec, 38) * 0.8
+    return lp(x, 7500)
+
+
+def hinge():
+    """Cardine di ferro che sbatacchia: clic grave e smorzato (nessuno squillo)."""
+    c = modal([rng.uniform(560, 640), rng.uniform(1250, 1400), rng.uniform(2100, 2400)], [170, 230, 320], [0.6, 0.35, 0.15], 0.06)
+    return c + hp(n(0.06), 2000) * env_exp(0.06, 400) * 0.2
+
+
+x = np.zeros((int(1.0 * SR), 2))
+pl(x, shutter(rng.uniform(178, 192)), 0.0, 1.0, -0.45)
+pl(x, shutter(rng.uniform(150, 162)), 0.072, 0.85, 0.45)
+for at, g, p_, f1 in ((0.205, 0.28, -0.4, 185), (0.262, 0.2, 0.42, 157), (0.318, 0.1, -0.38, 188), (0.36, 0.07, 0.4, 160)):
+    pl(x, shutter(f1 * rng.uniform(0.98, 1.02), 0.4), at, g, p_)                                  # rimbalzi delle ante
+for at, p_ in ((0.004, -0.5), (0.077, 0.5), (0.209, -0.45), (0.266, 0.45)):
+    pl(x, hinge(), at, 0.22, p_)
+out("shutter_bang.wav", trim(room(x, 0.45, 0.22, 1618, damp=4000), 0.8, 0.15), -15)
+
+
+# ------------------------------------------------------------------ COLLUTTAZIONE: stoffa afferrata (a 0.0), stivali che strisciano sul legno, spinte; nessun grugnito
+def cloth_grab(sec=0.3, cut=3500):
+    ts = t_axis(sec)
+    e = np.minimum(ts / 0.003, 1) * np.exp(-ts * 16) * (1 + 0.3 * ctrl(sec, 30)) * np.clip((sec - ts) / 0.06, 0, 1)
+    fl = 0.4 + 0.6 * np.abs(np.sin(2 * np.pi * np.cumsum(32 + 10 * ctrl(sec, 8)) / SR + rng.random() * 6))
+    x = bp(n(sec), 350, cut) * fl * e
+    x += lp(n(sec), 500) * np.minimum(ts / 0.002, 1) * np.exp(-ts * 70) * 0.9                   # la mano che stringe
+    x += grains(sec, 220, 2000, 6000, 0.2, 12) * np.clip((sec - ts) / 0.06, 0, 1)               # trama della stoffa che si tende
+    return lp(x, 6000)
+
+
+def boot_scuff(sec):
+    ts = t_axis(sec)
+    rate = 55 + 30 * np.sin(np.pi * ts / sec) + 10 * ctrl(sec, 30)
+    pulses = (np.diff(np.floor(np.cumsum(rate) / SR), prepend=0) > 0) * rng.uniform(0.3, 1.0, len(ts))
+    x = reson(pulses, rng.uniform(380, 460), 4) * 4 + reson(pulses, rng.uniform(900, 1100), 6) * 2
+    x += bp(n(sec), 700, 3500) * 0.25 * (0.5 + 0.5 * np.abs(ctrl(sec, 40)))
+    return x * np.sin(np.pi * ts / sec) ** 0.7
+
+
+x = np.zeros((int(1.2 * SR), 2))
+pl(x, cloth_grab(0.3, 3500), 0.0, 1.0, -0.2)
+pl(x, cloth_grab(0.25, 3000), 0.3, 0.7, 0.35)
+pl(x, cloth_grab(0.3, 3300), 0.56, 0.6, -0.3)
+for at, g, p_ in ((0.05, 0.9, 0.1), (0.17, 0.7, -0.3), (0.39, 0.85, 0.3), (0.62, 0.6, -0.1), (0.77, 0.75, 0.25)):
+    pl(x, step_wood(rng.uniform(-0.1, 0.1), 0.6), at + rng.uniform(-0.01, 0.01), g, p_)
+for at, d, g, p_ in ((0.1, 0.12, 0.5, -0.2), (0.44, 0.15, 0.45, 0.25), (0.68, 0.1, 0.35, 0.0)):
+    pl(x, boot_scuff(d), at, g, p_)
+pl(x, creak(0.2, (170, 300, 520), (28, 45)), 0.24, 0.35, 0.15)                                  # asse del pavimento sotto il peso
+desk = modal([rng.uniform(150, 170), rng.uniform(340, 380), rng.uniform(610, 680)], [30, 45, 65], [1, 0.5, 0.25], 0.4)
+pl(x, desk + lp(n(0.4), 600) * env_exp(0.4, 45) * 0.6, 0.5, 0.25, 0.3)                          # spalla contro la scrivania
+out("scuffle.wav", trim(room(x, 0.4, 0.2, 1619, damp=4500), 0.9, 0.12), -18)
+
+# ------------------------------------------------------------------ CADUTA NEL VUOTO: aria che sale d'intensità e scende un po' di banda, si tronca a 1.9 s
+sec = 1.9
+tt = t_axis(sec)
+p = tt / sec
+inten = 0.12 + 0.88 * p ** 1.5
+fc = 1500 * 0.66 ** p * (1 + 0.08 * ctrl(sec, 3))
+x = np.zeros((len(tt), 2))
+for c in range(2):
+    x[:, c] = bp_tv(n(sec), fc * rng.uniform(0.96, 1.04), 1.9) * (1 + 0.22 * ctrl(sec, 7))       # corrente d'aria (banda larga)
+x /= np.std(x) + 1e-9
+buffet = lp(n(sec), 260) * (1 + 0.6 * ctrl(sec, 14))                                             # turbolenza sul corpo
+flap = bp(n(sec), 250, 1800) * (0.3 + 0.7 * np.abs(np.sin(2 * np.pi * np.cumsum(13 + 9 * p + 3 * ctrl(sec, 6)) / SR))) ** 2  # vestiti che sbattono
+hiss = hp(n(sec), 3000)
+y = x * 1.0 + stereo(buffet / np.std(buffet) * 0.7 + flap / np.std(flap) * 0.35, 0, 6) + stereo(hiss / np.std(hiss) * 0.12 * p, 0.0, 3)
+y *= inten[:, None]
+out("fall_wind.wav", y, -17)
+
+
+# ------------------------------------------------------------------ ATTERRAGGIO NEL MUCCHIO (fieno/letame): tre tonfi morbidi a 0.0 / 0.18 / 0.34 con "squish", niente schizzi
+def pile_land(f0, cut):
+    sec = 0.5
+    ts = t_axis(sec)
+    x = sine(f0 * (1 + 0.4 * np.exp(-ts * 35)), ts) * np.minimum(ts / 0.004, 1) * np.exp(-ts * 15)  # il corpo che affonda
+    x += lp(n(sec), 240) * np.minimum(ts / 0.007, 1) * np.exp(-ts * 20) * 1.3                         # tonfo sordo
+    x += bp(n(sec), 400, 1400) * np.minimum(ts / 0.005, 1) * np.exp(-ts * 30) * 0.35
+    x += grains(sec, 500, 1000, cut, 0.12, 18, dmax=0.002) * np.clip((0.2 - ts) / 0.05, 0, 1)         # paglia che si schiaccia
+    sq = 0.3
+    tq = t_axis(sq)
+    squish = formants_tv(n(sq), [(curve(tq, [(0, 950), (0.08, 520), (0.3, 300)]), 220, 1.0), (curve(tq, [(0, 1700), (0.3, 1050)]), 300, 0.5)])
+    squish *= np.minimum(tq / 0.012, 1) * np.exp(-tq * 11) * (1 + 0.5 * ctrl(sq, 40)) * np.clip((sq - tq) / 0.08, 0, 1)
+    place(x, squish / (np.std(squish) + 1e-9) * 0.25, 0.012)
+    return lp(x, 4000)
+
+
+x = np.zeros((int(1.0 * SR), 2))
+for at, g, f0, p_, cut in ((0.0, 1.0, 68, -0.25, 3500), (0.18, 0.85, 60, 0.3, 3000), (0.34, 0.8, 74, -0.05, 3200)):
+    pl(x, pile_land(f0, cut), at, g, p_)
+out("land_soft.wav", trim(room(x, 0.3, 0.12, 1620, damp=3500), 0.8, 0.15), -16)
+
+# ------------------------------------------------------------------ SPLAT nel letame: schiaffo umido + risucchio + gorgoglio + bollicine (inizio a 0.0)
+sec = 0.6
+tt = t_axis(sec)
+x = lp(n(sec), 900) * np.minimum(tt / 0.0015, 1) * np.exp(-tt * 30) * 1.2                          # schiaffo
+x += sine(55 * (1 + 0.5 * np.exp(-tt * 30)), tt) * np.exp(-tt * 13) * 0.9                         # massa
+x += bp(n(sec), 300, 2500) * np.minimum(tt / 0.002, 1) * np.exp(-tt * 18) * (0.4 + 0.6 * np.abs(ctrl(sec, 120))) * 0.6  # poltiglia
+sq = 0.42
+tq = t_axis(sq)
+shl = formants_tv(n(sq), [(curve(tq, [(0, 380), (0.12, 820), (0.3, 520), (0.42, 300)]), 180, 1.0), (curve(tq, [(0, 1000), (0.15, 1500), (0.42, 850)]), 260, 0.55)])
+shl *= curve(tq, [(0, 0), (0.03, 1), (0.2, 0.6), (0.42, 0)]) * (1 + 0.5 * ctrl(sq, 50))
+place(x, shl / (np.std(shl) + 1e-9) * 0.3, 0.04)                                                    # risucchio
+gl = 0.3
+tg_ = t_axis(gl)
+gurg = formants(glottal(curve(tg_, [(0, 62), (0.3, 40)]), 0.15, 0.4, 0.3, 0.5, 0.25), [300, 850], [140, 240], [1.0, 0.4])
+gurg *= curve(tg_, [(0, 0), (0.02, 1), (0.3, 0)])
+place(x, gurg / (np.abs(gurg).max() + 1e-9), 0.06, 0.3)                                             # gorgoglio grave
+for _ in range(28):                                                                                 # bollicine (10–20 ms)
+    at = abs(rng.normal(0.0, 0.12)) + 0.02
+    d = rng.uniform(0.006, 0.02)
+    tb = t_axis(d)
+    b = np.sin(2 * np.pi * np.cumsum(rng.uniform(220, 900) * (1 + 1.5 * tb / d)) / SR) * np.hanning(len(tb))
+    place(x, b, at, rng.uniform(0.05, 0.25) * np.exp(-at * 4))
+out("squelch.wav", trim(room(lp(x, 3800), 0.25, 0.1, 1621, damp=3500), 0.6, 0.12), -16)
+
+# ------------------------------------------------------------------ NOBILI ARRABBIATI: grida (voce "pressata", ruvida), nessuna parola; cresce da 0, apice a ~0.4 s
+SHOUT = [(760, 1250, 2550), (680, 1700, 2500), (620, 1050, 2450), (720, 1450, 2600), (560, 1800, 2500), (640, 1150, 2400)]
+
+
+def shout(d, f0a, f0pk, sc, rough):
+    ts = t_axis(d)
+    f0 = curve(ts, [(0, f0a), (d * 0.35, f0pk), (d, f0pk * rng.uniform(0.75, 0.88))])
+    src = glottal(f0, 0.035, 0.18, rng.uniform(0.35, 0.45), rough, rng.uniform(0.12, 0.25))
+    v1, v2 = SHOUT[rng.integers(len(SHOUT))], SHOUT[rng.integers(len(SHOUT))]
+    bw = (140, 180, 280)
+    a = formants(src, [f * sc for f in v1], bw, (1.0, 0.9, 0.5))
+    b = formants(src, [f * sc for f in v2], bw, (1.0, 0.9, 0.5))
+    w = np.clip(np.linspace(-0.4, 1.4, len(ts)), 0, 1)
+    env = np.minimum(ts / 0.012, 1) * np.clip((d - ts) / 0.05, 0, 1)
+    y = (a * (1 - w) + b * w) * env
+    return y + bp(n(d), 900, 3500) * env * np.std(y) * 0.5                                         # raucedine
+
+
+x = np.zeros((int(2.2 * SR), 2))
+for v in range(8):
+    base = rng.uniform(150, 230)
+    sc = rng.uniform(0.94, 1.05)
+    rough = rng.uniform(0.1, 0.3)
+    buf = np.zeros(int(2.0 * SR))
+    t = rng.uniform(0.0, 0.18)
+    while t < 1.3:
+        if rng.random() < 0.6:
+            c = consonant(sc)
+            place(buf, c * 1.5, t)
+            t += len(c) / SR * 0.7
+        d = rng.uniform(0.12, 0.32)
+        acc = 0.55 + 0.45 * np.exp(-((t + d / 2 - 0.4) / 0.25) ** 2)                               # tutti gridano insieme verso 0.4 s
+        place(buf, shout(d, base * rng.uniform(0.85, 1.0), base * rng.uniform(1.15, 1.45) * (0.9 + 0.15 * acc), sc, rough) * acc, t)
+        t += d + rng.uniform(0.02, 0.18)
+    dist = rng.uniform(1.0, 2.5)
+    pl(x, lp(buf, 6000 / dist ** 0.5) / dist, 0.0, 1.0, rng.uniform(-0.8, 0.8), rng.uniform(0, 4))
+tt = np.arange(len(x)) / SR
+x *= (np.clip(tt / 0.38, 0, 1) ** 1.2 * np.exp(-np.maximum(tt - 0.45, 0) * 1.8))[:, None]
+out("angry_crowd.wav", trim(room(x, 0.5, 0.25, 1622, damp=4000), 1.6, 0.25), -18)
+
+# ------------------------------------------------------------------ CORO DEGLI ANGELI: "aah" (Sol maggiore, registro medio, 4 voci per nota), sale 0–0.4, tiene, sfuma entro 1.8
+sec = 1.8
+tt = t_axis(sec)
+F1 = curve(tt, [(0, 520), (0.35, 720), (1.8, 700)])                                                # "oh" che si apre in "aah"
+F2 = curve(tt, [(0, 900), (0.35, 1150), (1.8, 1120)])
+x = np.zeros((len(tt), 2))
+for m, g, sc in ((43, 0.8, 1.0), (55, 1.0, 1.0), (59, 0.8, 1.0), (62, 0.9, 1.15), (67, 0.85, 1.15), (71, 0.6, 1.15)):
+    for c in range(2):
+        src = np.zeros(len(tt))
+        for _ in range(4):
+            vib = 1 + rng.uniform(-0.005, 0.005) + 0.005 * np.sin(2 * np.pi * rng.uniform(4.6, 5.8) * tt + rng.random() * 6) * np.clip((tt - 0.2) / 0.4, 0, 1)
+            src += glottal(mtof(m) * vib, 0.006, 0.05, rng.uniform(0.55, 0.7), 0.0, 0.1) * np.clip((tt - rng.uniform(0, 0.08)) / 0.05, 0, 1)
+        y = formants_tv(src, [(F1 * sc, 120, 1.0), (F2 * sc, 160, 0.5), (2600 * sc, 300, 0.1)])
+        x[:, c] += lp(y, 2400) / (np.std(y) + 1e-9) * g
+x += stereo(hp(n(sec), 1500) * 0.08, 0, 7)                                                         # fiato del coro
+x *= (np.clip(tt / 0.4, 0, 1) ** 1.5 * np.clip((1.75 - tt) / 0.85, 0, 1) ** 1.4)[:, None]
+out("choir_aah.wav", trim(reverb(x, 2.2, 0.35, 1623, damp=3500), 1.8, 0.2), -19)
+
+
+# ------------------------------------------------------------------ DOMINO DI LEGNO GIGANTI: "clack" secco (impatto a 0.0), tre altezze
+def domino(sc, seed):
+    sec = 0.25
+    ts = t_axis(sec)
+    x = np.zeros(len(ts))
+    place(x, hp(n(0.003), 2200) * env_exp(0.003, 1500), 0.0, 1.0)                                  # spigolo
+    x += modal([f * sc for f in (560, 1290, 2350, 3500)], [75, 130, 210, 320], [1.0, 0.5, 0.28, 0.12], sec, 0.03)  # blocco di legno duro
+    x += sine(170 * sc * (1 + 0.3 * np.exp(-ts * 80)), ts) * np.exp(-ts * 40) * 0.5                # "toc" del corpo
+    x += modal([rng.uniform(150, 175) * sc, rng.uniform(330, 380) * sc], [38, 55], [0.45, 0.25], sec)  # tavolo
+    x += lp(n(sec), 600) * env_exp(sec, 55) * 0.6
+    tb = 0.03 + rng.uniform(0, 0.01)                                                                 # piccolo rimbalzo
+    place(x, modal([560 * sc, 1290 * sc], [90, 150], [0.5, 0.25], 0.1) + hp(n(0.1), 2000) * env_exp(0.1, 900) * 0.3, tb, 0.25)
+    return trim(room(x, 0.25, 0.12, seed, damp=6000), sec, 0.04)
+
+
+for k, sc in enumerate((1.0, 0.9, 1.11)):
+    out(f"domino_{k + 1}.wav", domino(sc, 1624 + k), -18)
+
+
+# ------------------------------------------------------------------ CANNONE LONTANO: boato grave + rombo che rotola + eco dalle colline (impatto a 0.0)
+def cannon(sec=2.0, dist=1.0):
+    ts = t_axis(sec)
+    x = lp(n(sec), 1100 / dist) * np.minimum(ts / 0.002, 1) * np.exp(-ts * 45) * 0.8               # colpo smorzato dalla distanza
+    x += sine(42 * (1 + 0.6 * np.exp(-ts * 22)), ts) * np.minimum(ts / 0.004, 1) * np.exp(-ts * 4.5) * 1.3
+    x += lp(n(sec), 240) * np.minimum(ts / 0.008, 1) * np.exp(-ts * 3.5) * (1 + 0.4 * ctrl(sec, 6)) * 1.2  # rombo
+    first = x.copy()
+    for at, g, f in ((0.32, 0.4, 200), (0.74, 0.25, 160), (1.15, 0.15, 130)):                          # eco dalle colline
+        place(x, lp(first, f / dist), at, g)
+    return hp(lp(x, 1500 / dist), 25)
+
+
+out("cannon_far.wav", trim(reverb(cannon(), 2.0, 0.25, 1627, damp=1200), 2.0, 0.35), -16)
+
+
+# ------------------------------------------------------------------ DIZIONARIO GIGANTE sbattuto aperto sul leggio: tonfo a 0.0 + pagine che svolazzano
+def page_flick(d):
+    ts = t_axis(d)
+    e = np.sin(np.pi * ts / d) ** 1.2
+    x = bp(n(d), 600, 6500) * (0.4 + 0.6 * np.abs(np.sin(2 * np.pi * rng.uniform(38, 52) * ts + rng.random() * 6))) * e
+    x += grains(d, 300, 3000, 9000, 0.5) * e
+    ta = t_axis(0.06)
+    place(x, lp(n(0.06), 2500) * np.exp(-ta * 90) * 0.5, d * 0.85)                                  # la pagina si posa
+    return x
+
+
+x = np.zeros((int(1.1 * SR), 2))
+tt = t_axis(0.6)
+thump = sine(78 * (1 + 0.45 * np.exp(-tt * 45)), tt) * np.exp(-tt * 17) * 1.1
+thump += modal([rng.uniform(125, 140), rng.uniform(290, 320), rng.uniform(520, 580), rng.uniform(850, 950)], [24, 36, 52, 75], [0.8, 0.5, 0.3, 0.15], 0.6)  # leggio
+thump += lp(n(0.6), 500) * np.minimum(tt / 0.002, 1) * np.exp(-tt * 32)
+thump += bp(n(0.6), 500, 4000) * env_exp(0.6, 150) * 0.5                                           # copertina di cuoio
+thump += lp(n(0.6), 900) * np.minimum(tt / 0.002, 1) * np.exp(-tt * 25) * 0.5                       # sbuffo d'aria
+pl(x, thump, 0.0)
+for at, d, g, p_ in ((0.14, 0.09, 0.5, -0.3), (0.24, 0.08, 0.42, 0.25), (0.33, 0.08, 0.36, -0.15), (0.42, 0.09, 0.3, 0.3), (0.53, 0.1, 0.24, -0.2)):
+    pl(x, page_flick(d), at, g, p_)
+out("book_thump.wav", trim(room(x, 0.4, 0.2, 1628, damp=4500), 0.9, 0.12), -15)
+
+# ------------------------------------------------------------------ SCALA DI LEGNO: piede sul piolo (0.0) + cigolio grave e breve
+x = np.zeros(int(0.8 * SR))
+place(x, modal([rng.uniform(160, 180), rng.uniform(390, 430)], [40, 70], [0.6, 0.3], 0.3) + lp(n(0.3), 700) * env_exp(0.3, 60) * 0.6, 0.0, 0.8)
+place(x, creak(0.48, (150, 270, 460), (26, 48)), 0.01, 1.0)
+out("ladder_creak.wav", trim(room(x, 0.3, 0.15, 1629), 0.6, 0.08), -20)
+
+# ------------------------------------------------------------------ "CADE VERSO L'ALTO": whoosh che sale (riverbero al contrario + banda che sale), apice alla fine (1.0 s)
+sec = 1.0
+tt = t_axis(sec)
+p = tt / sec
+x = np.zeros((len(tt), 2))
+for c in range(2):
+    x[:, c] = bp_tv(n(sec), 260 * 14 ** (p ** 1.3), 1.7)
+x = x / (np.std(x) + 1e-9) * (p ** 2.4)[:, None]
+burst = bp(n(0.08), 400, 5000) * np.hanning(int(0.08 * SR))
+rev = reverb(burst, 1.0, 1.0, 1630, damp=5000)[: len(tt)][::-1]                                     # coda capovolta: risucchio
+x += rev / (np.std(rev) + 1e-9) * 0.35
+lift = sweep_lp(lp(n(sec), 400), 90, 700, 1.3) * p ** 2
+x += stereo(lift / (np.std(lift) + 1e-9) * 0.4, 0, 9)
+out("rise_whoosh.wav", x, -17)
+
+
+# ------------------------------------------------------------------ GIRAMENTO DI TESTA: pizzicati sordi + tocchi di legno che girano nello stereo (fondamentali 440–700 Hz)
+def mpluck(f, sec, t60=0.18, bright=0.35):
+    """Corda pizzicata smorzata col palmo (Karplus-Strong accordato e ricampionato)."""
+    nd = max(20, int(round(SR / f - 0.5)))
+    srp = f * (nd + 0.5)
+    ln = int(sec * srp) + 4
+    y = np.zeros(ln)
+    y[:nd] = lp(rng.uniform(-1, 1, nd), 500 + 4000 * bright)
+    g = 10 ** (-3 / (t60 * f))
+    a = np.zeros(nd + 2)
+    a[0], a[nd], a[nd + 1] = 1.0, -0.5 * g, -0.5 * g
+    y = lfilter([1.0], a, y)
+    return np.interp(np.arange(int(sec * SR)) * srp / SR, np.arange(ln), y)
+
+
+x = np.zeros((int(1.0 * SR), 2))
+for i, m in enumerate([72, 76, 74, 77, 74, 71, 72, 69]):
+    at = i * 0.085
+    f = mtof(m)
+    y = mpluck(f, 0.25, 0.14, 0.15)
+    y = y / (np.abs(y).max() + 1e-9) + modal([f * 0.5, f * 1.21], [60, 120], [0.35, 0.15], 0.25)   # tocco di legno sotto
+    pl(x, y * np.exp(-at * 1.3), at, 1.0, 0.85 * np.sin(2 * np.pi * at / 0.55))
+tt = np.arange(len(x)) / SR
+rd = tt + 0.02 / (2 * np.pi * 6) * np.sin(2 * np.pi * 6 * tt)                                       # ondeggiamento dell'intonazione (±2 %)
+x = np.stack([np.interp(rd, tt, x[:, c]) for c in range(2)], axis=1)
+out("stars_dizzy.wav", trim(room(lp(x, 1900, 4), 0.25, 0.15, 1631), 0.8, 0.12), -20)
+
+# ------------------------------------------------------------------ AMBIENTE: VENTO SUGLI SPALTI DEL CASTELLO al tramonto (loop 20 s): raffiche, aria, bandiera che sbatte
+L = 20.0
+N = int(L * SR)
+gust = np.clip(1 + 0.6 * ctrl(L, 0.12), 0.12, None)
+gust2 = np.clip(1 + 0.5 * ctrl(L, 0.35), 0.1, None)
+low = np.stack([pnoise(L, lambda z: lp(hp(z, 30), 380)) for _ in range(2)], axis=1) * gust[:, None]
+mA = np.stack([pnoise(L, lambda z: bp(z, 280, 700)) for _ in range(2)], axis=1)
+mB = np.stack([pnoise(L, lambda z: bp(z, 600, 1500)) for _ in range(2)], axis=1)
+mx = np.clip(0.5 + 0.5 * ctrl(L, 0.18), 0, 1)[:, None]                                              # la banda sale e scende con le raffiche
+moan = (mA * (1 - mx) + mB * mx) * ((gust * gust2) ** 1.5)[:, None] * 0.35
+air = np.stack([pnoise(L, lambda z: bp(z, 2000, 7000)) for _ in range(2)], axis=1) * (gust2 * gust * 0.06)[:, None]
+flag_env = np.clip(ctrl(L, 0.15) + 0.3, 0, None) * gust * (0.25 + 0.75 * np.clip(ctrl(L, 9), 0, None) ** 1.5)
+flag = stereo_c(pnoise(L, lambda z: bp(z, 300, 2600)) * flag_env * 0.12, 0.35, 4)                  # bandiera che fruscia
+ev = np.zeros((2 * N, 2))
+tg = 0.0
+while tg < L:                                                                                       # schiocchi della bandiera nelle raffiche
+    i = int(tg * SR)
+    if flag_env[i] > 0.6:
+        d = rng.uniform(0.02, 0.05)
+        snap = bp(n(d), 400, 3000) * np.minimum(t_axis(d) / 0.002, 1) * np.exp(-t_axis(d) * 60) + lp(n(d), 300) * env_exp(d, 80) * 0.5
+        pl(ev, snap, tg, 0.15 * min(flag_env[i], 1.6), 0.35 + rng.uniform(-0.1, 0.1))
+        tg += rng.uniform(0.08, 0.16)
+    else:
+        tg += 0.05
+x = low * 0.5 + moan + air + flag + loop(ev, L)
+x = tile_proc(x, lambda z: room(z, 0.8, 0.15, 1632, damp=3000))
+out("wind_high_loop.wav", x, -28)
+
+# ------------------------------------------------------------------ AMBIENTE: CAMPO DI BATTAGLIA LONTANO (loop 10 s): rombo, cannoni lontani, tamburi militari, grida remote
+L = 10.0
+N = int(L * SR)
+bed = np.stack([pnoise(L, lambda z: lp(hp(z, 25), 140)) for _ in range(2)], axis=1) * np.clip(1 + 0.3 * ctrl(L, 0.3), 0.3, None)[:, None]
+ev = np.zeros((3 * N, 2))
+for at, g, p_ in ((0.8, 1.0, -0.4), (3.9, 0.6, 0.5), (6.1, 0.85, 0.1), (8.7, 0.5, -0.6)):
+    pl(ev, cannon(2.5, rng.uniform(1.6, 2.4)), at, g, p_, rng.uniform(2, 10))
+
+
+def field_drum():
+    d = 0.25
+    s = modal([f * rng.uniform(0.98, 1.02) for f in (190, 303, 406, 437)], [20, 28, 34, 36], [1.0, 0.6, 0.45, 0.35], d, 0.02)
+    return lp(s + bp(n(d), 1000, 4000) * env_exp(d, 30) * 0.5, 1400)                               # cordiera, smorzata dalla distanza
+
+
+for start, bars in ((0.3, 3), (5.4, 3)):                                                            # cadenza di marcia (tamburi lontani)
+    b = 60 / 108
+    for k in range(bars * 4):
+        at = start + k * b
+        pl(ev, field_drum(), at, 0.1 if k % 4 == 0 else 0.06, 0.6)
+        if k % 2 == 1:
+            pl(ev, field_drum(), at + b / 2, 0.045, 0.6)
+            pl(ev, field_drum(), at + b * 0.75, 0.04, 0.6)
+for at in (2.4, 7.3):                                                                               # salve di moschetti lontane
+    tg = at
+    while tg < at + 0.6:
+        pl(ev, lp(n(0.05), 1800) * env_exp(0.05, 70), tg, rng.uniform(0.04, 0.12), rng.uniform(-0.8, 0.8))
+        tg += rng.exponential(0.035)
+shouts = lp(crowd(L, 14, 4.0, 7.0), 800) * 0.6                                                      # grida remote, indistinte
+x = loop(room(ev + np.vstack([shouts, np.zeros((N, 2))]), 0.9, 0.35, 1633, damp=2000), L)
+x = x + bed * (np.sqrt(np.mean(x ** 2)) * 0.8 / (np.sqrt(np.mean(bed ** 2)) + 1e-9))
+out("battle_far_loop.wav", x, -27)
+
+# ------------------------------------------------------------------ AMBIENTE: CANCELLERIA DEL CASTELLO (loop 20 s): tono della sala di pietra, camino che crepita, legno che scricchiola
+L = 20.0
+N = int(L * SR)
+bed = np.stack([pnoise(L, lambda z: lp(hp(z, 28), 200)) for _ in range(2)], axis=1) * 0.5
+bed += np.stack([pnoise(L, lambda z: bp(z, 250, 1200)) for _ in range(2)], axis=1) * 0.035
+roar = pnoise(L, lambda z: bp(z, 60, 450)) * np.clip(1 + 0.4 * ctrl(L, 3), 0.15, None)              # fiamma che respira
+fire = stereo_c(roar * 0.35, 0.45, 3)
+ev = np.zeros((2 * N, 2))
+tg = rng.uniform(0, 0.2)
+while tg < L:                                                                                       # crepitio del camino
+    k = int(rng.uniform(0.001, 0.006) * SR)
+    g = min(rng.lognormal(-1.2, 0.8), 1.2)
+    cr = bp(rng.standard_normal(k + 64), rng.uniform(800, 1800), rng.uniform(3500, 7000))[:k] * np.exp(-np.linspace(0, 5, k))
+    pl(ev, cr, tg, g, 0.45 + rng.uniform(-0.12, 0.12))
+    if rng.random() < 0.05:                                                                         # schiocco del ciocco
+        pl(ev, bp(n(0.04), 350, 2200) * env_exp(0.04, 200) + modal([rng.uniform(250, 420)], [110], [0.3], 0.04), tg, g * 2.2, 0.45)
+    tg += rng.exponential(0.09) if rng.random() < 0.8 else rng.exponential(0.5)
+log = modal([rng.uniform(110, 130), rng.uniform(260, 300)], [25, 40], [0.6, 0.3], 0.5) + lp(n(0.5), 500) * env_exp(0.5, 30)
+pl(ev, log * 0.35 + grains(0.5, 400, 1500, 6000, 0.3, 6), 11.3, 1.0, 0.45)                          # un ciocco che si assesta
+for at, d, p_ in ((4.2, 0.35, -0.5), (9.7, 0.28, 0.2), (16.3, 0.4, -0.2)):                          # legno della sala che scricchiola
+    pl(ev, creak(d, (rng.uniform(140, 190), rng.uniform(280, 340), rng.uniform(470, 560)), (22, 40)), at, 0.12, p_)
+wind = pnoise(L, lambda z: lp(hp(z, 40), 450)) * np.clip(1 + 0.5 * ctrl(L, 0.15), 0.1, None) * 0.15  # vento fuori dalle finestre
+x = loop(ev, L) * 0.5 + fire + stereo_c(wind, -0.6, 8)
+x = tile_proc(x, lambda z: room(z, 0.7, 0.3, 1634, damp=3500)) + bed
+out("hall_loop.wav", x, -29)
+print("ok Praga")

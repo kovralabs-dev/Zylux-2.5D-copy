@@ -641,7 +641,7 @@ save(tmp, mix, peak=0.9)
 # il livello sotto la voce si regola in Soundtrack.tsx
 meas = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(tmp), "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
 lufs = float([ln for ln in meas.splitlines() if ln.strip().startswith("I:")][-1].split()[1])
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(tmp), "-af", f"volume={-20 - lufs:.2f}dB,alimiter=limit=0.89:level=false", str(OUT)], check=True)
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(tmp), "-af", f"volume={-20 - lufs:.2f}dB,alimiter=limit=0.89:level=false:latency=true", str(OUT)], check=True)
 print(f"loudness {lufs:.1f} LUFS -> -20 LUFS")
 tmp.unlink()
 print("scritto", OUT)

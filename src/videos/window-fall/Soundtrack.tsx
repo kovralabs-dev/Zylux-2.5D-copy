@@ -130,19 +130,19 @@ export const HITS: Hit[] = [
 const END = DURATION_IN_FRAMES / FPS;
 /** Ambienti in loop tra a e b. */
 export const BEDS = [
-  {src: X('wind_high_loop'), a: 0, b: S.nobles - 0.3, level: 0.5, fade: 0.3},
-  {src: X('hall_loop'), a: S.nobles - 0.45, b: S.threw, level: 0.55, fade: 0.2},
-  {src: X('wind_high_loop'), a: S.threw - 0.1, b: S.angels, level: 0.5, fade: 0.2},
+  {src: X('wind_high_loop'), a: 0, b: S.nobles - 0.3, level: 0.7, fade: 0.3},
+  {src: X('hall_loop'), a: S.nobles - 0.45, b: S.threw, level: 0.7, fade: 0.2},
+  {src: X('wind_high_loop'), a: S.threw - 0.1, b: S.angels, level: 0.7, fade: 0.2},
   {src: X('church_loop'), a: S.angels - 0.2, b: S.manure, level: 0.55, fade: 0.2},
   {src: X('bug_buzz_loop'), a: C.manure - 0.1, b: S.legend, level: 0.3, fade: 0.2},
   {src: X('hall_loop'), a: S.legend - 0.1, b: S.domino, level: 0.45, fade: 0.2},
   {src: X('battle_far_loop'), a: S.domino - 0.2, b: S.word, level: 0.55, fade: 0.3},
   {src: X('hall_loop'), a: S.word - 0.2, b: S.prague2, level: 0.5, fade: 0.2},
-  {src: X('wind_high_loop'), a: S.prague2 - 0.2, b: S.fabricius, level: 0.45, fade: 0.2},
+  {src: X('wind_high_loop'), a: S.prague2 - 0.2, b: S.fabricius, level: 0.65, fade: 0.2},
   {src: X('hall_loop'), a: S.fabricius - 0.2, b: S.ending, level: 0.45, fade: 0.2},
   {src: X('town_loop'), a: S.ending - 0.1, b: S.emperor, level: 0.5, fade: 0.2},
   {src: X('church_loop'), a: S.emperor - 0.2, b: S.ladder, level: 0.5, fade: 0.2},
-  {src: X('wind_high_loop'), a: S.ladder - 0.2, b: END, level: 0.5, fade: 0.3},
+  {src: X('wind_high_loop'), a: S.ladder - 0.2, b: END, level: 0.7, fade: 0.3},
 ];
 
 const Bed: React.FC<{src: string; a: number; b: number; level: number; fade?: number}> = ({src, a, b, level, fade = 0.3}) => {
