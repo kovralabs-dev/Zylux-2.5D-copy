@@ -149,7 +149,7 @@ export const SceneDomino: React.FC<{t: number}> = ({t}) => {
   const k = Math.max(0, Math.min(N - 1, (t - C.kick) / 0.1));
   const zw = PRAGUE[1] - k * STEP;
   const xw = PRAGUE[0] + 420 * Math.sin(k * 0.38);
-  const end = ramp(t, C.war - 0.3, S.map, 'sine.out');
+  const end = ramp(t, C.war - 0.55, C.war + 0.2, 'sine.inOut');
   const cam =
     t < C.kick
       ? cam3At(t, [

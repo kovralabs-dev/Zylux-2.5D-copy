@@ -215,7 +215,7 @@ export const Domino: React.FC<{w: number; h: number; label: string; icon: 'windo
   <g>
     <rect x={4} y={4} width={w - 8} height={h - 8} rx={26} fill="#f4ecd8" stroke="#1a1414" strokeWidth={10} />
     <line x1={30} x2={w - 30} y1={h * 0.5} y2={h * 0.5} stroke="#1a1414" strokeWidth={8} />
-    <g transform={`translate(${w / 2} ${h * 0.27}) scale(${w / 260})`}>
+    <g transform={`translate(${w / 2} ${h * (big ? 0.74 : 0.27)}) scale(${w / 260})`}>
       {icon === 'window' && (
         <g>
           <path d="M -40 50 L -40 -10 A 40 40 0 0 1 40 -10 L 40 50 Z" fill="#ffcf73" stroke="#1a1414" strokeWidth={8} />
@@ -246,8 +246,9 @@ export const Domino: React.FC<{w: number; h: number; label: string; icon: 'windo
         </g>
       )}
     </g>
-    <text x={w / 2} y={h * 0.78} textAnchor="middle" fontFamily={FONT_PRINT} fontWeight={700} fontSize={big ? h * 0.13 : h * 0.16} fill="#1a1414">{label}</text>
-    {big && <text x={w / 2} y={h * 0.92} textAnchor="middle" fontFamily={FONT_PRINT} fontWeight={700} fontSize={h * 0.075} fill="#8e1b1b">THIRTY YEARS' WAR</text>}
+    {/* sulla tessera grande la scritta sta in alto: in basso la copre la tessera precedente */}
+    <text x={w / 2} y={big ? h * 0.24 : h * 0.78} textAnchor="middle" fontFamily={FONT_PRINT} fontWeight={700} fontSize={big ? h * 0.16 : h * 0.16} fill="#1a1414">{label}</text>
+    {big && <text x={w / 2} y={h * 0.4} textAnchor="middle" fontFamily={FONT_PRINT} fontWeight={700} fontSize={h * 0.06} fill="#8e1b1b">THIRTY YEARS' WAR</text>}
   </g>
 );
 
