@@ -91,8 +91,11 @@ i_mix, _ = lufs(tmp)
 peak = max(np.abs(x).max() for x in [mix, *stems.values()])
 gain = min(10 ** ((-14 - i_mix) / 20), 10 ** (-1 / 20) / peak)
 tmp.unlink()
+# via le tracce di un giro precedente; quelle vuote (es. niente ambienti: all'utente non piacciono) non vengono scritte
+for old in OUT.glob("*.wav"):
+    old.unlink()
 write(OUT / "mix_completo_riferimento.wav", mix * gain)
-for k, (name, x) in enumerate(stems.items(), start=1):
+for k, (name, x) in enumerate((kv for kv in stems.items() if np.abs(kv[1]).max() > 1e-6), start=1):
     write(OUT / f"{k}_{name}.wav", x * gain)
 print(f"mix {i_mix:.1f} LUFS -> guadagno {20 * np.log10(gain):+.1f} dB")
 for f in sorted(OUT.glob("*.wav")):
