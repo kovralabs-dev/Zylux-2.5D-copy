@@ -1,5 +1,6 @@
 import React from 'react';
 import {Composition} from 'remotion';
+import {COVERS} from './covers/Covers';
 import {CharSheet, MedSheet} from './lib/CharSheet';
 import {StageTest} from './videos/stage-test/StageTest';
 import {PigTrial} from './videos/pig-trial/PigTrial';
@@ -20,6 +21,10 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="pig-trial" component={PigTrial} durationInFrames={PIG_TRIAL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="window-fall" component={WindowFall} durationInFrames={WINDOW_FALL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="stage-test" component={StageTest} durationInFrames={120} fps={30} width={1080} height={1920} />
+    {/* copertine (miniature) degli Short: node tools/covers.mjs */}
+    {COVERS.map((c) => (
+      <Composition key={c.id} id={`cover-${c.id}`} component={c.component} durationInFrames={1} fps={30} width={1080} height={1920} />
+    ))}
     <Composition id="char-sheet" component={CharSheet} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="med-sheet" component={MedSheet} durationInFrames={30} fps={30} width={1080} height={1920} />
   </>

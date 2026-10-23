@@ -1,0 +1,219 @@
+import React from 'react';
+import {AbsoluteFill, staticFile} from 'remotion';
+import {Pig} from '../lib/Animals';
+import {Character, Expr, OUT, Who} from '../lib/Character';
+import {FONT_TITLE} from '../lib/fonts';
+import {rand} from '../lib/kit';
+import {Bokeh, DreamDust, RoomShell, WallClock} from '../lib/props';
+import {DuskSky, FootprintCircle, GasLamp, Hedge, House, IdeaBulb, Tree} from '../lib/props3d';
+import {Candle, Dock, Gavel, JudgeBench, Lantern, StoneHall} from '../lib/propsMedieval';
+import {ArchWindow, DuskBackdrop, Mound, RoofLine, Stones, WallRuler} from '../lib/propsPrague';
+
+/* =====================================================================
+ * COPERTINE (miniature) degli Short, 1080×1920, nello stile dei canali di storia animata (es. Squire Explains):
+ * titolo enorme in alto su due righe (bianco + GIALLO ORO al posto del rosso), contorno scuro spesso e ombra,
+ * personaggio grande con espressione forte, scena ricca e illuminata dalla lampadina/lanterna "marchio".
+ * Il titolo sta nella fascia centrale (YouTube taglia i lati nelle griglie); il viso nel terzo centrale.
+ * Render: node tools/covers.mjs → out/covers/<id>-cover.jpg
+ * ===================================================================== */
+
+export const TITLE_GOLD = '#ffc928';
+const INK = '#1c0e06';
+
+/** Titolo a due righe: riga 1 bianca, riga 2 gialla e più grande. Le righe si adattano alla larghezza. */
+export const CoverTitle: React.FC<{l1: string; l2: string; y?: number; rot?: number}> = ({l1, l2, y = 250, rot = -2}) => {
+  const fit = (txt: string, base: number) => Math.min(base, 1000 / (txt.length * 0.6));
+  const s1 = fit(l1, 165);
+  const s2 = fit(l2, 215);
+  const line = (txt: string, size: number, yy: number, fill: string) => (
+    <g>
+      <text x={540} y={yy + 12} textAnchor="middle" fontFamily={FONT_TITLE} fontSize={size} fill="#000" opacity={0.45} stroke="#000" strokeWidth={size * 0.2} strokeLinejoin="round" transform="translate(8 0)">
+        {txt}
+      </text>
+      <text x={540} y={yy} textAnchor="middle" fontFamily={FONT_TITLE} fontSize={size} fill={fill} stroke={INK} strokeWidth={size * 0.17} strokeLinejoin="round" paintOrder="stroke">
+        {txt}
+      </text>
+      {/* riflesso in alto sulle lettere */}
+      <text x={540} y={yy} textAnchor="middle" fontFamily={FONT_TITLE} fontSize={size} fill="url(#titleShine)" opacity={0.35}>
+        {txt}
+      </text>
+    </g>
+  );
+  return (
+    <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0}}>
+      <defs>
+        <linearGradient id="titleShine" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="45%" stopColor="#ffffff" stopOpacity={0} />
+        </linearGradient>
+      </defs>
+      <g transform={`rotate(${rot} 540 ${y + 100})`}>
+        {line(l1, s1, y, '#ffffff')}
+        {line(l2, s2, y + s2 * 0.9 + 16, TITLE_GOLD)}
+      </g>
+    </svg>
+  );
+};
+
+/** Grana, vignettatura e alone scuro in alto (leggibilità del titolo). */
+const CoverFX: React.FC<{top?: number}> = ({top = 0.55}) => (
+  <AbsoluteFill style={{pointerEvents: 'none'}}>
+    <AbsoluteFill style={{background: `linear-gradient(180deg, rgba(10,4,0,${top}) 0%, rgba(10,4,0,0) 34%)`}} />
+    <AbsoluteFill style={{backgroundImage: `url(${staticFile('assets/fx/grain.png')})`, mixBlendMode: 'overlay', opacity: 0.16}} />
+    <AbsoluteFill style={{background: 'radial-gradient(ellipse 80% 62% at 50% 52%, transparent 58%, rgba(10,4,0,0.55) 100%)'}} />
+  </AbsoluteFill>
+);
+
+/** Personaggio grande: piedi in (x, y), scala s, rotazione attorno al busto. */
+const Big: React.FC<{who: Who; x: number; y: number; s: number; expr: Expr; look?: number; lookY?: number; tilt?: number; armL?: number; armR?: number; rot?: number; side?: number; walk?: number}> = ({
+  who, x, y, s, expr, look, lookY, tilt, armL, armR, rot = 0, side, walk,
+}) => (
+  <g transform={`translate(${x} ${y}) scale(${s}) rotate(${rot} 0 -320)`}>
+    <Character who={who} expr={expr} look={look} lookY={lookY} tilt={tilt} armL={armL} armR={armR} side={side} walk={walk} />
+  </g>
+);
+
+const Svg: React.FC<{children: React.ReactNode; bg: string; filter?: string}> = ({children, bg, filter}) => (
+  <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, background: bg, filter}}>
+    {children}
+  </svg>
+);
+
+/* ---------------------------------------------------------------- CLOCK DREAM */
+export const CoverClockDream: React.FC = () => (
+  <AbsoluteFill>
+    <Svg bg="#1a1033" filter="saturate(1.15) brightness(1.08)">
+      <g transform="translate(540 980) scale(1.25) translate(-540 -980)">
+        <RoomShell mood="dream" />
+      </g>
+      <Bokeh t={2} seed={7} colors={['#b98cff', '#6fd3ff', '#ff9ad5']} n={22} area={[0, 300, 1080, 1700]} />
+      <DreamDust t={3} n={70} />
+      <WallClock x={540} y={840} r={330} t={2.4} scramble={1} spin={0.3} tilt={-8} dream />
+      <Big who="max" x={540} y={2330} s={1.75} expr="surprised" look={0} lookY={-0.5} tilt={-4} armL={40} armR={60} />
+      {/* scintille attorno alla testa: "sta sognando" */}
+      {Array.from({length: 12}, (_, i) => {
+        const r = rand(i + 4);
+        const a = r() * Math.PI * 2;
+        const d = 360 + r() * 140;
+        return <path key={i} d="M 0 -20 L 6 -6 L 20 0 L 6 6 L 0 20 L -6 6 L -20 0 L -6 -6 Z" transform={`translate(${540 + Math.cos(a) * d} ${1280 + Math.sin(a) * d * 0.8}) scale(${0.8 + r()})`} fill="#fff6c8" opacity={0.85} />;
+      })}
+    </Svg>
+    <CoverFX />
+    <CoverTitle l1="WAKE UP IN" l2="YOUR DREAM" />
+  </AbsoluteFill>
+);
+
+/* ---------------------------------------------------------------- WALK IN CIRCLES */
+export const CoverWalkCircles: React.FC = () => (
+  <AbsoluteFill>
+    <Svg bg="#0f1834" filter="saturate(1.12) brightness(1.1)">
+      <DuskSky w={1080} h={1920} />
+      <g transform="translate(-260 820)">
+        <House w={1600} h={940} />
+      </g>
+      {[[-160, 760, 3], [880, 700, 9]].map(([x, y, sd]) => (
+        <g key={sd} transform={`translate(${x} ${y})`}>
+          <Tree w={460} h={860} seed={sd} />
+        </g>
+      ))}
+      <rect x={0} y={1420} width={1080} height={500} fill="#2f4a2a" />
+      <g transform="translate(-60 1360)">
+        <FootprintCircle w={1200} h={560} r={420} p={1} />
+      </g>
+      <g transform="translate(-40 1500)">
+        <Hedge w={420} h={220} seed={2} />
+      </g>
+      <g transform="translate(720 1520)">
+        <Hedge w={420} h={220} seed={5} />
+      </g>
+      <g transform="translate(780 640)">
+        <GasLamp w={300} h={860} t={1} />
+      </g>
+      {/* Darwin in lontananza sul sentiero */}
+      <Big who="darwin" x={210} y={1530} s={0.42} expr="happy" side={1} walk={1.3} />
+      <Big who="gaia" x={560} y={2300} s={1.65} expr="excited" look={0} lookY={-0.4} armL={150} armR={150} tilt={3} />
+      {/* lampadine-idea che esplodono attorno alla testa */}
+      {[[260, 960, -25, 1.3], [820, 930, 20, 1.4], [170, 1260, -10, 1.0], [920, 1240, 15, 1.1], [420, 820, -8, 1.0], [680, 790, 12, 1.15]].map(([x, y, r, s], i) => (
+        <g key={i} transform={`translate(${x} ${y}) scale(${s})`}>
+          <IdeaBulb rot={r} />
+        </g>
+      ))}
+    </Svg>
+    <CoverFX />
+    <CoverTitle l1="THIS WALK =" l2="+60% IDEAS" />
+  </AbsoluteFill>
+);
+
+/* ---------------------------------------------------------------- THE PIG ON TRIAL */
+export const CoverPigTrial: React.FC = () => (
+  <AbsoluteFill>
+    <Svg bg="#1a120c" filter="saturate(1.15) brightness(1.12)">
+      <g transform="translate(540 960) scale(1.15) translate(-540 -960)">
+        <StoneHall floorY={1600} />
+      </g>
+      {/* giudice severo dietro il banco, martelletto alzato */}
+      <Big who="judge" x={770} y={1520} s={1.05} expr="annoyed" look={-0.8} lookY={0.5} tilt={-6} />
+      <g transform="translate(420 1150)">
+        <JudgeBench w={700} h={520} />
+      </g>
+      <g transform="translate(980 1130) scale(1.1)">
+        <Gavel x={0} y={0} a={0.1} />
+      </g>
+      <Candle x={470} y={1150} t={1} s={1.4} />
+      <Lantern x={360} y={560} t={1} floorY={1950} width={520} />
+      {/* il maiale sul banco degli imputati, terrorizzato */}
+      <g transform="translate(330 1700) scale(1.95)">
+        <Pig expr="scared" sweat look={0.5} tilt={-6} />
+      </g>
+      <g transform="translate(-20 1580)">
+        <Dock w={860} h={420} />
+      </g>
+    </Svg>
+    <CoverFX />
+    <CoverTitle l1="THEY PUT A PIG" l2="ON TRIAL" />
+  </AbsoluteFill>
+);
+
+/* ---------------------------------------------------------------- WINDOW FALL */
+export const CoverWindowFall: React.FC = () => (
+  <AbsoluteFill>
+    <Svg bg="#141c3a" filter="saturate(1.12) brightness(1.1)">
+      <DuskBackdrop x={0} y={0} w={1080} h={1920} id="cvSky" />
+      <RoofLine x={-100} y={1820} w={600} seed={3} />
+      <Stones x={250} y={0} w={900} h={1920} seed={12} />
+      <rect x={250} y={0} width={36} height={1920} fill="#000" opacity={0.35} />
+      <g transform="translate(560 560) scale(1.25) translate(-560 -560)">
+        <ArchWindow x={430} y={420} w={280} h={380} open={1} inside="#ffcf73" />
+      </g>
+      <g transform="translate(310 0)">
+        <WallRuler x={0} yTop={980} yBottom={2900} feet={70} hi={70} />
+      </g>
+      {/* il nobile si affaccia soddisfatto */}
+      <Big who="noble" x={600} y={1200} s={0.75} expr="sly" look={0} lookY={0.7} />
+      <g transform="translate(560 560) scale(1.25) translate(-560 -560)">
+        <rect x={400} y={798} width={340} height={40} rx={6} fill="#9a8a74" stroke={OUT} strokeWidth={8} />
+      </g>
+      {/* i tre che precipitano */}
+      <Big who="regent" x={330} y={1600} s={0.8} expr="surprised" armL={160} armR={140} rot={-28} />
+      <Big who="regent2" x={640} y={1760} s={0.8} expr="surprised" armL={150} armR={165} rot={22} />
+      <Big who="secretary" x={860} y={1560} s={0.78} expr="worried" armL={160} armR={150} rot={-14} />
+      {/* linee di velocità */}
+      {Array.from({length: 14}, (_, i) => {
+        const r = rand(i + 21);
+        const x = 220 + r() * 760;
+        const y = 900 + r() * 600;
+        return <line key={i} x1={x} x2={x} y1={y} y2={y - 120 - r() * 120} stroke="#fff" strokeWidth={6} opacity={0.45} strokeLinecap="round" />;
+      })}
+      <Mound x={560} y={2000} w={1200} h={330} />
+    </Svg>
+    <CoverFX />
+    <CoverTitle l1="THEY FELL 70 FT" l2="AND LIVED" />
+  </AbsoluteFill>
+);
+
+export const COVERS = [
+  {id: 'clock-dream', component: CoverClockDream},
+  {id: 'walk-circles', component: CoverWalkCircles},
+  {id: 'pig-trial', component: CoverPigTrial},
+  {id: 'window-fall', component: CoverWindowFall},
+];

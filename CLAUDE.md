@@ -21,6 +21,7 @@ Short realizzati:
 - L'utente genera la voce da solo. Di solito la rifà lui finché il ritmo va bene ("So…" finale allungato, nessuna pausa morta). **Quando la manda dicendo "usa questo", non ritoccarla.**
 - Ritocchi alla voce, solo se li chiede: accorciare le pause morte è ok; accelerare oltre il +2% o allungare le vocali con algoritmi semplici suona troppo veloce o robotico.
 - Vuole ricevere il **file MP4 finito** e anche il **pacchetto CapCut** (video senza audio e tracce audio separate e allineate), così ritocca da solo l'audio. Limite di invio: < 400 MB.
+- **Per ogni video va fatta anche la COPERTINA** (miniatura 1080×1920), nello stile dei canali di storia animata come Squire Explains (riferimento dell'utente): titolo enorme in alto su due righe, riga 1 bianca e riga 2 **giallo oro** (`TITLE_GOLD`, al posto del rosso di Squire), font Luckiest Guy con contorno scuro spesso e ombra; personaggio grande con espressione forte e scena ricca e luminosa. Il testo deve far cliccare: 2–4 parole per riga, curiosità o numero forte (es. "THEY FELL 70 FT / AND LIVED"), sempre vero. Codice in `src/covers/Covers.tsx` (aggiungi un componente e una voce in `COVERS`), render con `node tools/covers.mjs <id>` → `out/covers/<id>-cover.jpg`. Inviala insieme all'MP4.
 - Quando chiede **"quanto manca?"** rispondi SUBITO con percentuale e orario previsto in **ora italiana**, calcolati dalla velocità reale misurata.
 - Se sbagli qualcosa, dillo chiaramente e spiega come rimedi.
 
@@ -48,6 +49,8 @@ src/lib/                  componenti riutilizzabili dello stile
                           calendario, cartellina, nuvola del sogno, catene, lavagna, marcatempo, bokeh, shockwave…
   kit.ts                  camera (camAt/camTransform con parallasse), snapAt, blinkAt, bob, FPS = 30
   fonts.ts                Montserrat ExtraBold (sottotitoli), Permanent Marker, Caveat, Oswald (locali)
+  fonts.ts → FONT_TITLE   Luckiest Guy (titoli delle copertine)
+src/covers/Covers.tsx     copertine (miniature) di tutti gli Short: CoverTitle (bianco + giallo oro) e una scena per video
   CharSheet.tsx           fogli di controllo dei personaggi (composition "char-sheet") e del cast medievale/animali/camminata ("med-sheet")
 src/videos/<id>/          un video per cartella (id = id della composition in src/Root.tsx)
   script.txt              testo della voce
@@ -72,7 +75,8 @@ Ambiente: `npm install` e `python3 -m venv .venv && .venv/bin/pip install faster
 7. **Fotogrammi di controllo PRIMA del render:** `node tools/stills.mjs <id> 0 150 …`. Guardali (tile con ffmpeg) e correggi. Lo script passa `inputProps.stills = true`: nel montaggio salta il `<Soundtrack />` (`{!getInputProps().stills && <Soundtrack />}`), così i fotogrammi funzionano anche prima che esistano gli SFX. Controlla sempre che i sottotitoli (a ~1180 px) non coprano volti o scritte nel mondo.
 8. Render + master: `(setsid nohup sh tools/render.sh <id> > out/<id>/render.log 2>&1 &)`. Produce `out/<id>/<id>-short.mp4`.
 9. Pacchetto CapCut: `node tools/export_audio_plan.mjs <id> && .venv/bin/python tools/stems.py <id>` → `out/<id>/<id>-capcut.zip`.
-10. Invia MP4 e zip, poi committa.
+10. Copertina: componente in `src/covers/Covers.tsx` + `node tools/covers.mjs <id>`.
+11. Invia MP4, zip e copertina, poi committa.
 
 ## Regole di stile (dalla guida, applicate in codice)
 - **Personaggi:** piatti 2D, contorno marrone scuro spesso, colori pieni. Niente mani, nasi o orecchie. Espressività tutta in sopracciglia e bocca, occhi a "O" solo per lo shock. Un protagonista fisso (Max o Gaia) e al massimo un ospite. I personaggi storici sono il "Barone" con capelli e vestito diversi: non imitare l'aspetto reale di persone vere.
