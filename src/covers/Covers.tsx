@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, staticFile} from 'remotion';
+import {AbsoluteFill, getInputProps, staticFile} from 'remotion';
 import {Pig} from '../lib/Animals';
 import {Character, Expr, OUT, Who} from '../lib/Character';
 import {FONT_TITLE} from '../lib/fonts';
@@ -49,7 +49,7 @@ export const CoverTitle: React.FC<{l1: string; l2: string; y?: number; rot?: num
       </defs>
       <g transform={`rotate(${rot} 540 ${y + 100})`}>
         {line(l1, s1, y, '#ffffff')}
-        {line(l2, s2, y + s2 * 0.9 + 16, TITLE_GOLD)}
+        {line(l2, s2, y + s2 * 0.9 + 16, (getInputProps().titleColor as string) ?? TITLE_GOLD)}
       </g>
     </svg>
   );
