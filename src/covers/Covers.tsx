@@ -11,16 +11,17 @@ import {ArchWindow, DuskBackdrop, Mound, RoofLine, Stones, WallRuler} from '../l
 
 /* =====================================================================
  * COPERTINE (miniature) degli Short, 1080×1920, nello stile dei canali di storia animata (es. Squire Explains):
- * titolo enorme in alto su due righe (bianco + GIALLO ORO al posto del rosso), contorno scuro spesso e ombra,
+ * titolo enorme in alto su due righe (bianco + CIANO ACCESO al posto del rosso), contorno scuro spesso e ombra,
  * personaggio grande con espressione forte, scena ricca e illuminata dalla lampadina/lanterna "marchio".
  * Il titolo sta nella fascia centrale (YouTube taglia i lati nelle griglie); il viso nel terzo centrale.
  * Render: node tools/covers.mjs → out/covers/<id>-cover.jpg
  * ===================================================================== */
 
-export const TITLE_GOLD = '#ffc928';
+/** Colore della seconda riga del titolo: ciano acceso (scelto dall'utente al posto del rosso di Squire). */
+export const TITLE_COLOR = '#00eaff';
 const INK = '#1c0e06';
 
-/** Titolo a due righe: riga 1 bianca, riga 2 gialla e più grande. Le righe si adattano alla larghezza. */
+/** Titolo a due righe: riga 1 bianca, riga 2 ciano e più grande. Le righe si adattano alla larghezza. */
 export const CoverTitle: React.FC<{l1: string; l2: string; y?: number; rot?: number}> = ({l1, l2, y = 250, rot = -2}) => {
   const fit = (txt: string, base: number) => Math.min(base, 1000 / (txt.length * 0.6));
   const s1 = fit(l1, 165);
@@ -49,7 +50,7 @@ export const CoverTitle: React.FC<{l1: string; l2: string; y?: number; rot?: num
       </defs>
       <g transform={`rotate(${rot} 540 ${y + 100})`}>
         {line(l1, s1, y, '#ffffff')}
-        {line(l2, s2, y + s2 * 0.9 + 16, (getInputProps().titleColor as string) ?? TITLE_GOLD)}
+        {line(l2, s2, y + s2 * 0.9 + 16, (getInputProps().titleColor as string) ?? TITLE_COLOR)}
       </g>
     </svg>
   );

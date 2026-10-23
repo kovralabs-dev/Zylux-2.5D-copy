@@ -21,7 +21,7 @@ Short realizzati:
 - L'utente genera la voce da solo. Di solito la rifà lui finché il ritmo va bene ("So…" finale allungato, nessuna pausa morta). **Quando la manda dicendo "usa questo", non ritoccarla.**
 - Ritocchi alla voce, solo se li chiede: accorciare le pause morte è ok; accelerare oltre il +2% o allungare le vocali con algoritmi semplici suona troppo veloce o robotico.
 - Vuole ricevere il **file MP4 finito** e anche il **pacchetto CapCut** (video senza audio e tracce audio separate e allineate), così ritocca da solo l'audio. Limite di invio: < 400 MB.
-- **Per ogni video va fatta anche la COPERTINA** (miniatura 1080×1920), nello stile dei canali di storia animata come Squire Explains (riferimento dell'utente): titolo enorme in alto su due righe, riga 1 bianca e riga 2 **giallo oro** (`TITLE_GOLD`, al posto del rosso di Squire), font Luckiest Guy con contorno scuro spesso e ombra; personaggio grande con espressione forte e scena ricca e luminosa. Il testo deve far cliccare: 2–4 parole per riga, curiosità o numero forte (es. "THEY FELL 70 FT / AND LIVED"), sempre vero. Codice in `src/covers/Covers.tsx` (aggiungi un componente e una voce in `COVERS`), render con `node tools/covers.mjs <id>` → `out/covers/<id>-cover.jpg`. Inviala insieme all'MP4.
+- **Per ogni video va fatta anche la COPERTINA** (miniatura 1080×1920), nello stile dei canali di storia animata come Squire Explains (riferimento dell'utente): titolo enorme in alto su due righe, riga 1 bianca e riga 2 **ciano acceso #00eaff** (`TITLE_COLOR`, scelto dall'utente al posto del rosso di Squire dopo aver confrontato oro, arancio, lime e ciano), font Luckiest Guy con contorno scuro spesso e ombra; personaggio grande con espressione forte e scena ricca e luminosa. Il testo deve far cliccare: 2–4 parole per riga, curiosità o numero forte (es. "THEY FELL 70 FT / AND LIVED"), sempre vero. Codice in `src/covers/Covers.tsx` (aggiungi un componente e una voce in `COVERS`), render con `node tools/covers.mjs <id>` → `out/covers/<id>-cover.jpg`. Inviala insieme all'MP4.
 - Quando chiede **"quanto manca?"** rispondi SUBITO con percentuale e orario previsto in **ora italiana**, calcolati dalla velocità reale misurata.
 - Se sbagli qualcosa, dillo chiaramente e spiega come rimedi.
 
@@ -50,7 +50,7 @@ src/lib/                  componenti riutilizzabili dello stile
   kit.ts                  camera (camAt/camTransform con parallasse), snapAt, blinkAt, bob, FPS = 30
   fonts.ts                Montserrat ExtraBold (sottotitoli), Permanent Marker, Caveat, Oswald (locali)
   fonts.ts → FONT_TITLE   Luckiest Guy (titoli delle copertine)
-src/covers/Covers.tsx     copertine (miniature) di tutti gli Short: CoverTitle (bianco + giallo oro) e una scena per video
+src/covers/Covers.tsx     copertine (miniature) di tutti gli Short: CoverTitle (bianco + ciano) e una scena per video
   CharSheet.tsx           fogli di controllo dei personaggi (composition "char-sheet") e del cast medievale/animali/camminata ("med-sheet")
 src/videos/<id>/          un video per cartella (id = id della composition in src/Root.tsx)
   script.txt              testo della voce
