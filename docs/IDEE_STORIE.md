@@ -13,3 +13,16 @@ Aggiorna lo stato quando un'idea viene usata.
 | 6 | **La pioggia di carne** (Kentucky, 1876): pezzi di carne cadono dal cielo sereno; ipotesi più probabile, avvoltoi che vomitano in volo | "In 1876, it rained… meat." | cielo sereno, pezzi che cadono, avvoltoi | libera |
 
 Già realizzati: Clock Dream, Walk in Circles, The Pig on Trial (processo al maiale di Falaise, 1386), Window Fall (defenestrazione di Praga, 1618).
+
+## Idee per i VIDEO LUNGHI (8–12 min, una storia con trama, colpi di scena e finale)
+
+| # | Storia | Trama in breve | Stato |
+|---|---|---|---|
+| L1 | **La Guerra del Maiale** (isola di San Juan, 1859) | un contadino americano spara a un maiale inglese che gli mangia le patate → navi da guerra, centinaia di soldati, quasi guerra USA–Gran Bretagna; l'ammiraglio rifiuta di combattere "per un maiale"; occupazione congiunta per 12 anni, arbitrato del Kaiser (1872). Unica vittima: il maiale | proposta |
+| L2 | **L'uomo che vendette la Torre Eiffel** (Victor Lustig, 1925) | truffatore che si finge funzionario e "vende" la torre come rottame, ci riprova, poi la "scatola che stampa soldi", truffa Al Capone, fuga, cattura | proposta |
+| L3 | **Operazione Mincemeat** (1943) | l'intelligence britannica inganna i nazisti con un cadavere vestito da ufficiale con documenti falsi, lettere d'amore e biglietti del teatro; lo sbarco in Sicilia | proposta |
+| L4 | **La grande bufala della Luna** (New York, 1835) | un giornale racconta uomini-pipistrello sulla Luna visti con un super telescopio; vendite record, tutti ci credono | proposta |
+| L5 | **Il soldato che non si arrese** (Hiroo Onoda, 1944–1974) | combatte nella giungla per 29 anni perché nessuno gli ordina di smettere; serve il suo vecchio comandante per fermarlo | proposta |
+| L6 | **La guerra della secchia** (Modena–Bologna, 1325) | battaglia di Zappolino e il secchio rubato, ancora oggi a Modena (attenzione: che la guerra sia nata per il secchio è leggenda) | proposta |
+| L7 | **L'imperatore Norton** (San Francisco, 1859–1880) | un uomo in bancarotta si proclama Imperatore degli Stati Uniti e la città lo asseconda: banconote, decreti, funerale con migliaia di persone | proposta |
+| L8 | Animali processati, Defenestrazioni di Praga, Sogni lucidi, Peste del ballo 1518 | prime proposte (estensioni degli Short) | proposta |
