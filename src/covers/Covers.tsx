@@ -7,6 +7,7 @@ import {rand} from '../lib/kit';
 import {Bokeh, DreamDust, RoomShell, WallClock} from '../lib/props';
 import {DuskSky, FootprintCircle, GasLamp, Hedge, House, IdeaBulb, Tree} from '../lib/props3d';
 import {Candle, Dock, Gavel, JudgeBench, Lantern, StoneHall} from '../lib/propsMedieval';
+import {CoverMincemeat} from './CoverWide';
 import {ArchWindow, DuskBackdrop, Mound, RoofLine, Stones, WallRuler} from '../lib/propsPrague';
 
 /* =====================================================================
@@ -212,9 +213,11 @@ export const CoverWindowFall: React.FC = () => (
   </AbsoluteFill>
 );
 
-export const COVERS = [
+export const COVERS: {id: string; component: React.FC; w?: number; h?: number}[] = [
   {id: 'clock-dream', component: CoverClockDream},
   {id: 'walk-circles', component: CoverWalkCircles},
   {id: 'pig-trial', component: CoverPigTrial},
   {id: 'window-fall', component: CoverWindowFall},
+  // video lunghi (16:9)
+  {id: 'operation-mincemeat', component: CoverMincemeat, w: 1920, h: 1080},
 ];

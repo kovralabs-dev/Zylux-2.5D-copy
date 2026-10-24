@@ -1,4 +1,4 @@
-// Copertine (miniature) degli Short: src/covers/Covers.tsx → out/covers/<id>-cover.jpg (1080×1920).
+// Copertine (miniature) degli Short: src/covers/Covers.tsx → out/covers/<id>-cover.jpg (1080×1920 per gli Short, 1920×1080 per i video lunghi).
 // Uso: node tools/covers.mjs [id …]   (senza argomenti: tutte)
 import {bundle} from '@remotion/bundler';
 import {getCompositions, renderStill} from '@remotion/renderer';

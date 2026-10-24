@@ -4,7 +4,8 @@ ma su file distinti, tutti lunghi quanto il video e allineati a 0:00: basta mett
 Stesso equilibrio del video finito; il guadagno è il più alto possibile senza clipping (picchi a -1 dBFS).
 
 Uso:  node tools/export_audio_plan.mjs <id> && .venv/bin/python tools/stems.py <id>
-Output: out/<id>/capcut/ (+ video senza audio se out/<id>/<id>-short.mp4 esiste) e out/<id>/<id>-capcut.zip
+Output: out/<id>/capcut/ (+ video senza audio se out/<id>/<id>-short.mp4 o -youtube.mp4 esiste) e out/<id>/<id>-capcut.zip
+(video lunghi oltre 3 minuti: tracce MP3 320k nello zip, video senza audio a parte se lo zip supererebbe 390 MB)
 """
 import json
 import pathlib
@@ -103,10 +104,29 @@ for f in sorted(OUT.glob("*.wav")):
     i, pk = lufs(f)
     print(f"  {f.name:32s} {i:6.1f} LUFS  picco {pk:5.1f} dBFS")
 
-video = ROOT / "out" / VID / f"{VID}-short.mp4"
-if video.exists():
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), "-an", "-c:v", "copy", str(OUT / "0_video_senza_audio.mp4")], check=True)
+# video lunghi: tracce in MP3 320k (le WAV di 8 minuti superano il limite d'invio di 400 MB) e video senza audio a parte se non ci sta
+LONG = plan["total"] > 180
+video = next((v for v in (ROOT / "out" / VID / f"{VID}-youtube.mp4", ROOT / "out" / VID / f"{VID}-short.mp4") if v.exists()), None)
 zipf = ROOT / "out" / VID / f"{VID}-capcut.zip"
 zipf.unlink(missing_ok=True)
-subprocess.run(["zip", "-q", "-0", "-j", str(zipf), *sorted(str(f) for f in OUT.iterdir())], check=True)
-print("pacchetto CapCut:", zipf)
+if not LONG:
+    if video:
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), "-an", "-c:v", "copy", str(OUT / "0_video_senza_audio.mp4")], check=True)
+    subprocess.run(["zip", "-q", "-0", "-j", str(zipf), *sorted(str(f) for f in OUT.iterdir())], check=True)
+else:
+    Z = ROOT / "out" / VID / "capcut_mp3"
+    Z.mkdir(exist_ok=True)
+    for old in Z.iterdir():
+        old.unlink()
+    for f in sorted(OUT.glob("*.wav")):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(f), "-c:a", "libmp3lame", "-b:a", "320k", str(Z / (f.stem + ".mp3"))], check=True)
+    files = sorted(str(f) for f in Z.iterdir())
+    if video:
+        vo = ROOT / "out" / VID / f"{VID}-video-senza-audio.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), "-an", "-c:v", "copy", str(vo)], check=True)
+        if sum(pathlib.Path(f).stat().st_size for f in files) + vo.stat().st_size < 390e6:
+            files.append(str(vo))
+        else:
+            print("video senza audio troppo grande per lo zip: si invia a parte ->", vo)
+    subprocess.run(["zip", "-q", "-0", "-j", str(zipf), *files], check=True)
+print("pacchetto CapCut:", zipf, f"{zipf.stat().st_size / 1e6:.0f} MB")
