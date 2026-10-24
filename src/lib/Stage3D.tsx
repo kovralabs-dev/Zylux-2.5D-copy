@@ -22,6 +22,8 @@ export type Cam3 = {
 
 const W = 1080;
 const H = 1920;
+/** Dimensioni dell'inquadratura: verticale di default, 16:9 per i video lunghi (Stage3D size={WIDE}). */
+type Size = {w: number; h: number};
 const rad = (d: number) => (d * Math.PI) / 180;
 
 /** Camera che guarda un punto (target) da una posizione: comoda per orbite e gru. */
@@ -63,7 +65,7 @@ export const cam3At = (t: number, keys: K3[]): Cam3 => {
 };
 
 /** Distanza focale (px) per un campo visivo verticale. */
-export const focal = (fov = 50) => H / 2 / Math.tan(rad(fov) / 2);
+export const focal = (fov = 50, h = H) => h / 2 / Math.tan(rad(fov) / 2);
 
 /** Profondità di un punto nello spazio della camera (distanza davanti alla camera). */
 export const depthOf = (cam: Cam3, p: [number, number, number]) => {
@@ -77,7 +79,7 @@ export const depthOf = (cam: Cam3, p: [number, number, number]) => {
   return -z2;
 };
 
-const StageCtx = createContext<{cam: Cam3; world: string} | null>(null);
+const StageCtx = createContext<{cam: Cam3; world: string; size: Size} | null>(null);
 
 /* ---------------------------------------------------------------- PIANI */
 export type PlaneProps = {
@@ -111,8 +113,8 @@ export const Plane: React.FC<PlaneProps> = ({x = 0, y = 0, z = 0, w, h, rx = 0, 
     <div
       style={{
         position: 'absolute',
-        left: W / 2,
-        top: H / 2,
+        left: ctx.size.w / 2,
+        top: ctx.size.h / 2,
         width: w * px,
         height: h * px,
         transformOrigin: '0 0',
@@ -131,12 +133,12 @@ export const Plane: React.FC<PlaneProps> = ({x = 0, y = 0, z = 0, w, h, rx = 0, 
 };
 
 /* ---------------------------------------------------------------- PALCO */
-export const Stage3D: React.FC<{cam: Cam3; children: React.ReactNode; bg?: string}> = ({cam, children, bg = '#000'}) => {
-  const f = focal(cam.fov);
+export const Stage3D: React.FC<{cam: Cam3; children: React.ReactNode; bg?: string; size?: Size}> = ({cam, children, bg = '#000', size = {w: W, h: H}}) => {
+  const f = focal(cam.fov, size.h);
   const world = `translateZ(${f}px) rotateZ(${-(cam.roll ?? 0)}deg) rotateX(${-(cam.pitch ?? 0)}deg) rotateY(${-(cam.yaw ?? 0)}deg) translate3d(${-cam.x}px, ${-cam.y}px, ${-cam.z}px)`;
   return (
-    <div style={{position: 'absolute', inset: 0, overflow: 'hidden', background: bg, perspective: `${f}px`, perspectiveOrigin: `${W / 2}px ${H / 2}px`}}>
-      <StageCtx.Provider value={{cam, world}}>{children}</StageCtx.Provider>
+    <div style={{position: 'absolute', inset: 0, overflow: 'hidden', background: bg, perspective: `${f}px`, perspectiveOrigin: `${size.w / 2}px ${size.h / 2}px`}}>
+      <StageCtx.Provider value={{cam, world, size}}>{children}</StageCtx.Provider>
     </div>
   );
 };

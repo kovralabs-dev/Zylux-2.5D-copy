@@ -1,10 +1,12 @@
 import React from 'react';
 import {Composition} from 'remotion';
 import {COVERS} from './covers/Covers';
-import {CharSheet, MedSheet} from './lib/CharSheet';
+import {CharSheet, MedSheet, WW2Sheet} from './lib/CharSheet';
 import {StageTest} from './videos/stage-test/StageTest';
 import {PigTrial} from './videos/pig-trial/PigTrial';
 import {WindowFall} from './videos/window-fall/WindowFall';
+import {Mincemeat} from './videos/operation-mincemeat/Mincemeat';
+import {DURATION_IN_FRAMES as MINCEMEAT_FRAMES} from './videos/operation-mincemeat/timeline';
 import {DURATION_IN_FRAMES as WINDOW_FALL_FRAMES} from './videos/window-fall/timeline';
 import {DURATION_IN_FRAMES as PIG_TRIAL_FRAMES} from './videos/pig-trial/timeline';
 import {WalkCircles} from './videos/walk-circles/WalkCircles';
@@ -20,6 +22,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="walk-circles" component={WalkCircles} durationInFrames={WALK_CIRCLES_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="pig-trial" component={PigTrial} durationInFrames={PIG_TRIAL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="window-fall" component={WindowFall} durationInFrames={WINDOW_FALL_FRAMES} fps={30} width={1080} height={1920} />
+    {/* video lungo 16:9 */}
+    <Composition id="operation-mincemeat" component={Mincemeat} durationInFrames={MINCEMEAT_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="stage-test" component={StageTest} durationInFrames={120} fps={30} width={1080} height={1920} />
     {/* copertine (miniature) degli Short: node tools/covers.mjs */}
     {COVERS.map((c) => (
@@ -27,5 +31,6 @@ export const RemotionRoot: React.FC = () => (
     ))}
     <Composition id="char-sheet" component={CharSheet} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="med-sheet" component={MedSheet} durationInFrames={30} fps={30} width={1080} height={1920} />
+    <Composition id="ww2-sheet" component={WW2Sheet} durationInFrames={3} fps={30} width={1920} height={1080} />
   </>
 );

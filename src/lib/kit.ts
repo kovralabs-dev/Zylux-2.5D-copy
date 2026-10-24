@@ -37,12 +37,16 @@ export const camAt = (t: number, keys: Key[]): Cam => {
 };
 
 /** Trasformazione SVG della camera per un livello a profondità `depth` (parallasse: <1 sfondo, >1 primo piano). */
-export const camTransform = (c: Cam, depth = 1) => {
+export const camTransform = (c: Cam, depth = 1, anchor: {x: number; y: number} = ANCHOR) => {
   const z = Math.pow(c.z, depth);
-  const fx = ANCHOR.x + (c.x - ANCHOR.x) * depth;
-  const fy = ANCHOR.y + (c.y - ANCHOR.y) * depth;
-  return `translate(${ANCHOR.x} ${ANCHOR.y}) rotate(${(c.r ?? 0) * depth}) scale(${z}) translate(${-fx} ${-fy})`;
+  const fx = anchor.x + (c.x - anchor.x) * depth;
+  const fy = anchor.y + (c.y - anchor.y) * depth;
+  return `translate(${anchor.x} ${anchor.y}) rotate(${(c.r ?? 0) * depth}) scale(${z}) translate(${-fx} ${-fy})`;
 };
+
+/** Formato 16:9 (video lunghi): inquadratura 1920×1080, la camera {x: 960, y: 540, z: 1} mostra tutto il fotogramma. */
+export const WIDE = {w: 1920, h: 1080, anchor: {x: 960, y: 540}};
+export const FULL_WIDE: Cam = {x: 960, y: 540, z: 1};
 
 /** Valore a gradini nel tempo: [[t0, v0], [t1, v1], …] → ultimo valore con t >= ti. */
 export const stepAt = <V,>(t: number, steps: [number, V][]): V => {

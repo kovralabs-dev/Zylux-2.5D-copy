@@ -1,4 +1,5 @@
 import React, {useId} from 'react';
+import {Armband, SPECS, WWBody, WWFace, WWHairBack, WWHead, WWRear, WWWho, isWW, skinStops} from './CastWW2';
 
 /* =====================================================================
  * PERSONAGGI 2D (guida di stile "Shorts animati 2.5D")
@@ -7,8 +8,8 @@ import React, {useId} from 'react';
  * Niente mani, nasi o orecchie. Origine = punto tra i piedi (0,0), y verso l'alto negativo.
  * ===================================================================== */
 
-export type Expr = 'neutral' | 'sleepy' | 'surprised' | 'sly' | 'happy' | 'annoyed' | 'excited' | 'worried' | 'asleep' | 'rem';
-export type Who = 'max' | 'worsley' | 'gaia' | 'darwin' | 'nora' | 'neuro' | 'judge' | 'lawyer' | 'bishop' | 'villager' | 'regent' | 'regent2' | 'secretary' | 'noble' | 'angel' | 'emperor';
+export type Expr = 'neutral' | 'sleepy' | 'surprised' | 'sly' | 'happy' | 'annoyed' | 'excited' | 'worried' | 'asleep' | 'rem' | 'angry' | 'sad' | 'smug';
+export type Who = 'max' | 'worsley' | 'gaia' | 'darwin' | 'nora' | 'neuro' | 'judge' | 'lawyer' | 'bishop' | 'villager' | 'regent' | 'regent2' | 'secretary' | 'noble' | 'angel' | 'emperor' | WWWho;
 
 export const OUT = '#3a2216';
 const SKIN = '#f7d8bb';
@@ -34,6 +35,9 @@ const FACES: Record<Expr, Face> = {
   worried: {browL: B(-12, -18, 4), browR: B(-12, -18, 4), eye: 'O', mouth: 'M -24 6 Q -16 -4 -8 6 Q 0 14 8 6 Q 16 -4 24 6', sweat: true},
   asleep: {browL: B(8, -6, 3), browR: B(8, -6, 3), eye: 'closed', mouth: 'M -14 4 Q 0 10 14 4'},
   rem: {browL: B(4, -4, 5), browR: B(4, -4, 5), eye: 'half', lid: 0.5, mouth: 'M -14 4 Q 0 10 14 4'},
+  angry: {browL: B(12, 30, 0), browR: B(12, 30, 0), eye: 'dot', mouth: 'M -42 2 Q 0 -8 42 2 Q 34 46 0 50 Q -34 46 -42 2 Z', mouthFill: true, teeth: true},
+  sad: {browL: B(-8, -22, 3), browR: B(-8, -22, 3), eye: 'dot', mouth: 'M -26 12 Q 0 -6 26 12'},
+  smug: {browL: B(-18, -4, 9), browR: B(-6, 8, 5), eye: 'half', lid: 0.3, mouth: 'M -34 0 Q 0 22 34 -6'},
 };
 
 export type CharProps = {
@@ -54,6 +58,7 @@ export type CharProps = {
   mouthOpen?: number; // 0..1 bocca che parla (sovrascrive la bocca dell'espressione)
   back?: boolean; // visto di spalle (per orbite e camminate "in avanti")
   side?: number; // vista di 3/4-profilo per camminare di lato: 1 verso destra, -1 verso sinistra (con walk = ciclo del passo vero)
+  pale?: number; // 0..1 pelle pallida (il corpo di Major Martin)
 };
 
 /* ---------------------------------------------------------------- CICLO DEL PASSO (vista di profilo)
@@ -223,15 +228,19 @@ const LOOKS: Record<Who, {body: string; brow: string; browW: number; shirt?: str
   noble: {body: 'noble', brow: '#3a2216', browW: 20},
   angel: {body: 'angel', brow: '#c9a24a', browW: 14},
   emperor: {body: 'emperor', brow: '#d9d4cc', browW: 22},
+  ...(Object.fromEntries(Object.entries(SPECS).map(([k, v]) => [k, {body: k, brow: v.brow, browW: v.browW ?? 18}])) as Record<WWWho, {body: string; brow: string; browW: number}>),
 };
 /** Colori dei vestiti medievali: [chiaro, base, ombra]. */
 const ROBES: Record<string, [string, string, string]> = {judge: ['#b02a2a', '#8e1b1b', '#6a1212'], lawyer: ['#2c2c36', '#1d1d24', '#121217'], bishop: ['#ffffff', '#efeae0', '#d6cfc0'], villager: ['#8a6a4a', '#73563a', '#5a422c'],
   regent: ['#2c2c36', '#1d1d24', '#121217'], secretary: ['#8a5a36', '#6e4428', '#52321c'], noble: ['#3f7a4a', '#2f6a3a', '#22502b'],
-  angel: ['#ffffff', '#f4f1ff', '#dcd6ee'], emperor: ['#c0392b', '#a32a1f', '#7a1d15']};
+  angel: ['#ffffff', '#f4f1ff', '#dcd6ee'], emperor: ['#c0392b', '#a32a1f', '#7a1d15'],
+  ...Object.fromEntries(Object.entries(SPECS).map(([k, v]) => [k, v.coat]))};
 
 export const Character: React.FC<CharProps> = ({
-  who, expr, look: look0, lookY = 0, tilt = 0, armL = 0, armR = 0, legSwing = 0, blink = false, xray = false, eyeGlow = 0, electrodes = false, bodyless = false, walk, mouthOpen, back = false, side,
+  who, expr, look: look0, lookY = 0, tilt = 0, armL = 0, armR = 0, legSwing = 0, blink = false, xray = false, eyeGlow = 0, electrodes = false, bodyless = false, walk, mouthOpen, back = false, side, pale = 0,
 }) => {
+  const ww = isWW(who) ? who : null;
+  const sk = skinStops(ww ? SPECS[ww] : null, pale);
   const sv = side && !back ? Math.sign(side) : 0; // vista di profilo
   const look = look0 ?? sv * 0.8;
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
@@ -306,7 +315,12 @@ export const Character: React.FC<CharProps> = ({
     const ey = sy + Math.cos(a) * L;
     const mx = (sx + ex) / 2 + side * 14 * Math.cos(a);
     const my = (sy + ey) / 2 - 10 * Math.sin(a);
-    return <path d={`M ${sx} ${sy} Q ${mx} ${my} ${ex} ${ey}`} stroke={line} strokeWidth={11} strokeLinecap="round" fill="none" />;
+    return (
+      <g>
+        <path d={`M ${sx} ${sy} Q ${mx} ${my} ${ex} ${ey}`} stroke={line} strokeWidth={11} strokeLinecap="round" fill="none" />
+        {ww && SPECS[ww].armband && !xray && (back ? side < 0 : side > 0) && <Armband sx={sx} sy={sy} mx={mx} my={my} ex={ex} ey={ey} line={line} />}
+      </g>
+    );
   };
   const leg = (side: number) => {
     const sw = legSwing * side;
@@ -323,9 +337,9 @@ export const Character: React.FC<CharProps> = ({
     <g>
       <defs>
         <radialGradient id={`skin${uid}`} cx="38%" cy="30%" r="75%">
-          <stop offset="0%" stopColor="#fde8d3" />
-          <stop offset="62%" stopColor={SKIN} />
-          <stop offset="100%" stopColor={SKIN_SH} />
+          <stop offset="0%" stopColor={sk[0]} />
+          <stop offset="62%" stopColor={sk[1]} />
+          <stop offset="100%" stopColor={sk[2]} />
         </radialGradient>
         <linearGradient id={`hoodie${uid}`} x1="0" x2="1" y1="0" y2="0.3">
           <stop offset="0%" stopColor="#5a9a66" />
@@ -465,6 +479,7 @@ export const Character: React.FC<CharProps> = ({
             </g>
           )}
           {who === 'worsley' && !xray && <path d="M -46 -452 L 0 -392 L 46 -452" fill="none" stroke="#e9eef5" strokeWidth={10} strokeLinejoin="round" />}
+          {ww && !xray && <WWBody who={ww} line={line} back={back} uid={uid} bean={bean} />}
           {xray && (
             <g>
               {/* scheletro stilizzato: colonna con impulso nervoso giallo */}
@@ -507,12 +522,14 @@ export const Character: React.FC<CharProps> = ({
               </g>
             )}
             {isMax && <path d={maxHair} fill={hairFill} stroke={line} strokeWidth={10} strokeLinejoin="round" transform="translate(0 40) scale(1 1.15)" />}
+            {ww && <WWRear who={ww} line={line} skin={`url(#skin${uid})`} />}
           </g>
         </g>
       ) : (
       <g transform={`translate(0 ${bounce}) rotate(${tilt} 0 ${NECK_Y})`}>
         <g transform={`translate(0 ${HEAD_Y})`}>
           {who === 'worsley' && <path d={worsleyHair} fill={hairFill} stroke={line} strokeWidth={10} strokeLinejoin="round" />}
+          {ww && !xray && <WWHairBack who={ww} line={line} />}
           {who === 'gaia' && (
             <g>
               <path d={gaiaTail} fill={hairFill} stroke={line} strokeWidth={10} strokeLinejoin="round" transform={`rotate(${walking ? Math.sin(ph * 2) * 6 : 0} 110 -130)`} />
@@ -622,9 +639,10 @@ export const Character: React.FC<CharProps> = ({
             </g>
           )}
           {who === 'darwin' && !xray && <path d="M -60 -130 Q -20 -150 30 -138" stroke="#fff6ea" strokeWidth={10} fill="none" strokeLinecap="round" opacity={0.7} />}
+          {ww && !xray && <WWHead who={ww} line={line} />}
           <g transform={`translate(${sv * 44} 0)`}>
           {/* guance */}
-          {!xray && (
+          {!xray && pale < 0.5 && (
             <g opacity={0.28}>
               <circle cx={-98} cy={52} r={24} fill="#ff8c8c" />
               <circle cx={98} cy={52} r={24} fill="#ff8c8c" />
@@ -656,6 +674,7 @@ export const Character: React.FC<CharProps> = ({
               <path d={darwinMoustache} fill={xray ? 'rgba(220,245,255,0.3)' : '#fbf8f2'} stroke={line} strokeWidth={6} strokeLinejoin="round" />
             </g>
           )}
+          {ww && !xray && <WWFace who={ww} line={line} layer="under" />}
           <g transform={`translate(0 ${isMax || who === 'gaia' || who === 'nora' || who === 'neuro' ? 78 : 86})`}>
             {mouthOpen !== undefined ? (
               <path d={`M -26 -4 Q 0 ${-8 + 0} 26 -4 Q 22 ${10 + mouthOpen * 30} 0 ${14 + mouthOpen * 34} Q -22 ${10 + mouthOpen * 30} -26 -4 Z`} fill={xray ? 'rgba(255,255,255,0.2)' : '#6b2a1c'} stroke={line} strokeWidth={7} strokeLinejoin="round" />
@@ -665,9 +684,10 @@ export const Character: React.FC<CharProps> = ({
                 {f.teeth && !xray && <path d="M -42 -8 Q 0 -13 42 -8 L 38 8 Q 0 4 -38 8 Z" fill="#fffaf2" />}
               </g>
             ) : (
-              <path d={f.mouth} stroke={line} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+              <path d={f.mouth} stroke={ww && SPECS[ww].lips && !xray ? SPECS[ww].lips : line} strokeWidth={ww && SPECS[ww].lips ? 11 : 8} strokeLinecap="round" strokeLinejoin="round" fill="none" />
             )}
           </g>
+          {ww && !xray && <WWFace who={ww} line={line} layer="over" />}
           {f.sweat && !xray && <path d="M 132 -50 Q 146 -24 140 -12 Q 132 0 122 -10 Q 116 -22 132 -50 Z" fill="#8fd3ff" stroke={line} strokeWidth={5} />}
           </g>
           {electrodes && (

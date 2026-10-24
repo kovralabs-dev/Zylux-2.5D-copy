@@ -1,5 +1,5 @@
 import React from 'react';
-import {Cam, camTransform, clamp} from './kit';
+import {Cam, camTransform, clamp, ANCHOR} from './kit';
 
 /* =====================================================================
  * MONDO 2.5D: scenografie piatte dipinte su livelli a profondità diverse (parallasse),
@@ -14,13 +14,16 @@ export type Layer2D = {
   zoomMul?: number; // moltiplica lo zoom di questo livello (dolly zoom / vertigine)
 };
 
-export const World2D: React.FC<{cam: Cam; layers: Layer2D[]; bg: string; id: string; wobble?: number; t?: number}> = ({cam, layers, bg, id, wobble = 0, t = 0}) => {
+/** w/h/anchor: dimensioni dell'inquadratura (default verticale 1080×1920; per i video lunghi usa WIDE da kit.ts). */
+export const World2D: React.FC<{cam: Cam; layers: Layer2D[]; bg: string; id: string; wobble?: number; t?: number; w?: number; h?: number; anchor?: {x: number; y: number}}> = ({
+  cam, layers, bg, id, wobble = 0, t = 0, w = 1080, h = 1920, anchor = ANCHOR,
+}) => {
   const dofScreen = clamp((cam.z - 1.25) * 4.2, 0, 10);
   const content = layers.map((l, i) => {
     const c = l.zoomMul ? {...cam, z: cam.z * l.zoomMul} : cam;
     const blur = l.dof ? dofScreen / Math.pow(c.z, l.depth) : 0;
     return (
-      <g key={i} transform={camTransform(c, l.depth)} filter={blur > 0.3 ? `url(#${id}-dof${i})` : undefined}>
+      <g key={i} transform={camTransform(c, l.depth, anchor)} filter={blur > 0.3 ? `url(#${id}-dof${i})` : undefined}>
         {blur > 0.3 && (
           <defs>
             <filter id={`${id}-dof${i}`} x="-10%" y="-10%" width="120%" height="120%">
@@ -33,11 +36,11 @@ export const World2D: React.FC<{cam: Cam; layers: Layer2D[]; bg: string; id: str
     );
   });
   return (
-    <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, background: bg}}>
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{position: 'absolute', inset: 0, background: bg}}>
       {wobble > 0.2 ? (
         <>
           <defs>
-            <filter id={`${id}-wob`} filterUnits="userSpaceOnUse" x={0} y={0} width={1080} height={1920}>
+            <filter id={`${id}-wob`} filterUnits="userSpaceOnUse" x={0} y={0} width={w} height={h}>
               <feTurbulence type="fractalNoise" baseFrequency="0.0035 0.006" numOctaves={2} seed={4} result="n" />
               <feOffset in="n" dx={t * 60} dy={t * -90} result="m" />
               <feDisplacementMap in="SourceGraphic" in2="m" scale={wobble} xChannelSelector="R" yChannelSelector="G" />
