@@ -517,8 +517,8 @@ export const SceneKursk: React.FC<{t: number}> = ({t}) => {
   const stop = ramp(t, C.calling, C.calling + 0.8, 'power2.out');
   const back = ramp(t, C.daysAfter - 0.5, C.daysAfter + 1.0, 'power2.inOut');
   const k = adv * (1 - back * 0.7);
-  const north: V3 = g3(36.1 + 0 * k, 54.2 - 1.9 * k);
-  const south: V3 = g3(36.9 - 0.4 * k, 49.4 + 1.6 * k);
+  const north: V3 = g3(36.1, 55.2 - 2.0 * k);
+  const south: V3 = g3(37.0, 48.4 + 1.8 * k);
   return (
     <MapTable3D
       cam={cam}
@@ -527,8 +527,8 @@ export const SceneKursk: React.FC<{t: number}> = ({t}) => {
       pool={ku}
       overlay={
         <g>
-          <MapArrow pts={[m2(36.1, 54.4), m2(36.1, 54.2 - 1.9 * k)]} p={1} color="#7a7d68" w={10} />
-          <MapArrow pts={[m2(37.0, 49.2), m2(36.9 - 0.4 * k, 49.4 + 1.6 * k)]} p={1} color="#7a7d68" w={10} />
+          <MapArrow pts={[m2(36.1, 56.0), m2(36.1, 55.0 - 2.0 * k)]} p={1} color="#7a7d68" w={10} />
+          <MapArrow pts={[m2(37.0, 47.6), m2(37.0, 48.6 + 1.8 * k)]} p={1} color="#7a7d68" w={10} />
           <g transform={`translate(${m2(36.2, 51.7)[0]} ${m2(36.2, 51.7)[1]})`}>
             <circle r={6} fill="#b02a2a" stroke="#2a1a10" strokeWidth={2} />
             <text x={10} y={4} fontFamily={FONT_PRINT} fontWeight={700} fontSize={14} fill="#2a1a10" stroke="#e9dfc6" strokeWidth={3} paintOrder="stroke">KURSK</text>

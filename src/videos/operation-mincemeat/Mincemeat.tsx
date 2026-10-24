@@ -5,13 +5,14 @@ import {FONT_STAMP} from '../../lib/fonts';
 import {clamp, rand, ramp, useT} from '../../lib/kit';
 import {Captions} from './Captions';
 import {C, LETTERBOX, PUNCHES, S, SHAKES} from './cues';
-import {SEGS1} from './segs1';
-import {SEGS2} from './segs2';
-import {SEGS3} from './segs3';
-import {SEGS4} from './segs4';
-import {SEGS5} from './segs5';
+import {SCENES1} from './segs1';
+import {SCENES2} from './segs2';
+import {SCENES3} from './segs3';
+import {SCENES4} from './segs4';
+import {SCENES5} from './segs5';
 import {Soundtrack} from './Soundtrack';
 import type {Seg} from './segTypes';
+import {EDIT} from './transitions';
 
 /* =====================================================================
  * VIDEO LUNGO "OPERATION MINCEMEAT" (1920×1080, 30 fps, ~8:25)
@@ -22,8 +23,8 @@ import type {Seg} from './segTypes';
  * l'ONDA del mare (wave), il FOGLIO che scorre sul tavolo (paper).
  * ===================================================================== */
 
-export const SEGS: Seg[] = [...SEGS1, ...SEGS2, ...SEGS3, ...SEGS4, ...SEGS5].sort((a, b) => a.start - b.start);
-export const TRANSITIONS = SEGS.slice(1).map((s) => ({at: s.start, type: s.in?.type ?? 'cut', d: s.in?.d ?? 0, label: s.in?.label}));
+const SCENES: Record<string, (t: number) => React.ReactNode> = {...SCENES1, ...SCENES2, ...SCENES3, ...SCENES4, ...SCENES5};
+export const SEGS: Seg[] = EDIT.map((e) => ({start: S[e.key], render: SCENES[e.key], in: {type: e.type, d: e.d, label: e.label}})).sort((a, b) => a.start - b.start);
 
 const Layer: React.FC<{children: React.ReactNode; style?: React.CSSProperties}> = ({children, style}) => <AbsoluteFill style={style}>{children}</AbsoluteFill>;
 

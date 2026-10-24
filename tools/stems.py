@@ -51,7 +51,8 @@ def loop_bed(rel, a, b, level, fade):
 TRANS = {"whoosh", "whoosh_deep", "swish", "reverse", "scan", "whoosh2_short", "whoosh2_mid", "whoosh2_long", "whip2", "crane_up", "orbit", "page_flip", "head_dive", "dolly_zoom",
          "scroll_unroll"}
 IMPACT = {"hit_soft", "hit", "subdrop", "flash", "chain", "kachunk", "clunk", "glitch", "punch2", "glass_crack", "stone_kick",
-          "gavel_slam", "gavel_tap", "seal_stamp", "bars_shut", "door_slam"}
+          "gavel_slam", "gavel_tap", "seal_stamp", "bars_shut", "door_slam",
+          "stamp_slam", "boom_sting", "boom_far", "boom_near", "fist_slam", "metal_thud", "hatch_clang", "heavy_door", "record_scratch", "heartbeat"}
 stems = {k: np.zeros((N, 2)) for k in ("voce", "musica", "sfx_transizioni", "sfx_impatti", "sfx_oggetti", "ambiente")}
 
 put(stems["voce"], load(plan["voice"]), 0)

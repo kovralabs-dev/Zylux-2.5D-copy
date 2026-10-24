@@ -536,6 +536,7 @@ export const LETTERBOX: [number, number][] = [
   [S.psalm, S.slipped],
   [C.gone - 0.2, S.serious],
   [S.invasion, S.battle],
+  [S.playDead, C.history0 + 1.0],
 ];
 
 /** Intervalli senza sottotitoli (titolo principale, schermata finale). */
