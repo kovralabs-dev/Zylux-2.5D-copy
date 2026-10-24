@@ -184,8 +184,8 @@ export const Coroner29: React.FC<{t: number}> = ({t}) => {
       id="coroner"
       noMap
       tone="grey"
-      wallExtra={<DoorSign x={960} y={330} text="CORONER" sub="ST PANCRAS · LONDON" />}
-      behind={<P who="coroner" x={820} y={1020} s={0.88} t={t} expr={found > 0.5 ? 'smug' : 'neutral'} look={0.4} lookY={found > 0.5 ? -0.3 : 0.7} armR={found * 100} seed={5} />}
+      wallExtra={<DoorSign x={1200} y={250} text="CORONER" sub="ST PANCRAS · LONDON" />}
+      behind={<P who="coroner" x={760} y={1020} s={0.88} t={t} expr={found > 0.5 ? 'smug' : 'neutral'} look={0.4} lookY={found > 0.5 ? -0.3 : 0.7} armR={found * 100} seed={5} />}
       onTable={
         <g>
           {Array.from({length: 8}, (_, i) => {
@@ -196,13 +196,13 @@ export const Coroner29: React.FC<{t: number}> = ({t}) => {
               </g>
             );
           })}
-          <g transform={`translate(${mix(1050, 1050, found)} ${mix(840, 560, found)}) rotate(${-4 + (1 - found) * 30})`} opacity={found > 0.02 ? 1 : 0}>
+          <g transform={`translate(${mix(1150, 1260, found)} ${mix(840, 600, found)}) rotate(${-4 + (1 - found) * 30})`} opacity={found > 0.02 ? 1 : 0}>
             <rect x={-170} y={-110} width={340} height={220} fill="#f4ecd6" stroke={OUT} strokeWidth={5} />
             <text x={0} y={-50} textAnchor="middle" fontFamily={FONT_TYPE} fontSize={30} fill="#2a2420">MALE · 34</text>
             <rect x={-130} y={-20} width={260} height={50} fill="#141010" />
             <text x={0} y={80} textAnchor="middle" fontFamily={FONT_TYPE} fontSize={26} fill="#5a4a3a">JAN. 1943</text>
           </g>
-          <NameTagWorld x={1420} y={300} name="BENTLEY PURCHASE" role="LONDON CORONER" p={popIn(t, C.coroner0)} />
+          <NameTagWorld x={520} y={260} name="BENTLEY PURCHASE" role="LONDON CORONER" p={popIn(t, C.coroner0)} />
         </g>
       }
     />
@@ -242,7 +242,7 @@ export const LampOut31: React.FC<{t: number}> = ({t}) => {
   const page = ramp(t, C.january - 0.4, C.january + 0.8, 'power1.in');
   const cam = camAt(t, [
     [S.lampOut, {x: 960, y: 640, z: 1.35, r: -1}],
-    [S.condition, {x: 950, y: 700, z: 1.55, r: 1}, 'sine.inOut'],
+    [S.condition, {x: 950, y: 740, z: 1.5, r: 1}, 'sine.inOut'],
   ]);
   return (
     <StreetNight
@@ -258,14 +258,14 @@ export const LampOut31: React.FC<{t: number}> = ({t}) => {
       front={
         <g>
           {/* pagina del calendario che cade sotto la pioggia */}
-          <g transform={`translate(${mix(1200, 1060, page) + Math.sin(page * 9) * 30} ${mix(260, 960, page)}) rotate(${Math.sin(page * 7) * 25 + page * 10})`} opacity={page > 0 ? 1 : 0}>
+          <g transform={`translate(${mix(1200, 1080, page) + Math.sin(page * 9) * 30} ${mix(260, 880, page)}) rotate(${Math.sin(page * 7) * 25 + page * 10})`} opacity={page > 0 ? 1 : 0}>
             <rect x={-90} y={-110} width={180} height={220} fill="#f4efe2" stroke={OUT} strokeWidth={5} />
             <rect x={-90} y={-110} width={180} height={56} fill="#b3261e" />
             <text x={0} y={-72} textAnchor="middle" fontFamily={FONT_PRINT} fontWeight={700} fontSize={30} fill="#fff">JANUARY</text>
             <text x={0} y={40} textAnchor="middle" fontFamily={FONT_PRINT} fontWeight={700} fontSize={64} fill="#2a2420">1943</text>
           </g>
           {/* barattolo */}
-          <g transform={`translate(${mix(1300, 1000, ramp(t, C.swallowing - 0.3, C.ratPoison + 0.1, 'power2.out'))} 990) rotate(${ramp(t, C.swallowing - 0.3, C.ratPoison + 0.1) * -200})`} opacity={t > C.swallowing - 0.3 ? 1 : 0}>
+          <g transform={`translate(${mix(1300, 1020, ramp(t, C.swallowing - 0.3, C.ratPoison + 0.1, 'power2.out'))} 930) rotate(${ramp(t, C.swallowing - 0.3, C.ratPoison + 0.1) * -200})`} opacity={t > C.swallowing - 0.3 ? 1 : 0}>
             <rect x={-50} y={-70} width={100} height={70} rx={8} fill="#8a8a80" stroke={OUT} strokeWidth={5} />
             <rect x={-46} y={-56} width={92} height={40} fill="#e9dfc6" />
             <text x={0} y={-30} textAnchor="middle" fontFamily={FONT_PRINT} fontWeight={700} fontSize={16} fill="#b3261e">RAT POISON</text>
@@ -424,7 +424,7 @@ export const Litter35: React.FC<{t: number}> = ({t}) => {
         const y = src.y + Math.sin(it.a) * it.d * e * 0.7;
         return (
           <g key={i} transform={`translate(${x} ${y}) rotate(${it.rot * e}) scale(${1 + Math.sin(k * Math.PI) * 0.5})`}>
-            <PocketBits k={it.s} i={i} />
+            <PocketBits k={it.s * 1.5} i={i} />
           </g>
         );
       })}
@@ -450,11 +450,11 @@ const LAY = {
 };
 
 /** Tutto il tavolo con la pocket litter: i singoli oggetti compaiono sui loro cue. */
-const LitterTable: React.FC<{t: number; grey?: number; fakes?: number[]}> = ({t, grey = 0, fakes = []}) => {
+const LitterTable: React.FC<{t: number; grey?: number; fakes?: number[]; front?: boolean}> = ({t, grey = 0, fakes = [], front = false}) => {
   const slideIn = (at: number) => ramp(t, at - 0.15, at + 0.35, 'power3.out');
   const sIn = (at: number, dx = 600) => `translate(${(1 - slideIn(at)) * dx} ${(1 - slideIn(at)) * -200})`;
   const show = (at: number) => (t >= at - 0.15 ? 1 : 0);
-  const photoFlip = ramp(t, C.actually, C.actually + 0.5, 'power2.inOut');
+  const photoFlip = front ? 0 : ramp(t, C.actually, C.actually + 0.5, 'power2.inOut');
   return (
     <g filter={grey > 0.01 ? 'url(#litgrey)' : undefined}>
       <defs>
@@ -462,7 +462,7 @@ const LitterTable: React.FC<{t: number; grey?: number; fakes?: number[]}> = ({t,
           <feColorMatrix type="saturate" values={String(1 - grey * 0.9)} />
         </filter>
       </defs>
-      <g opacity={show(C.fiancee)} transform={sIn(C.fiancee)}>
+      <g opacity={show(C.so2 + 0.25)} transform={sIn(C.so2 + 0.25)}>
         <g transform={`translate(${LAY.pam.x} ${LAY.pam.y}) rotate(-6)`}>
           <PamPhoto flip={photoFlip} s={1.1} />
         </g>
@@ -687,7 +687,7 @@ export const General43: React.FC<{t: number}> = ({t}) => {
       id="general"
       noMap
       tone="cream"
-      wallExtra={<DoorSign x={960} y={330} text="WAR OFFICE" sub="WHITEHALL · LONDON" />}
+      wallExtra={<DoorSign x={1200} y={250} text="WAR OFFICE" sub="WHITEHALL · LONDON" />}
       behind={<P who="general" x={820} y={1020} s={0.88} t={t} expr="smug" look={0.4} lookY={0.8} armR={30 + Math.sin(t * 9) * 6} seed={3} />}
       onTable={
         <g>
@@ -695,7 +695,7 @@ export const General43: React.FC<{t: number}> = ({t}) => {
             <rect x={-170} y={-60} width={340} height={120} fill="#f4ecd6" stroke={OUT} strokeWidth={4} />
             <HandText x={-150} y={0} text="My dear Alex," p={ramp(t, S.general + 0.2, S.general + 1.4)} size={44} anchor="start" />
           </g>
-          <NameTagWorld x={1420} y={330} name="GEN. SIR ARCHIBALD NYE" role="BRITISH ARMY · VICE-CHIEF OF STAFF" p={popIn(t, C.topGenerals - 0.2)} />
+          <NameTagWorld x={470} y={270} name="GEN. SIR ARCHIBALD NYE" role="BRITISH ARMY · VICE-CHIEF OF STAFF" p={popIn(t, C.topGenerals - 0.2)} />
         </g>
       }
     />
@@ -758,10 +758,10 @@ export const Mountbatten46: React.FC<{t: number}> = ({t}) => {
       t={t}
       cam={cam}
       id="mountb"
-      behind={<P who="mountbatten" x={760} y={1020} s={0.88} t={t} expr={t > C.silly ? 'happy' : 'smug'} look={0.4} lookY={t > C.silly ? 0 : 0.7} seed={4} />}
+      behind={<P who="mountbatten" x={680} y={1020} s={0.88} t={t} expr={t > C.silly ? 'happy' : 'smug'} look={0.4} lookY={t > C.silly ? 0 : 0.7} seed={4} />}
       onTable={
         <g>
-          <g transform={`translate(1150 ${mix(860, 650, note)}) scale(${0.3 + note * 0.42}) rotate(${-4 + (1 - note) * 12})`} opacity={note > 0.01 ? 1 : 0}>
+          <g transform={`translate(1270 ${mix(860, 650, note)}) scale(${0.3 + note * 0.42}) rotate(${-4 + (1 - note) * 12})`} opacity={note > 0.01 ? 1 : 0}>
             <SardineNote p={ramp(t, C.silly, C.sardines + 0.6, 'none')} />
           </g>
           <NameTagWorld x={600} y={250} name="LORD LOUIS MOUNTBATTEN" role="CHIEF OF COMBINED OPERATIONS" p={popIn(t, C.mountbatten - 0.1)} />
@@ -789,7 +789,7 @@ export const Sardines47: React.FC<{t: number}> = ({t}) => {
       <g transform={`translate(${mapX} ${mapY}) scale(${MS})`}>
         <WarMap id="sardmap" glow={{sardinia: glow}} />
       </g>
-      <SardineTin x={1500} y={1060} s={1.3} open={ramp(t, S.sardines, S.sardines + 0.35)} wink={t > C.wink + 0.1 && t < C.wink + 0.7 ? 1 : 0} />
+      <SardineTin x={1500} y={990} s={1.3} open={ramp(t, S.sardines, S.sardines + 0.35)} wink={t > C.wink + 0.1 && t < C.wink + 0.7 ? 1 : 0} />
     </DeskTop>
   );
 };
@@ -797,17 +797,17 @@ export const Sardines47: React.FC<{t: number}> = ({t}) => {
 /* ---------------------------------------------------------------- 48 · "EVERY DETAIL WAS FAKE. AND EVERY DETAIL HAD TO LOOK BORING." */
 export const Fake48: React.FC<{t: number}> = ({t}) => {
   const cam = camAt(t, [
-    [S.fake, {x: 3800, y: 1050, z: 0.42, r: -1}],
-    [C.everyBoring, {x: 3800, y: 1050, z: 0.38, r: 0}, 'sine.inOut'],
-    [S.hardest, {x: 3800, y: 1050, z: 0.45, r: 1}, 'power2.in'],
+    [S.fake, {x: 3780, y: 1050, z: 0.37, r: -1}],
+    [C.everyBoring, {x: 3780, y: 1050, z: 0.34, r: 0}, 'sine.inOut'],
+    [S.hardest, {x: 3780, y: 1050, z: 0.4, r: 1}, 'power2.in'],
   ]);
   const fakes = Array.from({length: 8}, (_, i) => C.fake - 0.15 + i * 0.09);
   const grey = ramp(t, C.everyBoring, C.boring + 0.1);
   return (
     <DeskTop t={t} cam={cam} id="fake" tone="green" w={7600} lamp={{x: 3800, y: 1080}}>
-      <LitterTable t={S.underwear} grey={grey} fakes={fakes.map((x) => x - t + S.underwear)} />
+      <LitterTable t={S.underwear} grey={grey} fakes={fakes.map((x) => x - t + S.underwear)} front />
       <g transform="translate(3800 1080)">
-        <Stamp text="BORING" x={0} y={0} p={ramp(t, C.boring - 0.12, C.boring + 0.02)} size={420} rot={-8} color="#4a5a7a" />
+        <Stamp text="BORING" x={0} y={0} p={ramp(t, C.boring - 0.1, C.boring + 0.04)} size={420} rot={-8} color="#4a5a7a" />
       </g>
     </DeskTop>
   );
@@ -817,9 +817,9 @@ export const Fake48: React.FC<{t: number}> = ({t}) => {
 export const Hardest49: React.FC<{t: number}> = ({t}) => {
   const cam = camAt(t, [
     [S.hardest, {x: 960, y: 560, z: 1.0, r: 0}],
-    [C.getting, {x: 820, y: 400, z: 1.55, r: -1}, 'power2.inOut'],
-    [C.enemyHands, {x: 780, y: 430, z: 1.75, r: 1}, 'power2.inOut'],
-    [S.canister, {x: 780, y: 440, z: 1.85, r: 2}],
+    [C.getting, {x: 860, y: 420, z: 1.35, r: -1}, 'power2.inOut'],
+    [C.enemyHands, {x: 800, y: 430, z: 1.55, r: 1}, 'power2.inOut'],
+    [S.canister, {x: 800, y: 440, z: 1.62, r: 2}],
   ]);
   const route: [number, number][] = [mxy(-0.1, 51.5), mxy(-4.5, 50.2), mxy(-8.5, 47.5), mxy(-10.2, 43.0), mxy(-10.0, 38.5), mxy(-8.0, 36.7)];
   const spies = (() => {
@@ -846,8 +846,8 @@ export const Hardest49: React.FC<{t: number}> = ({t}) => {
       }
       behind={
         <g>
-          <P who="montagu" x={420} y={1020} s={0.84} t={t} expr={t > C.enemyHands ? 'sly' : 'worried'} look={0.8} lookY={-0.6} seed={2} />
-          <P who="cholmondeley" x={1500} y={1020} s={0.86} t={t} expr="worried" look={-0.8} lookY={-0.6} seed={6} />
+          <P who="montagu" x={300} y={1020} s={0.84} t={t} expr={t > C.enemyHands ? 'sly' : 'worried'} look={0.8} lookY={-0.6} seed={2} />
+          <P who="cholmondeley" x={1620} y={1020} s={0.86} t={t} expr="worried" look={-0.8} lookY={-0.6} seed={6} />
         </g>
       }
     />

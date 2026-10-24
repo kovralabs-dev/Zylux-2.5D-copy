@@ -674,7 +674,9 @@ export const Canister: React.FC<{x: number; y: number; s?: number; label?: numbe
           <rect x={-W / 2 + 18} y={-H + 40} width={W - 36} height={H - 80} fill="#20313a" stroke="#9fd0e6" strokeWidth={4} strokeDasharray="12 8" />
           {Array.from({length: 18}, (_, i) => {
             const r = rand(i + 5);
-            return <rect key={i} x={-W / 2 + 26 + r() * (W - 70)} y={-H + 60 + r() * (H - 140)} width={22} height={22} rx={4} fill="#e9f6ff" opacity={0.85} transform={`rotate(${r() * 40})`} />;
+            const cx = -W / 2 + 26 + r() * (W - 70);
+            const cy = -H + 60 + r() * (H - 140);
+            return <rect key={i} x={cx} y={cy} width={22} height={22} rx={4} fill="#e9f6ff" opacity={0.85} transform={`rotate(${r() * 40} ${cx + 11} ${cy + 11})`} />;
           })}
           <path d={`M 0 ${-H + 120} C -40 ${-H + 200} 40 ${-H + 300} 0 ${-H + 380} C -40 ${-H + 460} 40 ${-H + 560} 0 ${-120}`} stroke="#9fd0e6" strokeWidth={5} fill="none" strokeDasharray="10 8" opacity={0.6} />
         </g>

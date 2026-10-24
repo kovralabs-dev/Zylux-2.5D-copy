@@ -446,7 +446,7 @@ export const S = {
   mountbatten: C.added - 0.15,
   sardines: C.wink - 0.25,
   fake: C.everyFake - 0.15,
-  hardest: C.hardest - 0.1,
+  hardest: C.boring + 0.95,
   // parte 3
   canister: C.packed - 0.15,
   label: C.labelSaid - 0.15,
@@ -460,10 +460,12 @@ export const S = {
   deck: C.at415 - 0.15,
   psalm: C.opened - 0.15,
   slide: C.slidThen - 0.12,
+  floatBrief: C.briefcaseStill - 0.15,
   slipped: C.slipped - 0.15,
   fisherman: C.nineThirty - 0.2,
   deadOfficer: C.deadOfficer - 0.1,
   autopsy: C.tookBody - 0.15,
+  lunch: C.exam - 0.1,
   verdict: C.verdict - 0.12,
   funeral: C.may2 - 0.15,
   never: C.neverExisted - 0.15,
@@ -531,6 +533,7 @@ export const SHAKES: number[] = [];
 export const LETTERBOX: [number, number][] = [
   [S.massacre, S.bluff - 0.1],
   [S.spyMovie - 0.1, C.but1 + 0.05],
+  [S.psalm, S.slipped],
 ];
 
 /** Intervalli senza sottotitoli (titolo principale, schermata finale). */

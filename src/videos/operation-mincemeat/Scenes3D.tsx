@@ -15,6 +15,11 @@ import {C, S} from './cues';
  * ===================================================================== */
 
 type V3 = [number, number, number];
+/** Punto a distanza d davanti alla camera (sul piano orizzontale): per cieli e orizzonti "all'infinito". */
+const ahead = (cam: Cam3, d: number): [number, number] => {
+  const a = ((cam.yaw ?? 0) * Math.PI) / 180;
+  return [cam.x - Math.sin(a) * d, cam.z - Math.cos(a) * d];
+};
 const SIZE = {w: WIDE.w, h: WIDE.h};
 
 /* ---------------------------------------------------------------- TAVOLO OPERATIVO */
@@ -320,10 +325,10 @@ export const SceneDepart: React.FC<{t: number}> = ({t}) => {
   const go = ramp(t, S.sea3d, S.surface + 0.5, 'power1.in');
   return (
     <Stage3D cam={cam} bg="#0b1020" size={SIZE}>
-      <Plane y={-1400} z={-5000} w={14000} h={3200} layer={0} px={0.2}>
-        <SkyPlane w={14000} h={3200} top="#05070f" mid="#121a32" bottom="#25304e" stars={120} moon={[9000, 900]} />
+      <Plane x={ahead(cam, 9000)[0]} y={-1700} z={ahead(cam, 9000)[1]} w={26000} h={4400} billboard={cam} layer={0} px={0.15}>
+        <SkyPlane w={26000} h={4400} top="#05070f" mid="#121a32" bottom="#25304e" stars={120} moon={[9000, 900]} />
       </Plane>
-      <Plane y={-120} z={-4400} w={14000} h={700} anchor="bottom" layer={0} px={0.2}>
+      <Plane x={ahead(cam, 8000)[0]} y={-120} z={ahead(cam, 8000)[1]} w={14000} h={700} anchor="bottom" billboard={cam} layer={0} px={0.2}>
         <path d="M 0 700 L 0 380 Q 1200 120 2600 300 Q 4000 80 5600 260 Q 7400 60 9200 280 Q 11200 120 14000 330 L 14000 700 Z" fill="#0a0f1a" />
       </Plane>
       <Plane w={12000} h={10000} rx={90} z={-1000} layer={0} px={0.2}>
@@ -335,18 +340,17 @@ export const SceneDepart: React.FC<{t: number}> = ({t}) => {
         <rect width={1400} height={300} fill="#4a3424" stroke="#1a1210" strokeWidth={10} />
         {Array.from({length: 9}, (_, i) => <line key={i} x1={i * 160} x2={i * 160} y1={0} y2={300} stroke="#2a1a10" strokeWidth={6} />)}
       </Plane>
-      <Plane x={-820} y={-60} z={1150} w={520} h={560} anchor="bottom" ry={22}>
+      <Plane x={-800} y={-60} z={950} w={520} h={560} anchor="bottom" ry={22}>
         <rect x={250} y={260} width={20} height={300} fill="#2a1a10" />
         <rect x={20} y={20} width={480} height={280} rx={10} fill="#1f2a24" stroke="#6e4a2e" strokeWidth={18} />
         <text x={260} y={92} textAnchor="middle" fontFamily={FONT_HAND} fontSize={56} fill="#f4f1ea">H.M.S. SERAPH</text>
         <text x={260} y={170} textAnchor="middle" fontFamily={FONT_HAND} fontSize={48} fill="#f4f1ea">departs</text>
         <text x={260} y={250} textAnchor="middle" fontFamily={FONT_HAND} fontSize={58} fill="#ffd27a">19 April 1943</text>
-        <Paint w={520} h={560} o={0.3} />
+        <Paint x={20} y={20} w={480} h={280} o={0.3} />
       </Plane>
       <Plane x={-1350} y={-60} z={1250} w={300} h={900} anchor="bottom" ry={10}>
         <rect x={140} y={120} width={22} height={780} fill="#1a1a1a" />
         <rect x={110} y={60} width={80} height={80} fill="#ffe7a8" stroke="#1a1210" strokeWidth={6} />
-        <circle cx={150} cy={100} r={140} fill={LAMP} opacity={0.25} />
       </Plane>
     </Stage3D>
   );
@@ -355,18 +359,18 @@ export const SceneDepart: React.FC<{t: number}> = ({t}) => {
 /** Undici giorni dopo, prima dell'alba: il sottomarino riemerge al largo di Huelva. */
 export const SceneSurface: React.FC<{t: number}> = ({t}) => {
   const cam = cam3At(t, [
-    [S.surface, lookAt([-1300, -180, 1500], [0, -220, 0], 40, 2)],
-    [C.surfaced + 0.2, lookAt([-1100, -260, 1350], [100, -260, 0], 40, -1), 'sine.inOut'],
-    [S.huelvaView, lookAt([-900, -330, 1200], [250, -280, 0], 42, -2), 'sine.inOut'],
+    [S.surface, lookAt([-900, -160, 1300], [200, -200, -200], 38, 2)],
+    [C.surfaced + 0.2, lookAt([-760, -220, 1150], [250, -230, -250], 38, -1), 'sine.inOut'],
+    [S.huelvaView, lookAt([-650, -280, 1050], [300, -260, -250], 40, -2), 'sine.inOut'],
   ]);
-  const sink = 1 - ramp(t, C.surfaced - 0.5, C.surfaced + 0.9, 'power2.out');
+  const sink = 1 - ramp(t, C.eleven + 0.4, C.surfaced + 0.2, 'power2.out');
   const foam = ramp(t, C.surfaced - 0.4, C.surfaced, 'none') * (0.6 + 0.4 * (1 - sink));
   return (
     <Stage3D cam={cam} bg="#101830" size={SIZE}>
-      <Plane y={-1400} z={-5000} w={14000} h={3200} layer={0} px={0.2}>
-        <SkyPlane w={14000} h={3200} top="#0a1024" mid="#2a2c52" bottom="#7a5a7a" stars={60} glow="#d98a6a" />
+      <Plane x={ahead(cam, 9000)[0]} y={-1700} z={ahead(cam, 9000)[1]} w={26000} h={4400} billboard={cam} layer={0} px={0.15}>
+        <SkyPlane w={26000} h={4400} top="#0a1024" mid="#2a2c52" bottom="#7a5a7a" stars={60} glow="#d98a6a" />
       </Plane>
-      <Plane y={-100} z={-4600} w={14000} h={400} anchor="bottom" layer={0} px={0.2}>
+      <Plane x={ahead(cam, 8000)[0]} y={-100} z={ahead(cam, 8000)[1]} w={14000} h={400} anchor="bottom" billboard={cam} layer={0} px={0.2}>
         <path d="M 0 400 L 0 260 Q 3000 200 6000 240 Q 9000 180 14000 250 L 14000 400 Z" fill="#141826" />
         {Array.from({length: 26}, (_, i) => <circle key={i} cx={5200 + i * 70 + (i % 3) * 20} cy={250 + (i % 4) * 8} r={10} fill="#ffd27a" opacity={0.8} />)}
       </Plane>
@@ -388,10 +392,10 @@ export const SceneSlipped: React.FC<{t: number}> = ({t}) => {
   const sink = ramp(t, C.slipped + 0.2, C.slipped + 2.0, 'power2.in');
   return (
     <Stage3D cam={cam} bg="#2a3a5a" size={SIZE}>
-      <Plane y={-1400} z={-5000} w={14000} h={3200} layer={0} px={0.2}>
-        <SkyPlane w={14000} h={3200} top="#24345a" mid="#7a7aa0" bottom="#f0b48a" glow="#ffd2a0" />
+      <Plane x={ahead(cam, 9000)[0]} y={-1700} z={ahead(cam, 9000)[1]} w={26000} h={4400} billboard={cam} layer={0} px={0.15}>
+        <SkyPlane w={26000} h={4400} top="#24345a" mid="#7a7aa0" bottom="#f0b48a" glow="#ffd2a0" />
       </Plane>
-      <Plane y={-100} z={-4600} w={14000} h={400} anchor="bottom" layer={0} px={0.2}>
+      <Plane x={ahead(cam, 8000)[0]} y={-100} z={ahead(cam, 8000)[1]} w={14000} h={400} anchor="bottom" billboard={cam} layer={0} px={0.2}>
         <path d="M 0 400 L 0 260 Q 3000 200 6000 240 Q 9000 180 14000 250 L 14000 400 Z" fill="#3a3a52" />
       </Plane>
       <Plane w={12000} h={10000} rx={90} z={-1000} layer={0} px={0.2}>
@@ -563,10 +567,10 @@ export const SceneInvasion: React.FC<{t: number}> = ({t}) => {
   const run = ramp(t, S.invasion, S.battle + 0.4, 'power1.inOut');
   return (
     <Stage3D cam={cam} bg="#2a2a3a" size={SIZE}>
-      <Plane y={-1400} z={-5200} w={14000} h={3200} layer={0} px={0.2}>
-        <SkyPlane w={14000} h={3200} top="#1a2440" mid="#6a5a70" bottom="#f0a070" glow="#ffc08a" />
+      <Plane x={ahead(cam, 9000)[0]} y={-1700} z={ahead(cam, 9000)[1]} w={26000} h={4400} billboard={cam} layer={0} px={0.15}>
+        <SkyPlane w={26000} h={4400} top="#1a2440" mid="#6a5a70" bottom="#f0a070" glow="#ffc08a" />
       </Plane>
-      <Plane y={-60} z={-4800} w={14000} h={900} anchor="bottom" layer={0} px={0.2}>
+      <Plane x={ahead(cam, 8000)[0]} y={-60} z={ahead(cam, 8000)[1]} w={14000} h={900} anchor="bottom" billboard={cam} layer={0} px={0.2}>
         <path d="M 0 900 L 0 520 Q 1600 260 3200 420 Q 5200 120 7200 380 Q 9400 180 11600 400 Q 12800 300 14000 440 L 14000 900 Z" fill="#5a4a3e" />
         <path d="M 0 900 L 0 700 Q 4000 600 8000 680 Q 11000 620 14000 700 L 14000 900 Z" fill="#c9a46a" />
       </Plane>

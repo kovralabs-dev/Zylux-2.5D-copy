@@ -14,7 +14,7 @@ import React from 'react';
 
 export type WWWho =
   | 'hitler' | 'churchill' | 'montagu' | 'cholmondeley' | 'fleming' | 'godfrey' | 'mountbatten' | 'spilsbury' | 'coroner' | 'martin' | 'glyndwr' | 'pam'
-  | 'jewell' | 'sailor' | 'fisherman' | 'doctor' | 'consul' | 'spy' | 'navyES' | 'officerDE' | 'rommel' | 'general' | 'landser' | 'tommy' | 'driver' | 'historian';
+  | 'jewell' | 'sailor' | 'fisherman' | 'doctor' | 'consul' | 'spy' | 'navyES' | 'officerDE' | 'rommel' | 'general' | 'landser' | 'tommy' | 'driver' | 'historian' | 'officerRN' | 'officerRN2';
 
 type Hair = 'hitler' | 'slick' | 'short' | 'wavy' | 'bald' | 'sides' | 'rolls' | 'messy' | 'none';
 type Hat = 'peak' | 'admiral' | 'navy' | 'navyWhite' | 'saddle' | 'rommel' | 'beret' | 'fedora' | 'panama' | 'flat' | 'brodie' | 'stahl' | 'sailor';
@@ -83,6 +83,8 @@ export const SPECS: Record<WWWho, Spec> = {
   landser: {coat: FIELD, brow: '#5a3a22', hair: 'short', hairColor: '#5a3a22', hat: 'stahl', hatColor: '#5f6352', collar: 'none', belt: '#1d1a18', strap: true, buttons: {color: '#9a9c90'}},
   tommy: {coat: KHAKI, brow: '#5a3a22', hair: 'short', hairColor: '#5a3a22', hat: 'brodie', hatColor: '#6c6a44', collar: 'none', belt: '#a8a07a', strap: true, pockets: true},
   driver: {coat: ['#6a4630', '#573826', '#422a1c'], brow: '#2a1a12', hair: 'short', hairColor: '#2a1a12', hat: 'flat', hatColor: '#5a5248', collar: 'scarf', tie: '#e9e4da', buttons: {color: '#2a1a12'}},
+  officerRN: {coat: NAVY, brow: '#5a3a22', hair: 'short', hairColor: '#5a3a22', hat: 'navy', hatColor: '#15151b', band: '#15151b', collar: 'roll', shirt: '#efeae0', buttons: NAVY_BTN},
+  officerRN2: {coat: NAVY, brow: '#2a1a12', hair: 'short', hairColor: '#2a1a12', hat: 'navy', hatColor: '#15151b', band: '#15151b', face: ['stache'], collar: 'tie', tie: '#111', buttons: NAVY_BTN},
   historian: {coat: ['#6f8e6c', '#5d7b5a', '#4a6448'], brow: '#9a948a', hair: 'short', hairColor: '#bdb6aa', face: ['glasses'], collar: 'open', shirt: '#e9e4da'},
 };
 
