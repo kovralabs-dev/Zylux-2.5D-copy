@@ -5,7 +5,7 @@
 # Ingresso: out/<id>/<id>-video.mkv (render muto: npx remotion render … --muted --props='{"stills":true}')
 #           out/<id>/capcut/mix_completo_riferimento.wav (stesso mix del Soundtrack.tsx, da tools/stems.py)
 # Uscita:   out/<id>/<id>-short.mp4 (master -14 LUFS / -1 dBTP, tetto 16 Mbps)
-#           il limitatore lavora a -2.5 dBTP: la codifica AAC aggiunge ~1.2 dB di picco (misurato su operation-mincemeat)
+#           master audio con tools/master_audio.py (limitatore 4x, AAC 320k, picco reale misurato dopo la codifica)
 #           video lunghi (oltre 3 minuti): out/<id>/<id>-youtube.mp4 con tetto 5 Mbps per restare sotto i 400 MB d'invio
 cd "$(dirname "$0")/.."
 set -e
@@ -15,10 +15,12 @@ A=out/$ID/capcut/mix_completo_riferimento.wav
 DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 $A | cut -d. -f1)
 OUTF=out/$ID/$ID-short.mp4; RATE="-crf 20 -maxrate 16M -bufsize 32M"
 if [ "$DUR" -gt 180 ]; then OUTF=out/$ID/$ID-youtube.mp4; RATE="-crf 21 -maxrate 5M -bufsize 10M"; fi
-M=$(ffmpeg -hide_banner -i $A -af loudnorm=I=-14:TP=-2.5:LRA=11:print_format=json -f null - 2>&1 | sed -n '/^{/,/^}/p')
-get() { echo "$M" | grep "\"$1\"" | sed 's/.*: "\(.*\)".*/\1/'; }
-ffmpeg -v error -y -i $V -i $A -map 0:v:0 -map 1:a:0 -c:v libx264 -preset slow $RATE -pix_fmt yuv420p -profile:v high \
-  -af "loudnorm=I=-14:TP=-2.5:LRA=11:measured_I=$(get input_i):measured_TP=$(get input_tp):measured_LRA=$(get input_lra):measured_thresh=$(get input_thresh):offset=$(get target_offset):linear=true" \
-  -c:a aac -b:a 192k -ar 48000 -shortest -movflags +faststart $OUTF
+# master audio a parte (tools/master_audio.py): -14 LUFS e picco reale ≤ -1 dBTP misurato DOPO l'AAC 320k;
+# poi un solo passaggio: video ricodificato + audio copiato così com'è
+python3 tools/master_audio.py $A out/$ID/_master.m4a
+ffmpeg -v error -y -i $V -i out/$ID/_master.m4a -map 0:v:0 -map 1:a:0 -c:v libx264 -preset slow $RATE -pix_fmt yuv420p -profile:v high \
+  -c:a copy -shortest -movflags +faststart $OUTF
+rm -f out/$ID/_master.m4a
+ffmpeg -nostats -i $OUTF -vn -af ebur128=peak=true -f null - 2>&1 | grep -A20 Summary | grep -E "I:|Peak:"
 ls -la $OUTF
 echo "REMUX_OK $(date +%H:%M:%S)"

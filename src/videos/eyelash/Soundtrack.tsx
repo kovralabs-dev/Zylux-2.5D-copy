@@ -45,7 +45,7 @@ const END = DURATION_IN_FRAMES / FPS;
 
 // livelli per categoria (i file sono normalizzati in loudness)
 const L = {
-  whoosh: 0.42, whip: 0.45, punch: 0.3, hit: 0.42, rise: 0.36, paper: 0.55, metal: 0.5, chain: 0.5, cloth: 0.45, water: 0.5,
+  whoosh: 0.42, whip: 0.45, punch: 0.42, hit: 0.62, rise: 0.36, paper: 0.55, metal: 0.5, chain: 0.5, cloth: 0.45, water: 0.5,
   camera: 0.55, step: 0.3, door: 0.45, clock: 0.32, wood: 0.5, pop: 0.42,
 };
 
@@ -105,7 +105,7 @@ const SPY_STEPS_LOOP = (() => {
   return out;
 })();
 
-export const HITS: Hit[] = [
+const HITS_RAW: Hit[] = [
   ...TRANSITIONS.flatMap((tr) => trans(tr.at, tr.type, tr.d)),
   ...PUNCHES.map((at, i) => ({at: at - 0.02, src: R(`k_soft_${(i % 5) + 1}`), vol: L.punch})),
   // 1 · aggancio: passi, la porta, il faro che cattura la spia
@@ -225,6 +225,10 @@ export const HITS: Hit[] = [
   // 26 · loop: la spia rientra (stessi passi dell'aggancio, spostati a fine video)
   ...SPY_STEPS_LOOP.map((at, i) => ({at, src: R(`k_step_wood_${(i % 5) + 1}`), vol: L.step})),
 ];
+
+/** Guadagno comune degli effetti: riporta le tracce agli stessi livelli del video lungo (~ -24 LUFS con la voce a ~ -18). */
+const SFX_GAIN = 1.4;
+export const HITS: Hit[] = HITS_RAW.map((h) => ({...h, vol: h.vol * SFX_GAIN}));
 
 /** Niente ambienti in loop (regola dell'utente). */
 export const BEDS: {src: string; a: number; b: number; level: number; fade: number}[] = [];
