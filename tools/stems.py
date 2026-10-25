@@ -67,7 +67,10 @@ for h in plan["hits"]:
         continue
     name = pathlib.Path(h["src"]).stem
     cache.setdefault(h["src"], load(h["src"]))
-    cat = "sfx_transizioni" if name in TRANS else "sfx_impatti" if name in IMPACT else "sfx_oggetti"
+    # effetti registrati (public/assets/sfx/rec): whoosh/riser = transizioni, colpi/boati/braam = impatti
+    rec_tr = name.startswith(("wh_", "tr_", "rise"))
+    rec_imp = name.startswith(("boom", "hit_", "braam", "stinger", "k_punch", "k_soft"))
+    cat = "sfx_transizioni" if name in TRANS or rec_tr else "sfx_impatti" if name in IMPACT or rec_imp else "sfx_oggetti"
     put(stems[cat], cache[h["src"]], max(0.0, h["at"]), h["vol"])
 for b in plan["beds"]:
     stems["ambiente"] += loop_bed(b["src"], b["a"], b["b"], b["level"], b["fade"])

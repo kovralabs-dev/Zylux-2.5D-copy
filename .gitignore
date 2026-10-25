@@ -4,3 +4,5 @@ out/
 __pycache__/
 # musica generata da tools/music/*.py
 public/videos/*/music.wav
+/libs/
+public/assets/sfx/rec/
