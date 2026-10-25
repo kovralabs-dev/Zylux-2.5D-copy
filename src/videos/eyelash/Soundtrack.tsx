@@ -11,6 +11,7 @@ import {TRANSITIONS} from './transitions';
  *  - musica originale suonata con l'orchestra campionata VSCO 2 (tools/music/eyelash.py, -20 LUFS), ~20 dB sotto la voce,
  *    con ducking (attacco 150 ms, rilascio 800 ms) e silenzi netti prima dei colpi
  *  - effetti REGISTRATI (Sonniss GDC, Kenney CC0 → tools/sfx_rec.py → public/assets/sfx/rec), normalizzati in loudness
+ *  - NIENTE suoni tipo esplosione/boato (richiesta dell'utente): i colpi sono impatti corti, oggetti e accordi d'orchestra
  *  - niente ambienti (BEDS vuoto): solo effetti puntuali agganciati alle parole
  * ===================================================================== */
 
@@ -44,7 +45,7 @@ const END = DURATION_IN_FRAMES / FPS;
 
 // livelli per categoria (i file sono normalizzati in loudness)
 const L = {
-  whoosh: 0.42, whip: 0.45, punch: 0.3, boom: 0.5, hit: 0.42, braam: 0.32, rise: 0.36, paper: 0.55, metal: 0.5, chain: 0.5, cloth: 0.45, water: 0.5,
+  whoosh: 0.42, whip: 0.45, punch: 0.3, hit: 0.42, rise: 0.36, paper: 0.55, metal: 0.5, chain: 0.5, cloth: 0.45, water: 0.5,
   camera: 0.55, step: 0.3, door: 0.45, clock: 0.32, wood: 0.5, pop: 0.42,
 };
 
@@ -53,7 +54,7 @@ const trans = (at: number, type: string, d: number): Hit[] => {
   const s = at - d / 2;
   switch (type) {
     case 'zoom':
-      return [{at: s - 0.05, src: R('wh_hit1'), vol: L.whoosh}];
+      return [{at: s - 0.05, src: R('wh_cine'), vol: L.whoosh}];
     case 'blink':
       return [{at: at - 0.12, src: R('wh_air'), vol: L.whoosh * 0.7}, {at: at - 0.02, src: R('k_cloth_2'), vol: L.cloth * 0.7}];
     case 'whip':
@@ -111,17 +112,17 @@ export const HITS: Hit[] = [
   ...SPY_STEPS.map((at, i) => ({at, src: R(`k_step_wood_${(i % 5) + 1}`), vol: L.step})),
   {at: C.british - 0.15, src: R('door_open'), vol: L.door * 0.8},
   {at: C.caught - 0.07, src: R('switch'), vol: L.metal},
-  {at: C.caught, src: R('boom2'), vol: L.boom},
-  {at: C.caught, src: R('hit_dramatic'), vol: L.hit * 0.8},
+  {at: C.caught, src: R('k_punch_1'), vol: L.hit},
+  {at: C.caught + 0.02, src: R('k_cloth_3'), vol: L.cloth},
   // 2 · la ciglia
   {at: S.lash + 0.1, src: R('wh_air'), vol: L.whoosh * 0.5},
   {at: C.single - 0.05, src: R('pap_move'), vol: L.paper * 0.5},
-  {at: C.eyelash - 0.03, src: R('boom_hit'), vol: L.boom},
-  {at: C.eyelash - 0.03, src: R('k_punch_3'), vol: L.punch},
+  {at: C.eyelash - 0.03, src: R('k_punch_3'), vol: L.hit},
+  {at: C.eyelash - 0.08, src: R('wh_air'), vol: L.whoosh * 0.6},
   // 3 · il timbro "1943"
   {at: C.year - 0.28, src: R('wh_stick'), vol: L.whoosh * 0.7},
   {at: C.year, src: R('k_wood_2'), vol: L.wood},
-  {at: C.year, src: R('hit_punch'), vol: L.hit * 0.7},
+  {at: C.year + 0.01, src: R('k_soft_2'), vol: L.hit * 0.8},
   // 4 · l'esca davanti a Hitler
   {at: S.hitler, src: R('wh_swirl'), vol: L.whoosh * 0.7},
   {at: C.fool + 0.05, src: R('k_leather_1'), vol: L.cloth},
@@ -169,8 +170,8 @@ export const HITS: Hit[] = [
   {at: C.letter - 0.05, src: R('pap_turn'), vol: L.paper},
   // 13 · l'occhio nella serratura
   {at: S.stranger + 0.1, src: R('wh_trailer'), vol: L.whoosh * 0.7},
-  {at: C.stranger - 0.05, src: R('hit_low'), vol: L.boom},
-  {at: C.stranger, src: R('braam'), vol: L.braam},
+  {at: C.stranger - 0.04, src: R('k_metalclick_1'), vol: L.metal},
+  {at: C.stranger, src: R('k_punch_4'), vol: L.hit * 0.8},
   // 14 · la lettera sfilata dalla busta sigillata
   {at: C.letters - 0.1, src: R('k_metalclick_1'), vol: L.metal * 0.7},
   {at: C.slid - 0.05, src: R('pap_seq_2'), vol: L.paper},
@@ -182,7 +183,6 @@ export const HITS: Hit[] = [
   // 16 · la foto per i tedeschi
   {at: C.photographed - 0.04, src: R('cam_old_3'), vol: L.camera},
   {at: C.photographed, src: R('cam_shutter'), vol: L.camera},
-  {at: C.photographed + 0.02, src: R('boom3'), vol: L.boom * 0.6},
   {at: C.photographed + 0.2, src: R('pap_slide'), vol: L.paper * 0.6},
   {at: C.germans, src: R('pap_grab'), vol: L.paper},
   // 17 · di nuovo in acqua
@@ -204,10 +204,10 @@ export const HITS: Hit[] = [
   {at: C.back2, src: R('briefcase_2'), vol: L.metal},
   {at: C.back2 + 0.12, src: R('briefcase_3'), vol: L.metal * 0.8},
   {at: C.british2 - 0.05, src: R('pap_rustle'), vol: L.paper * 0.8},
-  {at: C.but2, src: R('rise2'), vol: L.rise * 0.7},
+  {at: C.gone - 0.38 - 3.5, src: R('rise2s'), vol: L.rise * 0.7},
   // 21 · sparita!
-  {at: C.gone - 0.03, src: R('boom1'), vol: L.boom},
-  {at: C.gone - 0.03, src: R('hit_dramatic'), vol: L.hit},
+  {at: C.gone - 0.02, src: R('k_punch_2'), vol: L.hit},
+  {at: C.gone + 0.02, src: R('pap_flip'), vol: L.paper * 0.7},
   {at: C.gone + 0.45, src: R('wh_slide3'), vol: L.whoosh * 0.6},
   // 22 · lavagna
   {at: C.call - 0.05, src: R('pap_move'), vol: L.paper * 0.5},
@@ -221,7 +221,7 @@ export const HITS: Hit[] = [
   ...[0, 1, 2].map((i) => ({at: C.every + i * 0.12, src: R(`k_card_place_${i + 2}`), vol: L.pop})),
   // 25 · "without batting an eyelash"
   {at: C.batting - 0.15, src: R('wh_air'), vol: L.whoosh * 0.5},
-  {at: C.eyelash4End + 0.05, src: R('boom4'), vol: L.boom * 0.6},
+  {at: C.eyelash4End + 0.05, src: R('k_soft_4'), vol: L.hit * 0.7},
   // 26 · loop: la spia rientra (stessi passi dell'aggancio, spostati a fine video)
   ...SPY_STEPS_LOOP.map((at, i) => ({at, src: R(`k_step_wood_${(i % 5) + 1}`), vol: L.step})),
 ];

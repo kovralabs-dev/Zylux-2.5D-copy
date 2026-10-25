@@ -76,8 +76,33 @@ HP = butter(2, 30, 'highpass', fs=SR, output='sos')
 LP = {'chain_mv1': 6500, 'chain_mv2': 6500, 'chain_drop': 6500, 'chain_wood': 7000, 'clock_trailer': 6000, 'slosh': 9000}
 
 
+# REGOLA DELL'UTENTE: niente suoni "tipo esplosione" (il WHOOMP grave del lampo del Demon Core): boati, sub-drop,
+# impatti da trailer con la coda grave. boom_score misura quanta energia sta sotto i 90 Hz e quanto dura la coda grave:
+# sopra la soglia il file viene SCARTATO, qualunque sia il nome.
+LOW = butter(4, 90, 'lowpass', fs=SR, output='sos')
+HP_WH = butter(2, 110, 'highpass', fs=SR, output='sos')
+
+
+def boom_score(x):
+    m = x.mean(axis=1)
+    low = sosfilt(LOW, m)
+    ratio = float(np.sum(low ** 2) / (np.sum(m ** 2) + 1e-12))
+    e = np.abs(low)
+    if e.max() < 1e-4:
+        return ratio, 0.0
+    tail = float(np.where(e > e.max() * 0.1)[0][-1] / SR)
+    return ratio, tail
+
+
+def is_boom(x):
+    ratio, tail = boom_score(x)
+    return ratio > 0.4 and tail > 0.5
+
+
 def save(name, x, loud_db, max_sec=None, fo=0.03):
     x = sosfilt(HP, x, axis=0)
+    if name.startswith(('wh_', 'rise', 'pap_')):  # whoosh, riser e carta senza rombo grave
+        x = sosfilt(HP_WH, x, axis=0)
     base = name.rsplit('_', 1)[0] if name.rsplit('_', 1)[-1].isdigit() and name not in LP else name
     if base in LP:
         x = sosfilt(butter(4, LP[base], 'lowpass', fs=SR, output='sos'), x, axis=0)
@@ -86,6 +111,9 @@ def save(name, x, loud_db, max_sec=None, fo=0.03):
         x = x[: int(max_sec * SR)]
         fo = max(fo, 0.12)
     x = fades(x, fo=fo)
+    if is_boom(x):
+        print(f'  SCARTATO (boato/esplosione): {name}')
+        return 0.0
     x = x * (10 ** (loud_db / 20) / win_rms_max(x))
     pk = np.abs(x).max()
     if pk > 0.98:
@@ -128,13 +156,11 @@ ONE = {
     # whoosh e passaggi
     'wh_slide1': (-19, 2.2), 'wh_slide2': (-19, 2.6), 'wh_slide3': (-19, 3.0), 'wh_fast': (-18, 1.6), 'wh_swish': (-18, 1.6),
     'wh_swirl': (-18, 1.2), 'wh_pang': (-18, 1.6), 'wh_glow': (-19, 2.4), 'wh_craft': (-19, 2.6), 'wh_air': (-19, 1.3),
-    'wh_cine': (-18, 1.7), 'wh_trailer': (-18, 3.5), 'wh_hit1': (-17, 2.9), 'wh_hit2': (-17, 4.0), 'wh_woosh17': (-18, 1.5),
+    'wh_cine': (-18, 1.7), 'wh_trailer': (-18, 3.5), 'wh_woosh17': (-18, 1.5),
     'wh_woosh20': (-18, 1.4), 'wh_stick': (-19, 1.6),
-    # colpi, boati, braam, stinger, riser
-    'boom1': (-16, 4), 'boom2': (-16, 4), 'boom3': (-16, 4), 'boom4': (-16, 4), 'boom_hit': (-16, 4.4),
-    'hit_dramatic': (-16, 5), 'hit_smash': (-16, 5), 'hit_bz': (-16, 2.8), 'hit_punch': (-16, 3), 'hit_metal': (-17, 1.8),
-    'hit_low': (-16, 5), 'braam': (-17, 4), 'stinger_low': (-18, 6), 'stinger_string': (-18, 3.4),
-    'rise1': (-19, 12), 'rise2': (-19, 12), 'rise3': (-18, 2), 'rise_str': (-19, 10),
+    # NIENTE boati/esplosioni (richiesta dell'utente): esclusi boom1-4, boom_hit, hit_dramatic, hit_smash, hit_bz, hit_punch,
+    # hit_metal, hit_low, braam, stinger_low, stinger_string, wh_hit1, wh_hit2, sub_creak, rise1. Solo riser.
+    'rise2': (-19, 12), 'rise3': (-18, 2), 'rise_str': (-19, 10),
     # carta
     'pap_grab': (-21, 1.6), 'pap_rustle': (-21, 2), 'pap_light': (-21, 1.1), 'pap_flip': (-21, 1.1), 'pap_slide': (-20, 1.3),
     'pap_turn': (-21, 1.1), 'pap_move': (-21, 1.0),
@@ -149,7 +175,7 @@ ONE = {
     'door_open': (-20, 0.8), 'door_close': (-19, 0.7), 'drawer': (-19, 1.1), 'switch': (-20, 0.3), 'desk_scrape': (-20, 2),
     'clock_tick': (-21, 1.0), 'clock_loop': (-22, 3.7), 'clock_trailer': (-18, 8),
     # NON usare: k_creak (cigolio a 2,3 kHz), wh_pang (fischio a 2,9 kHz)
-    'sub_creak': (-20, 8), 'uw_motion': (-21, 6),
+    'uw_motion': (-21, 6),
 }
 SERIES = {  # file con più suoni: (loudness, durata max per evento, soglia)
     'briefcase': (-20, 1.6, -30), 'pap_seq': (-21, 1.4, -28), 'pap_shuffle': (-21, 1.6, -26), 'chain_wood': (-20, 1.6, -26),
@@ -171,7 +197,10 @@ if __name__ == '__main__':
         os.remove(f)
     for name, (db, mx) in ONE.items():
         d = save(name, load(S(name)), db, mx)
-        print(f'{name:16s} {d:5.2f} s')
+        if d:
+            print(f'{name:16s} {d:5.2f} s')
+    d = save('rise2s', load(S('rise2'))[: int(3.6 * SR)], -19, 3.6, fo=0.25)
+    print(f'rise2s           {d:5.2f} s')
     for name, (db, mx, fl) in SERIES.items():
         ev = split(load(S(name)), floor=fl)
         for i, e in enumerate(ev[:12]):

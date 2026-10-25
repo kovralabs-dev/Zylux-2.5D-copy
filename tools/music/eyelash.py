@@ -20,6 +20,7 @@ Forma (sezioni = inquadrature S, accenti = parole C di cues.json):
  8 telltale: pizzicato misterioso; Berlino: ottoni gravi che marciano; "without batting an eyelash": stop, nota tenuta,
    pizzico finale; loop: il pizzicato furtivo riparte e si collega all'inizio
 
+Niente gran cassa né boati: i colpi sono accordi d'ottoni e archi con il timpano (l'utente odia i suoni "tipo esplosione").
 Silenzi netti: GATE azzera il livello principale; i suoni e le code del riverbero vengono troncati all'inizio di ogni silenzio.
 Uso:  node tools/export_cues.mjs eyelash && .venv/bin/python tools/music/eyelash.py
 """
@@ -122,10 +123,6 @@ def snare_tap(at, v=50):
     place(perc.note(37, vel(v)), hum(at, 0.006), 0.6, 0.15, 0.2)
 
 
-def kick(at, v=100):
-    place(perc.note(36, vel(v, 4)), at, 0.9, 0.0, 0.2)
-
-
 def tim(at, m=D2, v=110, g=1.0):
     place(timp.note(m, vel(v, 4)), at, g, -0.1, 0.3)
 
@@ -148,9 +145,8 @@ def stab(at, notes=(D3, F3, A3), g=1.0, big=False):
     place(tuba.note(notes[0] - 24, 110), at, 0.7 * g, 0, 0.25)
     chord(vc_spic, [notes[0] - 12, notes[0]], at, None, 110, 0.6 * g, -0.3, 0.25)
     tim(at, D2 if notes[0] % 12 == 2 else A2 - 12 + 12, 115, 0.9 * g)
-    if big:
-        kick(at, 120)
-        place(perc.note(49, 70), at, 0.25 * g, 0.3, 0.5)  # piatto sospeso pp, breve
+    if big:  # niente gran cassa: i colpi non devono suonare come un'esplosione (richiesta dell'utente)
+        place(perc.note(49, 60), at, 0.18 * g, 0.3, 0.5)  # piatto sospeso pp, breve
 
 
 # ------------------------------------------------------------------ MOTIVI
@@ -221,8 +217,7 @@ g0 = S["year"]
 walk(g0, S["beach"] - 0.05, g=0.85)
 taps(g0 + BEAT * 2, S["beach"] - 0.05, 0.55)
 spic_ost(S["hitler"], S["beach"] - 0.05, g=0.42)
-tim(C["year"], D2, 115, 0.9)
-kick(C["year"], 100)
+tim(C["year"], D2, 105, 0.8)
 chord(hn_stac, [D3, A3], C["year"], 0.25, 100, 0.6)
 t_end = theme(S["hitler"] - 0.05, tpt_mute, g=0.6)
 place(tpt_mute.note(D4, 90, dur=0.5), C["fool"], 0.35, 0.3, 0.4)  # gesto ironico sull'esca
@@ -282,8 +277,7 @@ theme(C["montagu"], cl_sus, unit=E8 * 1.4, g=0.5, tr=0, pan=-0.2, art=0.95, mel=
 silence(C["stranger"] - 0.2, C["stranger"] - 0.01)
 chord(tbn_sus, [D2 + 12, Ab2 + 12], C["stranger"], 1.0, 100, 0.8, -0.2, 0.4)
 place(tuba.note(D2 - 12 + 12, 115), C["stranger"], 0.8, 0, 0.3)
-tim(C["stranger"], D2, 120, 1.0)
-kick(C["stranger"], 110)
+tim(C["stranger"], D2, 105, 0.8)
 place(vc_trem.note(D3, 70, dur=S["slide"] - C["stranger"] + 0.3), C["stranger"] + 0.1, 0.5, -0.2, 0.4)
 h0 = S["slide"]
 walk(h0, S["perfect"] - 0.05, g=0.85, accel=0.12, v=100)
