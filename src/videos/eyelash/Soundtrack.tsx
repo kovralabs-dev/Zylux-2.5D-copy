@@ -110,7 +110,7 @@ export const HITS: Hit[] = [
   ...PUNCHES.map((at, i) => ({at: at - 0.02, src: R(`k_soft_${(i % 5) + 1}`), vol: L.punch})),
   // 1 · aggancio: passi, la porta, il faro che cattura la spia
   ...SPY_STEPS.map((at, i) => ({at, src: R(`k_step_wood_${(i % 5) + 1}`), vol: L.step})),
-  {at: C.british - 0.15, src: R('door_open'), vol: L.door * 0.8},
+  {at: C.spies - 0.12, src: R('door_open'), vol: L.door * 0.8},
   {at: C.caught - 0.07, src: R('switch'), vol: L.metal},
   {at: C.caught, src: R('k_punch_1'), vol: L.hit},
   {at: C.caught + 0.02, src: R('k_cloth_3'), vol: L.cloth},

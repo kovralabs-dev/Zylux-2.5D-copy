@@ -37,7 +37,7 @@ export const OpenScene: React.FC<{t: number; id?: string}> = ({t, id = 'open'}) 
   const walking = t < stopAt;
   const caught = t >= C.caught - 0.04;
   const spot = ramp(t, C.caught - 0.05, C.caught + 0.02, 'none');
-  const brit = pop(t, C.british - 0.05);
+  const brit = pop(t, C.spies - 0.05);
   const spyX = Math.max(-300, x);
   return (
     <Shot2D

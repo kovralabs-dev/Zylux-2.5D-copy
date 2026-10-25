@@ -9,6 +9,9 @@ import {DuskSky, FootprintCircle, GasLamp, Hedge, House, IdeaBulb, Tree} from '.
 import {Candle, Dock, Gavel, JudgeBench, Lantern, StoneHall} from '../lib/propsMedieval';
 import {CoverMincemeat} from './CoverWide';
 import {ArchWindow, DuskBackdrop, Mound, RoofLine, Stones, WallRuler} from '../lib/propsPrague';
+import {Glint, Glow, LightBeam} from '../lib/fx';
+import {Eyelash, LetterSheet, Magnifier} from '../lib/propsSpy';
+import {DeskTop} from '../lib/setsSpy';
 
 /* =====================================================================
  * COPERTINE (miniature) degli Short, 1080×1920, nello stile dei canali di storia animata (es. Squire Explains):
@@ -213,11 +216,41 @@ export const CoverWindowFall: React.FC = () => (
   </AbsoluteFill>
 );
 
+
+/* "The Eyelash Trap": la ciglia gigante sotto la lente, la spia tedesca colta sul fatto. */
+export const CoverEyelash: React.FC = () => (
+  <AbsoluteFill>
+    <Svg bg="#2a160a" filter="saturate(1.18) brightness(1.12) contrast(1.04)">
+      <DeskTop t={0.5} dust={false}>
+        <g transform="translate(90 640) rotate(-7)">
+          <LetterSheet w={900} h={1200} lines={13} />
+        </g>
+      </DeskTop>
+      <LightBeam id="cvBeam" x={420} y={-200} topW={160} botW={1100} h={1900} color="#fff1c8" o={0.4} t={0.5} />
+      <Glow id="cvGlow" x={430} y={1000} r={520} color="#ffe2a0" o={0.55} />
+      {/* la spia, sconvolta, entra dal lato destro */}
+      <Big who="spy" x={860} y={2130} s={1.45} expr="surprised" look={-0.85} lookY={-0.1} tilt={-8} />
+      {/* lente con la ciglia enorme */}
+      <g transform="translate(410 1010) rotate(-8)">
+        <Magnifier r={330} rot={140}>
+          <g transform="scale(1.9) translate(-125 50)">
+            <Eyelash x={0} y={0} s={1.1} rot={-6} glow={1} />
+          </g>
+        </Magnifier>
+      </g>
+      <Glint x={590} y={905} t={0.25} at={0} d={0.5} s={1.1} />
+    </Svg>
+    <CoverFX top={0.6} />
+    <CoverTitle l1="SPIES CAUGHT BY" l2="ONE EYELASH" />
+  </AbsoluteFill>
+);
+
 export const COVERS: {id: string; component: React.FC; w?: number; h?: number}[] = [
   {id: 'clock-dream', component: CoverClockDream},
   {id: 'walk-circles', component: CoverWalkCircles},
   {id: 'pig-trial', component: CoverPigTrial},
   {id: 'window-fall', component: CoverWindowFall},
+  {id: 'eyelash', component: CoverEyelash},
   // video lunghi (16:9)
   {id: 'operation-mincemeat', component: CoverMincemeat, w: 1920, h: 1080},
 ];
