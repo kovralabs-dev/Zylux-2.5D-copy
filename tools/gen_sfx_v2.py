@@ -3,7 +3,8 @@ idee che "scoppiano", dolly zoom, whoosh con effetto doppler e movimento stereo,
 
 Metodo: sintesi fisica semplificata (impulsi + risonanze modali + rumore granulare), variazioni casuali
 per non avere suoni "fotocopia", stanza con prime riflessioni + coda, dissolvenze anti-click.
-Regola del canale: niente toni puri acuti e lunghi (vietato il "campanella / TIIINNN").
+Regola del canale: campanelle e suoni acuti ammessi solo se suonano belli (timbro ricco, niente sinusoide nuda);
+VIETATO solo il suono "tipo esplosione" (boati, sub-drop, code gravi).
 Ogni file è normalizzato in loudness (RMS massimo su 100 ms); i livelli si regolano nel Soundtrack.tsx del video.
 
 Uso:  .venv/bin/python tools/gen_sfx_v2.py
