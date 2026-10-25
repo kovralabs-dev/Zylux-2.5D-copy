@@ -19,8 +19,8 @@ export const VOICE = 'videos/eyelash/voice.wav';
 export const MUSIC = 'videos/eyelash/music.wav';
 const R = (n: string) => `assets/sfx/rec/${n}.wav`;
 
-export const MUSIC_LEVEL = 0.2;
-export const DUCK_TO = 0.55;
+export const MUSIC_LEVEL = 0.6;
+export const DUCK_TO = 0.65;
 
 export const DUCK = (() => {
   const target = new Float32Array(DURATION_IN_FRAMES);
