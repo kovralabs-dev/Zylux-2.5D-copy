@@ -433,7 +433,7 @@ export const GoneScene: React.FC<{t: number}> = ({t}) => {
                 </Magnifier>
               </g>
               {t > C.gone - 0.05 && (
-                <text x={lens.x + 150} y={lens.y + 250} textAnchor="middle" fontFamily={FONT_HAND} fontSize={130} fill="#c0392b" stroke="#fff" strokeWidth={10} paintOrder="stroke" opacity={ghost} transform={`rotate(-10 ${lens.x + 150} ${lens.y + 250}) scale(${1 + (1 - ghost) * 0.4})`} style={{transformBox: 'fill-box', transformOrigin: 'center'}}>
+                <text x={lens.x + 160} y={lens.y - 300} textAnchor="middle" fontFamily={FONT_HAND} fontSize={150} fill="#c0392b" stroke="#fff" strokeWidth={10} paintOrder="stroke" opacity={ghost} transform={`rotate(-10 ${lens.x + 160} ${lens.y - 300}) scale(${1 + (1 - ghost) * 0.4})`} style={{transformBox: 'fill-box', transformOrigin: 'center'}}>
                   GONE!
                 </text>
               )}
