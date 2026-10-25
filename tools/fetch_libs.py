@@ -3,6 +3,7 @@
   python3 tools/fetch_libs.py            # tutto quello che manca
 Contenuto:
   libs/vsco/      orchestra campionata VSCO 2 Community Edition (CC0), file SFZ + WAV  (~2,8 GB)
+  libs/vdrums/    batteria jazz Virtuosity Drums (CC0): microfoni "mid" (charleston, ride, rullante, tom) + shaker, cabasa, claves, bonghi
   libs/kenney/    pacchetti audio Kenney (CC0): impatti, foley RPG, casinò (carte), interfaccia
   libs/sonniss/   effetti registrati scelti dai bundle Sonniss GDC (licenza Sonniss: uso commerciale, niente
                   ridistribuzione dei file grezzi) — elenco in tools/libs/sonniss.txt
@@ -36,6 +37,19 @@ def vsco():
     run(['rm', '-rf', os.path.join(d, '.git')])
 
 
+def vdrums():
+    d = os.path.join(LIBS, 'vdrums')
+    if os.path.isdir(os.path.join(d, 'Samples')): return
+    run(['git', 'clone', '-q', '--filter=blob:none', '--no-checkout', '--depth', '1', 'https://github.com/sfzinstruments/virtuosity_drums', d])
+    run(['git', 'sparse-checkout', 'init', '--no-cone'], cwd=d)
+    with open(os.path.join(d, '.git', 'info', 'sparse-checkout'), 'w') as f:
+        f.write('/LICENSE\n/README.md\n' + ''.join(f'/Samples/{p}/\n' for p in (
+            'mid/hh', 'mid/ride', 'mid/kick', 'mid/snare', 'mid/ltom', 'perc/mid/shaker', 'perc/mid/cabasa', 'perc/mid/claves',
+            'perc/mid/bongol', 'perc/mid/bongoh')))
+    run(['git', 'checkout', '-q', 'master'], cwd=d)
+    run(['rm', '-rf', os.path.join(d, '.git')])
+
+
 def kenney():
     for name, url in KENNEY.items():
         d = os.path.join(LIBS, 'kenney', name)
@@ -64,5 +78,5 @@ def sonniss():
 
 if __name__ == '__main__':
     os.makedirs(LIBS, exist_ok=True)
-    what = sys.argv[1:] or ['vsco', 'kenney', 'sonniss']
+    what = sys.argv[1:] or ['vsco', 'vdrums', 'kenney', 'sonniss']
     for w in what: globals()[w]()
