@@ -1,6 +1,6 @@
 import React from 'react';
 import {Audio, Sequence, staticFile} from 'remotion';
-import {C, PUNCHES, S} from './cues';
+import {C, HAT, PUNCHES, S} from './cues';
 import {DURATION_IN_FRAMES, FPS, WORDS} from './timeline';
 import {TRANSITIONS} from './transitions';
 
@@ -74,18 +74,6 @@ const trans = (at: number, type: string, d: number): Hit[] => {
   }
 };
 
-// passi dell'artigliere che arriva al suo posto nel LOOP (la scena d'apertura gira con t - TOTAL)
-const LOOP_STEPS = (() => {
-  const f = 0.9;
-  const stopAt = -0.25;
-  const out: number[] = [];
-  for (let k = 0; k < 20; k++) {
-    const at = stopAt - k / (2 * f);
-    if (at < S.loop - END) break;
-    out.push(END + at);
-  }
-  return out;
-})();
 // la processione verso la diga: passi tranquilli
 const PROCESSION = Array.from({length: 10}, (_, i) => S.thousand + 0.1 + i * 0.21);
 // i colpi della mitragliatrice che rimbalzano sull'emù-carro armato
@@ -95,20 +83,17 @@ const CRATES = [0, 1, 2, 3, 4].map((i) => C.ten + i * ((C.bullets - C.ten) / 4))
 const HITS_RAW: Hit[] = [
   ...TRANSITIONS.flatMap((tr) => trans(tr.at, tr.type, tr.d)),
   ...PUNCHES.map((at, i) => ({at: at - 0.02, src: R(`k_soft_${(i % 5) + 1}`), vol: L.punch})),
-  // 1 · aggancio: cassa "1932", leva d'armamento, il grano che fruscia
-  {at: C.in1932 - 0.02, src: R('k_wood_2'), vol: L.wood * 0.6},
-  {at: C.australia + 0.05, src: R('k_cloth_1'), vol: L.cloth * 0.6},
+  // 1 · aggancio: l'emù davanti alla canna; la mitragliatrice si scuote su "war"; su "birds" si gira verso di noi
   {at: C.war - 0.16, src: X('ew_gun_cock'), vol: L.metal},
-  {at: C.against, src: X('ew_wheat'), vol: L.trans * 0.45},
-  // 2 · l'emù spunta davanti alla canna
-  {at: C.birds, src: X('ew_wheat'), vol: L.trans * 0.6},
-  {at: C.birds + 0.3, src: X('ew_grunt_2'), vol: L.grunt},
-  // 3 · la mandria passa, il cappello vola
+  {at: C.birds - 0.05, src: R('k_cloth_1'), vol: L.cloth * 0.5},
+  {at: C.birds + 0.15, src: X('ew_grunt_2'), vol: L.grunt},
+  // 2 · "It was 1932": la cassa, la mandria passa, il cappello vola
+  {at: C.in1932 - 0.02, src: R('k_wood_2'), vol: L.wood * 0.6},
   {at: S.lost - 0.05, src: X('ew_gallop'), vol: L.trans},
-  {at: C.lost - 0.02, src: R('k_punch_2'), vol: L.hit},
-  {at: C.lost + 0.02, src: X('ew_hat'), vol: L.small},
-  {at: C.lost + 0.34, src: X('hat_pop'), vol: L.small},
-  {at: C.lost + 0.45, src: X('ew_grunt_1'), vol: L.grunt * 0.8},
+  {at: HAT - 0.02, src: R('k_punch_2'), vol: L.hit},
+  {at: HAT + 0.02, src: X('ew_hat'), vol: L.small},
+  {at: HAT + 0.34, src: X('hat_pop'), vol: L.small},
+  {at: HAT + 0.45, src: X('ew_grunt_1'), vol: L.grunt * 0.8},
   // 4 · la mandria in 3D e il contatore
   {at: S.herd + 0.15, src: X('ew_wheat'), vol: L.trans * 0.4},
   {at: C.twenty - 0.05, src: X('ew_counter'), vol: L.small},
@@ -194,8 +179,9 @@ const HITS_RAW: Hit[] = [
   {at: C.ran - 0.05, src: X('ew_tripod'), vol: L.metal * 0.8},
   {at: C.ran, src: X('ew_gallop'), vol: L.trans * 0.7},
   {at: C.ran + 0.1, src: X('ew_grunt_2'), vol: L.grunt * 0.8},
-  // 27 · loop: l'artigliere torna al suo posto (stessi passi dell'apertura, spostati a fine video)
-  ...LOOP_STEPS.map((at, i) => ({at, src: step(i + 2), vol: L.step})),
+  // 27 · loop: l'emù spunta dal grano davanti alla canna (come nel primo fotogramma)
+  {at: END - 0.75, src: X('ew_wheat'), vol: L.trans * 0.6},
+  {at: END - 0.5, src: X('ew_feathers'), vol: L.trans * 0.5},
 ];
 
 /** Guadagno comune degli effetti (come in "The Eyelash Trap"). */

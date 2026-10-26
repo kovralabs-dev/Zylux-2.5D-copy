@@ -6,7 +6,7 @@ import {OUT} from '../../lib/Character';
 import {clamp, mix, rand, ramp, useT} from '../../lib/kit';
 import {Captions} from './Captions';
 import {C, PUNCHES, S, SHAKES} from './cues';
-import {ArmyScene, BinoScene, BirdsScene, FarmScene, KitScene, LostScene, OpenScene, PovScene} from './Scenes1';
+import {ArmyScene, BinoScene, FarmScene, KitScene, LostScene, OpenScene, PovScene} from './Scenes1';
 import {CartoonScene, JammedScene, OutranScene, RangeScene, SplitScene, ThousandScene, TruckScene, AmbushScene} from './Scenes2';
 import {LeaderScene, LoopScene, MeredithScene, NeverScene, ObserversScene, OrnithScene, RanScene, TanksScene, UnitsScene, WinScene} from './Scenes3';
 import {HerdScene} from './Scenes3D';
@@ -25,7 +25,6 @@ import {EDIT, InType} from './transitions';
 
 const RENDER: Record<keyof typeof S, (t: number) => React.ReactNode> = {
   open: (t) => <OpenScene t={t} />,
-  birds: (t) => <BirdsScene t={t} />,
   lost: (t) => <LostScene t={t} />,
   herd: (t) => <HerdScene t={t} />,
   farm: (t) => <FarmScene t={t} />,

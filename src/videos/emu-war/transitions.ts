@@ -13,7 +13,6 @@ export type InType = 'cut' | 'dissolve' | 'whip' | 'whipUp' | 'flash' | 'emu' | 
 
 export const EDIT: {key: keyof typeof S; type: InType; d: number}[] = [
   {key: 'open', type: 'cut', d: 0},
-  {key: 'birds', type: 'cut', d: 0},
   {key: 'lost', type: 'whip', d: 0.22},
   {key: 'herd', type: 'dust', d: 0.5},
   {key: 'farm', type: 'cut', d: 0},

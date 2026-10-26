@@ -8,10 +8,9 @@ export const C = {
   in1932: cue('1932'),
   australia: cue('australia'),
   war: cue('war'),
-  against: cue('against'),
   birds: cue('birds'),
-  and1: cue('and lost'),
   lost: cue('lost'),
+  it: cue('it was'),
   about: cue('about'),
   twenty: cue('twenty'),
   thousand: cue('thousand'),
@@ -99,8 +98,7 @@ const at = (x: number, d = 0.05) => Math.round((x - d) * 30) / 30;
 /** Inizio di ogni inquadratura (secondi), arrotondato al fotogramma. */
 export const S = {
   open: 0,
-  birds: at(C.birds),
-  lost: at(C.and1),
+  lost: at(C.it),
   herd: at(C.about, 0.1),
   farm: at(C.wheat),
   army: at(C.so1),
@@ -127,12 +125,15 @@ export const S = {
   loop: at(C.andWhy),
 };
 
+/** Il cappello dell'artigliere vola via quando la mandria gli passa addosso ("It was 1932"). */
+export const HAT = C.in1932 + 0.2;
+
 /** Punch (zoom 3,5% + scossa leggera) sulle parole chiave. */
 export const PUNCHES = [
-  C.in1932, C.war, C.birds, C.twenty, C.meredith, C.soldiers, C.guns, C.bullets, C.split, C.range, C.ambush, C.walked, C.truck, C.outran, C.cartoon,
+  C.lost, C.war, C.birds, C.in1932, C.twenty, C.meredith, C.soldiers, C.guns, C.bullets, C.split, C.range, C.ambush, C.walked, C.truck, C.outran, C.cartoon,
   C.leader, C.guerrilla, C.never, C.win, C.ran,
 ];
 /** Colpi forti: scossa grande + fotogramma d'impatto. */
-export const SHAKES = [C.lost, C.jammed, C.tanks];
+export const SHAKES = [HAT, C.jammed, C.tanks];
 
 export {TOTAL};

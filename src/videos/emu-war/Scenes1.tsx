@@ -6,7 +6,7 @@ import {Cam, blinkAt, camAt, clamp, mix, ramp} from '../../lib/kit';
 import {NamePlate} from '../../lib/propsSpy';
 import {AmmoCrate, ArmyTruck, Fence, LewisGun, Mailbox, Push, WheatField} from '../../lib/setsOutback';
 import {Emu2, FLOOR, Shot2D, Who2, fieldLayers, flick, headTurn, hop, land, spring, wob} from './common';
-import {C, S} from './cues';
+import {C, HAT, S} from './cues';
 
 /* =====================================================================
  * INQUADRATURE 2.5D (1ª parte) di "The Emu War": dall'aggancio fino al binocolo di Meredith.
@@ -16,75 +16,19 @@ import {C, S} from './cues';
 
 const bump = (t: number, a: number, b: number, d = 0.12) => ramp(t, a, a + d, 'power2.out') * (1 - ramp(t, b - d, b, 'power2.in'));
 
-/* ---------------------------------------------------------------- 1 · "IN 1932, AUSTRALIA WENT TO WAR AGAINST BIRDS…"
- * L'artigliere dietro la mitragliatrice nel grano all'ora d'oro. Usata anche dal LOOP (t negativo: arriva camminando). */
-const openCam = (t: number): Cam =>
-  camAt(t, [
-    [-1.2, {x: 470, y: 900, z: 1.0}],
-    [0, {x: 480, y: 900, z: 1.01}, 'none'],
-    [C.war, {x: 500, y: 885, z: 1.07}, 'sine.inOut'],
-    [S.birds, {x: 520, y: 875, z: 1.1}, 'sine.inOut'],
-  ]);
-
+/* ---------------------------------------------------------------- 1 · "AUSTRALIA LOST A WAR… TO BIRDS."
+ * Aggancio: dal primo fotogramma un emù fissa da vicino la canna della mitragliatrice; su "birds" si gira verso di noi.
+ * Usata anche dal LOOP (t negativo): l'emù spunta dal grano davanti alla canna e arriva in posa esattamente a t = 0. */
 export const OpenScene: React.FC<{t: number; id?: string}> = ({t, id = 'open'}) => {
-  const f = 0.9;
-  const stopAt = -0.25;
-  const gx = 360 + (t < stopAt ? -stepXw(stopAt - t, f) : 0);
-  const walking = t < stopAt;
-  const settle = wob(t, stopAt, 1, 2.6, 7);
-  // tira la leva d'armamento su "war": anticipazione indietro, poi scatto in avanti
-  const grab = t < C.war - 0.16 ? 0 : t < C.war ? -ramp(t, C.war - 0.16, C.war, 'power2.out') : spring(t, C.war, 0.3, 2.6);
-  const armR = walking ? 0 : t < C.war - 0.16 ? 12 : mix(-24, 78, grab < 0 ? 0 : grab) + (grab < 0 ? grab * 30 : 0);
-  const tip = bump(t, C.australia - 0.05, C.australia + 0.6);
-  const look = flick(t, [[-9, 0.8], [0.25, 0.9], [1.05, 0.2], [1.8, 0.9], [C.against + 0.25, 0.7]]);
-  const expr = t < C.war - 0.05 ? 'annoyed' : 'angry';
-  const kick = wob(t, C.war, 1, 5, 7);
-  const rustle = ramp(t, C.against - 0.1, C.against + 0.2) * (0.6 + 0.4 * Math.sin(t * 22));
-  const push: Push[] = [{x: 930 + Math.sin(t * 9) * 26, y: 1180, r: 120, k: rustle}];
+  const rise = spring(t, -0.6, 0.45, 1.6);
+  const turn = headTurn(t, C.birds - 0.05, true);
+  const jolt = wob(t, C.war, 1, 5, 7);
+  const blink = blinkAt(t, 5) || (t > C.lost + 0.08 && t < C.lost + 0.15) || (t > C.war + 0.12 && t < C.war + 0.19);
+  const cam = (tt: number): Cam => ({x: 690 + tt * 12, y: 905, z: 1.55});
+  const rustle = t < -0.55 ? 0.5 + 0.5 * Math.sin(t * 24) : rise;
   return (
     <Shot2D
       id={id}
-      t={t}
-      camFn={openCam}
-      bg="#f2a24e"
-      layers={fieldLayers({
-        t,
-        push,
-        y1: 1320,
-        rows: 5,
-        mid: (
-          <g>
-            <g transform={`translate(190 1405)`}>
-              <AmmoCrate label="1932" sub="LEWIS .303" w={270} h={160} squash={wob(t, C.in1932, 0.5, 4, 8)} />
-            </g>
-            <g transform={`translate(${630 + kick * -8} 1340)`}>
-              <LewisGun t={t} s={1} aim={2 + kick * 2} />
-            </g>
-            <Who2
-              who="gunner" x={gx} y={FLOOR} s={0.95} expr={walking ? 'neutral' : expr} side={1} walk={walking ? stepPh(t, f) : undefined}
-              look={look} armR={armR} armL={tip * 150} t={t} sq={settle * 0.4} seed={3}
-            />
-            {tip > 0.6 && <Glint x={gx - 120} y={548} t={t} at={C.australia + 0.1} d={0.45} s={1.2} />}
-          </g>
-        ),
-        front: <WheatField t={t} y0={1500} y1={2060} rows={3} seed={4} push={push} />,
-        fg: false,
-      })}
-    />
-  );
-};
-/* camminata laterale dei personaggi (stesso passo di Character: STRIDE 150) */
-const stepXw = (sec: number, f: number) => sec * 2 * 150 * f * 0.95;
-const stepPh = (sec: number, f: number) => sec * Math.PI * 2 * f;
-
-/* ---------------------------------------------------------------- 2 · "…BIRDS" (un emù spunta dal grano davanti alla canna) */
-export const BirdsScene: React.FC<{t: number}> = ({t}) => {
-  const rise = spring(t, C.birds + 0.02, 0.45, 1.6);
-  const turn = headTurn(t, C.birds + 0.62, true);
-  const cam = (tt: number): Cam => ({x: 690 + (tt - S.birds) * 12, y: 905, z: 1.55});
-  return (
-    <Shot2D
-      id="birds"
       t={t}
       camFn={cam}
       bg="#f2a24e"
@@ -92,19 +36,19 @@ export const BirdsScene: React.FC<{t: number}> = ({t}) => {
         t,
         y1: 1460,
         rows: 4,
-        push: [{x: 1010, y: 1400, r: 140, k: rise}],
+        push: [{x: 1010, y: 1400, r: 140, k: rustle}],
         mid: (
           <g>
             <Emu2
-              x={1010} y={1480} s={1.2} dir={-1} dy={mix(760, 250, rise)} t={t} expr={turn.head === 'front' ? 'sly' : 'curious'} neck={14} look={turn.head === 'front' ? 0 : 0.6}
-              head={turn.head} turn={turn.turn} blink={blinkAt(t, 5) || (t > C.birds + 0.4 && t < C.birds + 0.47)} seed={4}
+              x={1010} y={1480} s={1.2} dir={-1} dy={mix(760, 250, rise)} t={t} expr={turn.head === 'front' ? 'sly' : 'curious'} neck={14 + jolt * 4} look={turn.head === 'front' ? 0 : 0.6}
+              head={turn.head} turn={turn.turn} blink={blink} seed={4}
             />
-            <g transform="translate(200 1250)">
-              <LewisGun t={t} s={1.5} aim={1} />
+            <g transform={`translate(${200 - jolt * 10} 1250)`}>
+              <LewisGun t={t} s={1.5} aim={1 + jolt * 2} />
             </g>
           </g>
         ),
-        front: <WheatField t={t} y0={1380} y1={1760} rows={2} seed={8} push={[{x: 1010, y: 1400, r: 160, k: rise}]} />,
+        front: <WheatField t={t} y0={1380} y1={1760} rows={2} seed={8} push={[{x: 1010, y: 1400, r: 160, k: rustle}]} />,
         fg: false,
       })}
     />
@@ -113,7 +57,7 @@ export const BirdsScene: React.FC<{t: number}> = ({t}) => {
 
 /* ---------------------------------------------------------------- 3 · "…AND LOST." La mandria passa di corsa, un emù ruba il cappello */
 const RUN_F = 2.4;
-const THIEF = {x0: -722, y: 1250, s: 0.8};
+const THIEF = {x0: -823, y: 1250, s: 0.8};
 const thiefX = (t: number) => THIEF.x0 + emuX(t - S.lost, RUN_F, 'run', THIEF.s);
 export const LostScene: React.FC<{t: number}> = ({t}) => {
   const tt = t - S.lost;
@@ -124,9 +68,9 @@ export const LostScene: React.FC<{t: number}> = ({t}) => {
     {x0: -300, y: 1230, s: 0.72, ph: 0.8},
     {x0: -1500, y: 1590, s: 1.2, ph: 0.45},
   ];
-  const hatOff = t >= C.lost;
-  const catchT = C.lost + 0.34;
-  const hu = clamp((t - C.lost) / (catchT - C.lost));
+  const hatOff = t >= HAT;
+  const catchT = HAT + 0.34;
+  const hu = clamp((t - HAT) / (catchT - HAT));
   const thiefHead = {x: thiefX(Math.min(t, catchT)) + 135, y: THIEF.y - 470};
   const hat = {x: mix(540, thiefHead.x, hu), y: mix(470, thiefHead.y, hu) - Math.sin(Math.PI * hu) * 260, r: hu * 540};
   const push: Push[] = [...herd.map((h) => ({x: h.x0 + emuX(tt, RUN_F, 'run', h.s), y: h.y, r: 130})), {x: thiefX(t), y: THIEF.y, r: 140}];
@@ -148,8 +92,8 @@ export const LostScene: React.FC<{t: number}> = ({t}) => {
             ))}
             <Emu2 x={herd[3].x0 + emuX(tt, RUN_F, 'run', herd[3].s)} y={herd[3].y} s={herd[3].s} t={t} gait="run" phase={0.8 + tt * RUN_F} expr="smug" seed={14} />
             <Who2
-              who={hatOff ? 'gunnerBare' : 'gunner'} x={540} y={FLOOR + 20} s={0.95} expr={t < C.lost - 0.1 ? 'worried' : 'surprised'} look={flick(t, [[0, -0.6], [C.lost - 0.1, 0.2], [C.lost + 0.3, 0.9]])}
-              armL={hatOff ? spring(t, C.lost, 0.25) * 150 : 20} armR={hatOff ? spring(t, C.lost + 0.04, 0.25) * 150 : 20} t={t} sq={wob(t, C.lost, 0.6, 5, 6)} rot={wob(t, C.lost, 6, 3, 4)} seed={3}
+              who={hatOff ? 'gunnerBare' : 'gunner'} x={540} y={FLOOR + 20} s={0.95} expr={t < HAT - 0.1 ? 'worried' : 'surprised'} look={flick(t, [[0, -0.6], [HAT - 0.1, 0.2], [HAT + 0.3, 0.9]])}
+              armL={hatOff ? spring(t, HAT, 0.25) * 150 : 20} armR={hatOff ? spring(t, HAT + 0.04, 0.25) * 150 : 20} t={t} sq={wob(t, HAT, 0.6, 5, 6)} rot={wob(t, HAT, 6, 3, 4)} seed={3}
             />
             <Emu2 x={thiefX(t)} y={THIEF.y} s={THIEF.s} t={t} gait="run" phase={0.25 + tt * RUN_F} expr={t > catchT ? 'smug' : 'neutral'} hat={t > catchT ? 1 : 0} seed={21} />
             {hatOff && t <= catchT && (
@@ -160,6 +104,9 @@ export const LostScene: React.FC<{t: number}> = ({t}) => {
               </g>
             )}
             <FootDust puffs={emuFootfalls(t, RUN_F, 'run', thiefX, 1, THIEF.s)} y={THIEF.y} s={THIEF.s} />
+            <g transform="translate(200 1420)">
+              <AmmoCrate label="1932" sub="LEWIS .303" w={270} h={160} squash={wob(t, C.in1932, 0.5, 4, 8)} />
+            </g>
           </g>
         ),
         front: (

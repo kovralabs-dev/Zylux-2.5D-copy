@@ -345,25 +345,25 @@ def ragtime(a, b, gain=1.0):
 
 
 # ================================================================== COMPOSIZIONE
-# 1) apertura: rullo di rullante + fanfara del bugle; accordo su "war"; silenzio; l'emù curioso
-roll(0.0, C["in1932"] - 0.05, 0.15, 0.7, 0.3)
-f0 = C["in1932"]
-for m, bt, d in FANFARE:
-    place(brass(m, d * B * 0.95, 0.95), f0 + bt * B * 0.75, 0.55, send=0.35)
-place(tuba(43, B * 2), f0, 0.5)
-place(pad(G, C["war"] - f0 + 0.3, att=0.6, bright=1400), f0 + 0.3, 0.5, send=0.4)
-stab(G + [67], C["war"], 1.1, top=79)
-roll(C["war"] + 0.2, C["birds"] - 0.12, 0.2, 0.8, 0.25, rate=20)
+# 1) aggancio "Australia lost a war… to birds.": fanfara eroica che si "sgonfia" nel trombone wah-wah; silenzio;
+#    "blip" di marimba quando l'emù si gira verso di noi
+for m, bt, d in FANFARE[:4]:
+    place(brass(m, d * B * 0.9, 0.95), bt * B * 0.6, 0.55, send=0.35)
+place(tuba(43, B * 1.5), 0.0, 0.5)
+snare(0.0, 0.9, 0.35)
+for i, (m0, m1) in enumerate([(62, 61), (61, 60)]):
+    place(slide(m0, m1, 0.3), C["lost"] + i * 0.34, 0.55, send=0.3)
+place(slide(60, 54, 0.62), C["war"] - 0.05, 0.6, send=0.35)
 silence(C["birds"] - 0.12, C["birds"] - 0.01)
 place(marimba(79, 0.5), C["birds"] + 0.05, 0.6, send=0.4)
 place(marimba(84, 0.6), C["birds"] + 0.22, 0.55, send=0.45)
 place(pizz(67, 0.5), C["birds"] + 0.62, 0.6, send=0.3)
 
-# 2) "and lost": galoppo + trombone che scende
-gallop(S["lost"], S["herd"], 0.9, root=55, rate=1.1)
-for i, (m0, m1) in enumerate([(62, 61), (61, 60), (60, 59)]):
-    place(slide(m0, m1, 0.32), C["and1"] + i * 0.36, 0.55, send=0.3)
-place(slide(59, 54, 0.75), C["lost"] + 0.42, 0.6, send=0.35)
+# 2) "It was 1932": rullo e galoppo della mandria; colpo quando vola il cappello
+roll(C["it"] - 0.3, C["in1932"] - 0.02, 0.2, 0.9, 0.3)
+stab(G + [67], C["in1932"], 0.9, top=79)
+gallop(S["lost"] + 0.15, S["herd"], 0.9, root=55, rate=1.1)
+stab(Em, C["in1932"] + 0.2, 0.7)
 
 # 3) la mandria (3D): pad che cresce e ostinato di marimba; la fattoria: tema della marcia
 place(pad(G + [74], S["farm"] - S["herd"] + 0.4, att=1.2, bright=1600), S["herd"], 0.75, send=0.5)
