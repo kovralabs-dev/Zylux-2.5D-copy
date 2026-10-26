@@ -105,7 +105,17 @@ export const HerdScene: React.FC<{t: number}> = ({t}) => {
             return (
               <g key={i}>
                 <path d={`M ${x} 300 Q ${x + b * 0.4} 200 ${x + b} ${110 + (i % 3) * 20}`} stroke="#c38e34" strokeWidth={5} fill="none" />
-                <ellipse cx={x + b} cy={90 + (i % 3) * 20} rx={9} ry={26} fill="#f1c25a" stroke={OUT} strokeWidth={3} transform={`rotate(${b} ${x + b} ${90 + (i % 3) * 20})`} />
+                {[0, 1, 2, 3, 4].map((g) => {
+                  const cy = 112 + (i % 3) * 20 - g * 12;
+                  const cx = x + b + (b / 60) * g * 12;
+                  return (
+                    <g key={g}>
+                      <ellipse cx={cx - 5} cy={cy} rx={5} ry={8} fill="#f3c65e" transform={`rotate(${b - 25} ${cx - 5} ${cy})`} />
+                      <ellipse cx={cx + 5} cy={cy} rx={5} ry={8} fill="#e6b04a" transform={`rotate(${b + 25} ${cx + 5} ${cy})`} />
+                    </g>
+                  );
+                })}
+                <path d={`M ${x + b} ${60 + (i % 3) * 20} l ${b * 0.2} -26`} stroke="#f8dc94" strokeWidth={2} />
               </g>
             );
           })}
