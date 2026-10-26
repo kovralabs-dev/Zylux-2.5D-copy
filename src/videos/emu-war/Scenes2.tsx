@@ -44,7 +44,7 @@ export const SplitScene: React.FC<{t: number}> = ({t}) => {
             {GROUPS.flatMap((g, gi) =>
               g.members.map((m, i) => {
                 const walking = t < go;
-                const x = walking ? m.x + emuX(t - S.split, 0.9, 'walk', m.s) * 0.4 : m.x + emuX((go - S.split), 0.9, 'walk', m.s) * 0.4 + g.dir * emuX(after, 1.0, 'run', m.s);
+                const x = walking ? m.x + emuX(t - S.split, 0.9, 'walk', m.s) : m.x + emuX(go - S.split, 0.9, 'walk', m.s) + g.dir * emuX(after, 1.0, 'run', m.s);
                 const y = m.y + g.vy * after * 0.6;
                 const s = m.s * (1 + g.ds * after);
                 return (

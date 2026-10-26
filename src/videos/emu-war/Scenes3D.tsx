@@ -1,6 +1,6 @@
 import React from 'react';
 import {OUT} from '../../lib/Character';
-import {Emu} from '../../lib/Emu';
+import {Emu, emuX} from '../../lib/Emu';
 import {FONT_HAND, FONT_STENCIL} from '../../lib/fonts';
 import {clamp, rand, ramp} from '../../lib/kit';
 import {Cam3, Plane, Stage3D, cam3At, lookAt} from '../../lib/Stage3D';
@@ -87,11 +87,11 @@ export const HerdScene: React.FC<{t: number}> = ({t}) => {
       </Plane>
       {HERD.map((e, i) => {
         const walk = e.mode === 'walk';
-        const x = e.x + (walk ? e.dir * t * 60 : 0);
+        const x = e.x + (walk ? e.dir * emuX(t - S.herd, 0.5, 'walk', 0.95) : 0);
         return (
           <Plane key={i} x={x} y={0} z={e.z} w={460} h={720} anchor="bottom" billboard={cam}>
             <g transform={`translate(230 700) scale(${0.95 * e.dir} 0.95)`}>
-              <Emu t={t} gait={walk ? 'walk' : 'stand'} phase={e.ph + t * 1.1} peck={walk ? 0 : clamp(0.5 + Math.sin(t * 4 + e.ph * 9) * 0.8)} expr="happy" seed={e.seed} />
+              <Emu t={t} gait={walk ? 'walk' : 'stand'} phase={e.ph + (t - S.herd) * 0.5} peck={walk ? 0 : clamp(0.5 + Math.sin(t * 4 + e.ph * 9) * 0.8)} expr="happy" seed={e.seed} />
             </g>
           </Plane>
         );

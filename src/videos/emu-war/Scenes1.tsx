@@ -213,7 +213,7 @@ export const FarmScene: React.FC<{t: number}> = ({t}) => {
             ))}
             <Fence x0={-120} x1={1220} y={1250} t={t} snap={snap} />
             {/* emù che sfonda la recinzione */}
-            <Emu2 x={mix(700, 790, through)} y={mix(1240, 1290, through)} s={0.78} dir={1} t={t} gait={through > 0 && through < 1 ? 'walk' : 'stand'} phase={(t - C.farms) * 1.3} expr="smug" seed={44} />
+            <Emu2 x={700 + emuX(clamp(t - C.farms, 0, 1.0), 0.6, 'walk', 0.78)} y={mix(1240, 1290, through)} s={0.78} dir={1} t={t} gait={t > C.farms && t < C.farms + 1.0 ? 'walk' : 'stand'} phase={(t - C.farms) * 0.6} expr="smug" seed={44} />
             <Who2 who="farmer" x={300} y={FLOOR + 40} s={0.98} expr={t < C.australia2 ? 'angry' : 'sad'} look={0.7} armR={fist} armL={14} t={t} seed={8} tilt={t < C.australia2 ? 0 : -4} />
             <g transform={`translate(930 ${FLOOR + 30})`}>
               <Mailbox label="W.A." dent={wob(t, C.western + 0.06, 0.6, 5, 6) + dent * 0.4} />
