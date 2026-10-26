@@ -7,6 +7,9 @@ import {PigTrial} from './videos/pig-trial/PigTrial';
 import {WindowFall} from './videos/window-fall/WindowFall';
 import {Mincemeat} from './videos/operation-mincemeat/Mincemeat';
 import {Eyelash} from './videos/eyelash/Eyelash';
+import {EmuSheet} from './videos/emu-war/EmuSheet';
+import {EmuWar} from './videos/emu-war/EmuWar';
+import {DURATION_IN_FRAMES as EMU_WAR_FRAMES} from './videos/emu-war/timeline';
 import {DURATION_IN_FRAMES as EYELASH_FRAMES} from './videos/eyelash/timeline';
 import {DURATION_IN_FRAMES as MINCEMEAT_FRAMES} from './videos/operation-mincemeat/timeline';
 import {DURATION_IN_FRAMES as WINDOW_FALL_FRAMES} from './videos/window-fall/timeline';
@@ -26,6 +29,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="window-fall" component={WindowFall} durationInFrames={WINDOW_FALL_FRAMES} fps={30} width={1080} height={1920} />
     {/* video lungo 16:9 */}
     <Composition id="eyelash" component={Eyelash} durationInFrames={EYELASH_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="emu-war" component={EmuWar} durationInFrames={EMU_WAR_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="operation-mincemeat" component={Mincemeat} durationInFrames={MINCEMEAT_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="stage-test" component={StageTest} durationInFrames={120} fps={30} width={1080} height={1920} />
     {/* copertine (miniature) degli Short: node tools/covers.mjs */}
@@ -34,6 +38,7 @@ export const RemotionRoot: React.FC = () => (
     ))}
     <Composition id="char-sheet" component={CharSheet} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="med-sheet" component={MedSheet} durationInFrames={30} fps={30} width={1080} height={1920} />
+    <Composition id="emu-sheet" component={EmuSheet} durationInFrames={60} fps={30} width={1080} height={1920} />
     <Composition id="ww2-sheet" component={WW2Sheet} durationInFrames={3} fps={30} width={1920} height={1080} />
   </>
 );

@@ -14,10 +14,12 @@ import React from 'react';
 
 export type WWWho =
   | 'hitler' | 'churchill' | 'montagu' | 'cholmondeley' | 'fleming' | 'godfrey' | 'mountbatten' | 'spilsbury' | 'coroner' | 'martin' | 'glyndwr' | 'pam'
-  | 'jewell' | 'sailor' | 'fisherman' | 'doctor' | 'consul' | 'spy' | 'navyES' | 'officerDE' | 'rommel' | 'general' | 'landser' | 'tommy' | 'driver' | 'historian' | 'officerRN' | 'officerRN2';
+  | 'jewell' | 'sailor' | 'fisherman' | 'doctor' | 'consul' | 'spy' | 'navyES' | 'officerDE' | 'rommel' | 'general' | 'landser' | 'tommy' | 'driver' | 'historian' | 'officerRN' | 'officerRN2'
+  // Australia 1932 (Short "The Emu War")
+  | 'meredith' | 'sergeant' | 'gunner' | 'gunnerBare' | 'farmer' | 'birdman';
 
 type Hair = 'hitler' | 'slick' | 'short' | 'wavy' | 'bald' | 'sides' | 'rolls' | 'messy' | 'none';
-type Hat = 'peak' | 'admiral' | 'navy' | 'navyWhite' | 'saddle' | 'rommel' | 'beret' | 'fedora' | 'panama' | 'flat' | 'brodie' | 'stahl' | 'sailor';
+type Hat = 'peak' | 'admiral' | 'navy' | 'navyWhite' | 'saddle' | 'rommel' | 'beret' | 'fedora' | 'panama' | 'flat' | 'brodie' | 'stahl' | 'sailor' | 'slouch' | 'bush';
 type FaceBit = 'tooth' | 'stache' | 'whiteStache' | 'handlebar' | 'thinStache' | 'beard' | 'stubble' | 'glasses' | 'roundGlasses' | 'cigar' | 'holder';
 type Collar = 'tie' | 'bow' | 'roll' | 'open' | 'wing' | 'trench' | 'peter' | 'scarf' | 'none';
 
@@ -56,6 +58,7 @@ const NAVY_BTN = {color: '#e2b84a', double: true};
 const FIELD: [string, string, string] = ['#7c806a', '#6a6d59', '#55584a'];
 const KHAKI: [string, string, string] = ['#9c8a5c', '#887749', '#6c5d38'];
 const LAB: [string, string, string] = ['#ffffff', '#f1efea', '#d9d5cc'];
+const AUS: [string, string, string] = ['#958556', '#807146', '#655934'];
 
 export const SPECS: Record<WWWho, Spec> = {
   hitler: {coat: ['#9a8358', '#86704a', '#6a5636'], brow: '#17110e', browW: 20, hair: 'hitler', hairColor: '#17110e', face: ['tooth'], collar: 'tie', tie: '#2e2418', belt: '#3a2416', strap: true, buttons: {color: '#c9b27a'}, medal: 'iron', armband: true, pockets: true},
@@ -86,6 +89,14 @@ export const SPECS: Record<WWWho, Spec> = {
   officerRN: {coat: NAVY, brow: '#5a3a22', hair: 'short', hairColor: '#5a3a22', hat: 'navy', hatColor: '#15151b', band: '#15151b', collar: 'roll', shirt: '#efeae0', buttons: NAVY_BTN},
   officerRN2: {coat: NAVY, brow: '#2a1a12', hair: 'short', hairColor: '#2a1a12', hat: 'navy', hatColor: '#15151b', band: '#15151b', face: ['stache'], collar: 'tie', tie: '#111', buttons: NAVY_BTN},
   historian: {coat: ['#6f8e6c', '#5d7b5a', '#4a6448'], brow: '#9a948a', hair: 'short', hairColor: '#bdb6aa', face: ['glasses'], collar: 'open', shirt: '#e9e4da'},
+  // Australia 1932: il maggiore (berretto con visiera, baffi, nastrini della Grande Guerra), i due artiglieri col cappello
+  // "slouch" (falda sinistra rialzata), il contadino reduce (cappello da bush, camicia scolorita, nastrino), l'ornitologo
+  meredith: {coat: AUS, brow: '#3a2416', browW: 20, hair: 'short', hairColor: '#4a2e1c', hat: 'peak', hatColor: '#7f7048', band: '#5b2a22', face: ['stache'], collar: 'tie', tie: '#4f4528', tabs: '#9b2f26', buttons: {color: '#d9bd6a'}, belt: '#5a3820', strap: true, medal: 'ribbons', pockets: true},
+  sergeant: {coat: AUS, brow: '#2a1a12', browW: 21, hair: 'short', hairColor: '#2a1a12', hat: 'slouch', hatColor: '#86744c', band: '#6b5a36', face: ['stache'], collar: 'none', belt: '#a8946a', strap: true, pockets: true, buttons: {color: '#c9ad5c'}},
+  gunner: {coat: AUS, brow: '#7a4426', hair: 'short', hairColor: '#8a4e2a', hat: 'slouch', hatColor: '#86744c', band: '#6b5a36', collar: 'none', belt: '#a8946a', pockets: true, buttons: {color: '#c9ad5c'}},
+  gunnerBare: {coat: AUS, brow: '#7a4426', hair: 'messy', hairColor: '#8a4e2a', collar: 'none', belt: '#a8946a', pockets: true, buttons: {color: '#c9ad5c'}},
+  farmer: {coat: ['#d4b27c', '#bf9b62', '#9c7c48'], brow: '#5a3a22', browW: 20, hair: 'short', hairColor: '#6a4426', hat: 'bush', hatColor: '#6e4c2e', band: '#3a2a1e', face: ['stubble'], collar: 'open', shirt: '#e8dcc0', medal: 'ribbons', pockets: true, skin: 'tan'},
+  birdman: {coat: ['#8f7d5e', '#7b6a4c', '#61533a'], brow: '#2e2018', hair: 'wavy', hairColor: '#2e2018', face: ['roundGlasses'], collar: 'tie', tie: '#2f5d3a', lapels: '#61533a', pens: true, pockets: true},
 };
 
 export const WW_WHO = Object.keys(SPECS) as WWWho[];
@@ -402,6 +413,30 @@ const HatShape: React.FC<{s: Spec; line: string; rear?: boolean}> = ({s, line, r
         <g>
           <path d="M -180 -10 C -196 -170 -110 -256 0 -256 C 110 -256 196 -170 180 -10 L 150 -26 Q 146 -90 118 -106 Q 0 -96 -118 -106 Q -146 -90 -150 -26 Z" fill={c} stroke={line} strokeWidth={8} strokeLinejoin="round" />
           <path d="M -100 -210 Q -30 -238 40 -226" stroke="#ffffff" strokeOpacity={0.18} strokeWidth={10} fill="none" strokeLinecap="round" />
+        </g>
+      );
+    case 'slouch':
+      // cappello australiano: falda destra larga, falda sinistra rialzata e fermata dal fregio a raggiera
+      return (
+        <g>
+          <path d="M -118 -128 Q -196 -150 -190 -286 Q -150 -250 -96 -214 Z" fill={c} stroke={line} strokeWidth={8} strokeLinejoin="round" />
+          <circle cx={-160} cy={-226} r={17} fill="#c9a24a" stroke={line} strokeWidth={5} />
+          {Array.from({length: 8}, (_, i) => <path key={i} d={`M -160 -226 L ${-160 + Math.cos((i * Math.PI) / 4) * 13} ${-226 + Math.sin((i * Math.PI) / 4) * 13}`} stroke="#8a6a24" strokeWidth={3} />)}
+          <path d="M -112 -112 Q 60 -88 244 -112 Q 250 -140 220 -146 Q 60 -150 -112 -142 Z" fill={c} stroke={line} strokeWidth={8} strokeLinejoin="round" />
+          <path d="M -130 -132 C -138 -236 -76 -262 0 -246 C 76 -262 138 -236 130 -132 Z" fill={c} stroke={line} strokeWidth={8} strokeLinejoin="round" />
+          <path d="M -36 -250 Q 0 -226 36 -250" stroke={line} strokeWidth={6} fill="none" opacity={0.55} />
+          <path d="M -130 -158 Q 0 -140 130 -158 L 130 -132 Q 0 -116 -130 -132 Z" fill={band} stroke={line} strokeWidth={6} strokeLinejoin="round" />
+          {!rear && <path d="M -110 -146 Q -40 -138 20 -140 M 30 -148 Q 80 -150 124 -146" stroke="#ffffff" strokeOpacity={0.22} strokeWidth={5} fill="none" />}
+        </g>
+      );
+    case 'bush':
+      return (
+        <g>
+          <path d="M -262 -100 Q -250 -140 -150 -142 Q 0 -150 150 -142 Q 250 -140 262 -100 Q 240 -118 150 -116 Q 0 -110 -150 -116 Q -240 -118 -262 -100 Z" fill={c} stroke={line} strokeWidth={8} strokeLinejoin="round" />
+          <path d="M -124 -134 C -132 -232 -70 -258 0 -242 C 70 -258 132 -232 124 -134 Z" fill={c} stroke={line} strokeWidth={8} strokeLinejoin="round" />
+          <path d="M -40 -246 Q 0 -222 40 -246" stroke={line} strokeWidth={6} fill="none" opacity={0.5} />
+          <path d="M -124 -160 Q 0 -146 124 -160 L 124 -136 Q 0 -122 -124 -136 Z" fill={band} stroke={line} strokeWidth={6} strokeLinejoin="round" />
+          <path d="M -90 -200 Q -40 -224 20 -216" stroke="#ffffff" strokeOpacity={0.16} strokeWidth={10} fill="none" strokeLinecap="round" />
         </g>
       );
     case 'sailor':
