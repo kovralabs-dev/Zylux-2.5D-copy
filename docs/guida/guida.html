@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Guida di produzione – Short animati 2.5D</title>
+<style>
+@font-face { font-family: 'Luckiest'; src: url('../../public/assets/fonts/luckiestguy-400.ttf'); }
+@font-face { font-family: 'Mont'; src: url('../../public/assets/fonts/montserrat-800.woff2'); font-weight: 800; }
+@page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+body { font-family: 'DejaVu Sans', 'Liberation Sans', Arial, sans-serif; font-size: 10.2pt; line-height: 1.45; color: #23180f; }
+h1 { font-family: 'Luckiest', sans-serif; font-weight: normal; font-size: 30pt; color: #2a160a; margin: 0 0 4px; letter-spacing: 0.5px; }
+h1 span { color: #00a6b8; }
+h2 { font-family: 'Mont', sans-serif; font-size: 15pt; color: #7a2a20; border-bottom: 2.5px solid #e0b46a; padding-bottom: 3px; margin: 22px 0 8px; page-break-after: avoid; }
+h3 { font-family: 'Mont', sans-serif; font-size: 11.5pt; color: #2a160a; margin: 14px 0 4px; page-break-after: avoid; }
+p { margin: 5px 0; }
+ul, ol { margin: 4px 0 6px 0; padding-left: 20px; }
+li { margin: 2px 0; }
+code { font-family: 'DejaVu Sans Mono', monospace; font-size: 8.6pt; background: #f4ecdc; padding: 1px 4px; border-radius: 3px; }
+pre { font-family: 'DejaVu Sans Mono', monospace; font-size: 8.2pt; background: #2a1f17; color: #f6e7c8; padding: 9px 11px; border-radius: 6px; white-space: pre-wrap; line-height: 1.38; page-break-inside: avoid; }
+.box { border-left: 5px solid #00a6b8; background: #eef9fa; padding: 7px 11px; margin: 9px 0; border-radius: 4px; page-break-inside: avoid; }
+.warn { border-left: 5px solid #b3261e; background: #fbefec; padding: 7px 11px; margin: 9px 0; border-radius: 4px; page-break-inside: avoid; }
+.ok { border-left: 5px solid #4a7a2a; background: #f0f6e9; padding: 7px 11px; margin: 9px 0; border-radius: 4px; page-break-inside: avoid; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; font-size: 9pt; page-break-inside: avoid; }
+th, td { border: 1px solid #d8c8a8; padding: 4px 6px; vertical-align: top; text-align: left; }
+th { background: #f1e3c4; }
+.cover { text-align: center; padding-top: 40px; page-break-after: always; }
+.cover p.sub { font-size: 13pt; color: #5a4430; margin-top: 10px; }
+.cover img { margin-top: 26px; border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,0.25); }
+.toc li { margin: 1px 0; }
+.fig { text-align: center; margin: 10px 0; page-break-inside: avoid; }
+.fig img { max-width: 100%; border-radius: 6px; border: 1px solid #d8c8a8; }
+.fig .cap { font-size: 8.5pt; color: #6a5440; margin-top: 3px; }
+.two { display: flex; gap: 14px; align-items: flex-start; }
+.two > div { flex: 1; }
+.pb { page-break-before: always; }
+.small { font-size: 8.8pt; color: #5a4430; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>GUIDA DI PRODUZIONE<br><span>SHORT ANIMATI 2.5D</span></h1>
+  <p class="sub">Come creare da zero, passo per passo, i video del canale Zylux<br>(scritta per un'altra AI che deve prendere in mano il lavoro)</p>
+  <img src="img/cover.jpg" width="250">
+  <p class="small" style="margin-top:22px">Versione del 26 ottobre 2026 · repo <code>Grik99/shorts-25d</code> · ultimo video: "The Emu War"</p>
+</div>
+
+<h2>0. A chi è rivolta e come usarla</h2>
+<p>Sei un'AI con accesso a una shell, a Node, a Python e a ffmpeg, e devi produrre video YouTube animati <b>interamente via codice</b>: niente generatori di immagini o video IA, niente librerie di clip. Tutto (personaggi, scenografie, animazioni, musica, effetti sonori) è disegnato o sintetizzato da programmi che scrivi tu. L'utente ti dà solo l'idea (o la sceglie fra quelle che proponi) e la <b>voce</b>, che genera da solo.</p>
+<p>Leggi questa guida tutta, una volta. Poi tieni a portata di mano il file <code>CLAUDE.md</code> della repo: è la fonte di verità aggiornata, con l'elenco dei video già fatti e le preferenze dell'utente. Se questa guida e <code>CLAUDE.md</code> dicono cose diverse, vince <code>CLAUDE.md</code>.</p>
+<div class="box"><b>Il principio di fondo.</b> Ogni cosa che si muove o suona è <b>agganciata a una parola della voce</b> (un "cue"), mai a un tempo scritto a mano. Se l'utente rifà la voce, tutto si riallinea da solo.</div>
+
+<h3>Indice</h3>
+<ol class="toc">
+<li>Chi è l'utente e come vuole lavorare</li>
+<li>Il prodotto: formati, stile, regole visive</li>
+<li>Ambiente e strumenti</li>
+<li>Com'è fatta la repo</li>
+<li>Il flusso completo, dall'idea alla consegna</li>
+<li>Scrivere lo script (le regole che vengono dai dati)</li>
+<li>Voce, trascrizione e cue</li>
+<li>Progettare le inquadrature</li>
+<li>Animare bene: le tecniche</li>
+<li>Montaggio: transizioni, punch, sottotitoli, loop</li>
+<li>Fotogrammi di controllo</li>
+<li>Musica</li>
+<li>Effetti sonori e mix</li>
+<li>Render, master e consegna</li>
+<li>Copertina e testi per YouTube</li>
+<li>Video lunghi 16:9</li>
+<li>Errori già fatti (da non ripetere)</li>
+<li>Checklist finale</li>
+</ol>
+
+<h2>1. Chi è l'utente e come vuole lavorare</h2>
+<ul>
+<li>Con lui parli <b>sempre in italiano</b>, con risposte brevi e dirette. I video invece sono <b>sempre in inglese americano</b>: script, voce, sottotitoli, scritte in scena.</li>
+<li>Canale YouTube: <b>@zyluxREAL ("Zylux")</b>. Storie vere e strane (storia, a volte psicologia/scienza) in Short verticali, più qualche video lungo 16:9 nello stesso stile.</li>
+<li>Lo script lo scrivi tu; la voce la genera lui con <b>Google AI Studio, Gemini TTS, voce "Algenib"</b>. Lo script va dato in <b>un solo riquadro di codice</b>, solo testo parlato, un paragrafo per riga, niente righe vuote.</li>
+<li>Quando ti manda la voce dicendo "usa questo", <b>non la ritocchi</b>. Al massimo pareggi il volume se unisci due registrazioni.</li>
+<li>Vuole ricevere: <b>MP4 finito</b>, <b>pacchetto CapCut</b> (video muto + tracce audio separate e allineate) e <b>copertina</b>. Limite d'invio: meno di 400 MB a file.</li>
+<li>Se chiede "quanto manca?" rispondi subito con percentuale e orario previsto in <b>ora italiana</b>, calcolati sulla velocità reale.</li>
+<li>Se sbagli, lo dici chiaramente e spieghi come rimedi. Non iniziare lavori che non ha chiesto.</li>
+<li>Ogni fatto storico o scientifico va <b>verificato</b> (cerca fonti). Dove non è certo, scrivi "might" o "the story goes".</li>
+</ul>
+<div class="warn"><b>Suoni vietati e mal tollerati.</b> L'unico suono davvero vietato è quello <b>"tipo esplosione"</b>: boati, sub-drop, impatti da trailer con la coda grave, gran cassa sui colpi. Campanelle e suoni acuti invece sono ammessi, ma devono essere <b>belli</b> (timbro ricco, attacco morbido, niente sinusoide nuda e stridula). Niente <b>ambienti in loop</b> (vento, folla, ronzii): solo effetti puntuali.</div>
+
+<h2>2. Il prodotto: formati, stile, regole visive</h2>
+<table>
+<tr><th>Formato</th><th>Dimensioni</th><th>Durata</th><th>Note</th></tr>
+<tr><td>Short</td><td>1080×1920, 30 fps</td><td>35–55 s (conta la retention, non i secondi)</td><td>loop perfetto: l'ultimo fotogramma è uguale al primo</td></tr>
+<tr><td>Video lungo</td><td>1920×1080, 30 fps</td><td>8–12 min</td><td>schermata finale di ~12 s per l'end screen</td></tr>
+</table>
+<h3>Lo stile (ispirato a "Your Brain's Secret Idea Zone", @RicksClips3000)</h3>
+<ul>
+<li><b>2.5D:</b> scenografie piatte dipinte su più livelli che si muovono a velocità diverse (parallasse), con profondità di campo, grana leggera e vignettatura. Ogni tanto un <b>momento in 3D vero</b> (gru, orbita) come evento speciale, mai tutto il video.</li>
+<li><b>Personaggi:</b> piatti, testa tonda enorme, occhi a puntino, sopracciglia spesse, corpo a fagiolo, braccia e gambe a stecchino, <b>contorno marrone scuro spesso</b>, colori pieni. <b>Niente mani, nasi o orecchie.</b> L'espressività sta tutta in sopracciglia e bocca; occhi a "O" solo per lo shock. I personaggi storici sono caricature: non imitare l'aspetto reale di persone vere. Hitler, se serve, è caricaturale e <b>senza simboli nazisti</b>, mai saluti.</li>
+<li><b>Luce "marchio":</b> una sola fonte calda (lampadina dall'alto, lanterna, sole basso dell'ora d'oro) con cono o raggi visibili.</li>
+<li><b>Palette:</b> calda e scura (verde bottiglia, legno, ambra, terra rossa). Il freddo solo per sogni e raggi X.</li>
+<li><b>Scritte dentro il mondo</b> (casse con lo stencil, lavagne, taccuini, targhe), mai riquadri grafici sovrapposti.</li>
+<li>Il viso dei personaggi nel terzo centrale-alto: in basso c'è l'interfaccia di YouTube e, a ~1180 px, i sottotitoli.</li>
+</ul>
+
+<h2>3. Ambiente e strumenti</h2>
+<ul>
+<li><b>Remotion 4</b> (React → video), tutto in <b>SVG</b> (niente WebGL). Le animazioni sono funzioni pure del tempo <code>t</code> (secondi): <code>t = frame / 30</code>. Gli easing vengono da GSAP usato in modo deterministico (<code>gsap.parseEase</code> dentro <code>ramp()</code>), mai timeline GSAP in tempo reale.</li>
+<li><b>Python 3</b> con un virtualenv in <code>.venv</code>: <code>faster-whisper</code> (trascrizione), <code>numpy</code>, <code>scipy</code>, <code>pedalboard</code> e <code>soundfile</code> (mix musicale).</li>
+<li><b>ffmpeg / ffprobe</b> per misure (loudness EBU R128, silenzi), tagli, master e montaggio finale.</li>
+<li>Chromium headless è quello che Remotion usa per renderizzare. Font sempre <b>locali</b> in <code>public/assets/fonts</code> (Google Fonts via proxy non è affidabile).</li>
+</ul>
+<pre>npm install
+python3 -m venv .venv
+.venv/bin/pip install faster-whisper numpy scipy pedalboard soundfile
+python3 tools/fetch_libs.py          # librerie audio esterne in libs/ (non in git)
+.venv/bin/python tools/sfx_rec.py    # converte gli effetti registrati in public/assets/sfx/rec/</pre>
+<div class="warn"><b>Licenze.</b> Gli effetti Sonniss GDC si possono usare commercialmente ma <b>non ridistribuire</b>: <code>libs/</code> e <code>public/assets/sfx/rec/</code> sono in <code>.gitignore</code> e non vanno mai committati.</div>
+
+<h2>4. Com'è fatta la repo</h2>
+<pre>src/lib/                   pezzi riutilizzabili dello stile
+  Character.tsx            personaggi 2D (espressioni, sguardo, braccia, camminata di profilo, vista di spalle)
+  CastWW2.tsx              "costumi" descritti da una scheda (SPECS): giacca, cappello, baffi, occhiali…
+  Animals.tsx, Emu.tsx     animali con andature vere (maiale, ratto, gatto, emù)
+  World2D.tsx              mondo 2.5D: livelli con profondità, camera 2D, profondità di campo  ← il look base
+  Stage3D.tsx              palco 3D "a teatrino di carta" (piani CSS 3D + camera vera) ← solo momenti speciali
+  setsSpy.tsx, setsOutback.tsx, propsMedieval.tsx…   scenografie e oggetti per ambientazione
+  fx.tsx                   camera a mano, mosso, polvere nella luce, bagliori, raggi, light leak…
+  kit.ts, anim.ts          camAt (chiavi di camera), ramp/ease/mix, blinkAt, bob, FPS = 30
+src/videos/&lt;id&gt;/           un video per cartella (id = id della composition in src/Root.tsx)
+  script.txt               testo della voce
+  data/words.json          tempi di ogni parola (da tools/transcribe.py)
+  timeline.ts, cues.ts     cue("frase") → secondo; S = inizio di ogni inquadratura; PUNCHES, SHAKES
+  transitions.ts           SOLO DATI: per ogni inquadratura la transizione d'ingresso
+  common.tsx               curve con peso, personaggi nel mondo, livelli del set
+  Scenes1..3.tsx, Scenes3D.tsx   le inquadrature
+  &lt;Video&gt;.tsx              montaggio: transizioni, punch, grana, sottotitoli, audio
+  Captions.tsx, Soundtrack.tsx
+src/covers/Covers.tsx      copertine
+public/videos/&lt;id&gt;/        voice.wav (dell'utente), music.wav (generata)
+tools/                     pipeline (trascrizione, cue, musica, effetti, fotogrammi, stems, master)</pre>
+<p>Per un video nuovo crei <code>src/videos/&lt;id&gt;/</code> copiando la struttura dell'ultimo video (oggi <code>emu-war</code>) e la registri in <code>src/Root.tsx</code> come composition 1080×1920 a 30 fps.</p>
+
+<h2>5. Il flusso completo, dall'idea alla consegna</h2>
+<table>
+<tr><th>#</th><th>Passo</th><th>Chi</th><th>Strumento / file</th></tr>
+<tr><td>1</td><td>Proponi 3–4 storie (da <code>docs/IDEE_STORIE.md</code>), l'utente sceglie</td><td>tu + utente</td><td>domanda a scelta multipla</td></tr>
+<tr><td>2</td><td>Verifica i fatti su fonti affidabili</td><td>tu</td><td>ricerca web</td></tr>
+<tr><td>3</td><td>Scrivi lo script e il titolo YouTube; lo dai in un riquadro di codice</td><td>tu</td><td><code>script.txt</code></td></tr>
+<tr><td>4</td><td>Genera la voce e te la manda</td><td>utente</td><td>Gemini TTS, Algenib</td></tr>
+<tr><td>5</td><td>Trascrivi e riallinea allo script</td><td>tu</td><td><code>tools/transcribe.py</code></td></tr>
+<tr><td>6</td><td>Lista delle inquadrature, cue, transizioni</td><td>tu</td><td><code>cues.ts</code>, <code>transitions.ts</code></td></tr>
+<tr><td>7</td><td>Personaggi, scenografie e oggetti nuovi; foglio di controllo</td><td>tu</td><td><code>src/lib/…</code>, composition "sheet"</td></tr>
+<tr><td>8</td><td>Scrivi le inquadrature e il montaggio</td><td>tu</td><td><code>Scenes*.tsx</code>, <code>&lt;Video&gt;.tsx</code></td></tr>
+<tr><td>9</td><td>Fotogrammi di controllo → correzioni (più giri)</td><td>tu</td><td><code>tools/stills.mjs</code>, <code>tools/sheets.py</code></td></tr>
+<tr><td>10</td><td>Render muto in background</td><td>tu</td><td><code>npx remotion render … --muted</code></td></tr>
+<tr><td>11</td><td>Nel frattempo: musica, effetti, Soundtrack</td><td>tu</td><td><code>tools/music/&lt;id&gt;.py</code>, <code>tools/gen_sfx_*.py</code></td></tr>
+<tr><td>12</td><td>Stems, mix, master, rimontaggio, zip CapCut</td><td>tu</td><td><code>stems.py</code>, <code>remux.sh</code></td></tr>
+<tr><td>13</td><td>Copertina</td><td>tu</td><td><code>Covers.tsx</code>, <code>tools/covers.mjs</code></td></tr>
+<tr><td>14</td><td>Invio dei file + titolo, descrizione, tag, commento fissato; commit; aggiorna CLAUDE.md</td><td>tu</td><td>git</td></tr>
+</table>
+<div class="ok">Il lavoro pesante (passi 6–13) richiede, per uno Short di ~50 s, circa una giornata di lavoro dell'AI. Il render da solo prende 30–45 minuti su 4 CPU.</div>
+
+<h2>6. Scrivere lo script (le regole che vengono dai dati)</h2>
+<p>Queste regole nascono dai numeri reali del canale (ottobre 2026) e dal confronto con gli Short di storia animata che esplodono su canali piccoli. Il primo Short ("Your Eyes Never Sleep", 9,6K) perdeva il 40% delle persone nel primo secondo e crollava a metà, proprio nel pezzo didattico. Gli altri si sono fermati a ~1,2K: il contenuto piaceva a chi lo guardava (più like in proporzione), ma l'inizio non fermava il pollice.</p>
+<ol>
+<li><b>Prima frase = la cosa assurda</b>, nel mezzo dell'azione, al presente o come risultato secco. <b>Mai iniziare con l'anno</b> o con un riassunto. L'anno arriva dopo.
+<br>✗ "In 1932, Australia went to war against birds… and lost."
+<br>✓ "Australia lost a war… to birds. It was 1932."
+<br>Modelli che funzionano: "The chess robot swept every piece off the board right in Napoleon's face." · "Being a medieval executioner was the worst job in history. Your only job?…" · "If you look at a clock twice today, you might wake up… inside your own dream."</li>
+<li><b>Resta dentro la storia</b> fino alla fine: un fatto nuovo o un colpo di scena ogni 5–7 secondi. <b>Niente blocco didattico a metà</b> (obiezione + personaggio storico + termine tecnico tutti insieme): un termine tecnico o un nome si dice solo se fa avanzare la storia, in mezza frase.</li>
+<li>Un momento "strano" ci sta, ma la formula cambia sempre ("And that's when it got embarrassing.", "But here's the twist.", "Wait, it gets better.") e dopo deve arrivare un fatto concreto. "Now here's the weird part" è già stato usato troppo.</li>
+<li><b>Nomi famosi</b> (Napoleone, Hitler, il Titanic…) presto nel testo e nel titolo, se la storia li ha.</li>
+<li><b>Gioco di parole finale</b> che chiude la storia (es. "they ran away with it").</li>
+<li><b>Loop:</b> l'ultima riga è solo un frammento che si legge di fila con la prima. Non ripetere la frase d'apertura e non usare sempre "So…". Esempio: "…And that's why…" → "Australia lost a war… to birds."</li>
+<li>Lunghezza: di solito 100–150 parole, senza riempitivi. Conta quanta gente resta, non i secondi.</li>
+<li>Con lo script proponi sempre il <b>titolo YouTube</b> scritto come una storia ("Australia Lost a War… to Birds 🦤"), mai un'etichetta ("The Emu War", "Walk in Circles").</li>
+</ol>
+<h3>Esempio di consegna dello script</h3>
+<pre>Australia lost a war… to birds. It was 1932.
+About twenty thousand emus were trampling the wheat farms of Western Australia. So the army sent in Major Meredith, two soldiers, two machine guns and ten thousand bullets.
+And that's when it got embarrassing. The emus split into tiny groups and sprinted out of range. …
+Turns out, the emus didn't just win the war… they ran away with it.
+And that's why…</pre>
+
+<h2>7. Voce, trascrizione e cue</h2>
+<ol>
+<li>Metti la voce in <code>public/videos/&lt;id&gt;/voice.wav</code> e lo script in <code>src/videos/&lt;id&gt;/script.txt</code>. Misura durata, loudness (<code>ffmpeg -af ebur128</code>) e pause (<code>silencedetect</code>).</li>
+<li>Se l'utente rifà solo un pezzo (es. l'apertura), unisci i due file con ffmpeg (<code>atrim</code> + <code>concat</code>) e <b>pareggia solo il volume</b> del pezzo nuovo con quello vecchio. Tieni una copia dell'originale.</li>
+<li><code>.venv/bin/python tools/transcribe.py &lt;id&gt;</code> trascrive con Whisper <b>senza prompt</b> e poi riallinea le parole al testo dello script: ottieni <code>data/words.json</code> (<code>{t, s, e}</code> per ogni parola) e <code>meta.json</code> (durata). Controlla sempre la riga "sentite" e la parola finale.</li>
+<li>In <code>cues.ts</code> definisci i cue così:</li>
+</ol>
+<pre>export const C = {
+  lost: cue('lost'),                     // secondo in cui inizia la parola
+  war: cue('war'),
+  birds: cue('birds'),
+  it: cue('it was'),                     // frasi di più parole: la prima occorrenza
+  australia2: cue('australia', cue('western')),   // la prima DOPO un altro cue
+  withItEnd: cueEnd('with it'),          // secondo in cui FINISCE la frase
+};
+const at = (x: number, d = 0.05) => Math.round((x - d) * 30) / 30;
+export const S = { open: 0, lost: at(C.it), herd: at(C.about, 0.1), … };   // inizio di ogni inquadratura
+export const PUNCHES = [C.lost, C.war, C.birds, …];   // zoom 3,5% + scossa leggera
+export const SHAKES = [HAT, C.jammed, C.tanks];       // scossa forte + fotogramma d'impatto</pre>
+<p>Il taglio cade 1–3 fotogrammi <b>prima</b> della parola. Poi <code>node tools/export_cues.mjs &lt;id&gt;</code> esporta i cue in JSON per la musica.</p>
+
+<h2>8. Progettare le inquadrature</h2>
+<p>Prima di scrivere codice, fai una <b>lista delle inquadrature</b>: una riga per frase (o mezza frase), con personaggio ed espressione, luogo, azione, metafora visiva, transizione d'ingresso. Un'immagine nuova ogni ~2 s, mai più di 3–4 s senza un cambiamento.</p>
+<table>
+<tr><th>Chiave</th><th>Parole</th><th>Cosa si vede</th><th>Entra con</th></tr>
+<tr><td>open</td><td>"Australia lost a war… to birds."</td><td>un emù fissa la canna della mitragliatrice; su "birds" si gira verso di noi, furbo</td><td>taglio (è il fotogramma 0)</td></tr>
+<tr><td>lost</td><td>"It was 1932."</td><td>soldato accanto alla cassa "1932"; la mandria lo travolge e un emù gli ruba il cappello</td><td>whip</td></tr>
+<tr><td>herd</td><td>"About twenty thousand emus…"</td><td>3D: gru dal grano alla mandria sterminata; cartello che conta fino a 20.000</td><td>polvere rossa</td></tr>
+<tr><td>…</td><td></td><td></td><td></td></tr>
+<tr><td>loop</td><td>"And that's why…"</td><td>l'apertura con t − durata: l'emù spunta dal grano e arriva in posa a t = 0</td><td>emù che passa davanti</td></tr>
+</table>
+<ul>
+<li><b>Metafore visive</b> per i concetti astratti (es. "come carri armati": l'ombra dell'emù a terra è un carro armato).</li>
+<li><b>Gag concrete</b> agganciate alle parole (il cappello rubato, la molla che salta dalla mitragliatrice inceppata, l'occhiolino).</li>
+<li><b>Richiami</b>: un oggetto che torna alla fine (il cappello rubato lo indossa il capo branco nella vittoria).</li>
+<li>2–3 <b>transizioni nuove per ogni video</b>, nate da oggetti dello script (vedi §10).</li>
+<li>Al massimo 1–3 momenti 3D, dove il movimento di camera racconta qualcosa (rivelare una mandria, una caduta, una mappa).</li>
+</ul>
+<h3>Personaggi e scenografie nuovi</h3>
+<p>Per un cast nuovo aggiungi schede in <code>CastWW2.tsx</code> (o un file nuovo dello stesso tipo): giacca [chiaro, base, ombra], cappello, capelli, baffi, occhiali, cinturone, medaglie. Un animale protagonista merita un componente dedicato (vedi <code>Emu.tsx</code>). Prima di usarli, crea una composition "foglio di controllo" con tutte le pose e le espressioni e guardala.</p>
+<div class="fig" style="float:right;width:170px;margin:0 0 6px 12px"><img src="img/emu-sheet.jpg" width="170"><div class="cap">Foglio di controllo dell'emù e del cast del 1932: cicli di corsa e camminata, espressioni, testa di fronte, capo branco, beccata.</div></div>
+
+<h2>9. Animare bene: le tecniche</h2>
+<p>L'utente ha chiesto esplicitamente <b>qualità dell'animazione, non più movimento di camera</b>. In pratica: pose chiave chiare, anticipazione, assestamento, movimenti secondari, peso. La camera si muove poco e solo se racconta qualcosa.</p>
+<h3>9.1 Tutto è una funzione del tempo</h3>
+<pre>const p = ramp(t, C.war, C.war + 0.3, 'back.out(2.2)');   // 0→1 con oltrepasso
+const x = mix(100, 500, p);
+const cam = camAt(t, [[S.army, {x: 340, y: 900, z: 1.0}], [C.meredith, {x: 700, y: 880, z: 1.12}, 'power2.inOut']]);</pre>
+<p>Usa <code>t</code> assoluto (secondi del video): così ogni scena può essere disegnata anche durante una transizione e il loop funziona con <code>t − durata</code>.</p>
+<h3>9.2 Curve con peso (in <code>common.tsx</code>)</h3>
+<table>
+<tr><th>Funzione</th><th>Cosa fa</th><th>Uso tipico</th></tr>
+<tr><td><code>spring(t, at, d)</code></td><td>scatto con oltrepasso (back.out)</td><td>braccia che si alzano, oggetti che appaiono</td></tr>
+<tr><td><code>wob(t, at, amp, freq, decay)</code></td><td>oscillazione smorzata</td><td>assestamento dopo un colpo, torre di casse che ondeggia</td></tr>
+<tr><td><code>land(t, at, h)</code></td><td>caduta accelerata da h px, schiacciamento all'impatto, rimbalzo elastico</td><td>casse, mitragliatrici, cappelli</td></tr>
+<tr><td><code>hop(t, at, d, h)</code></td><td>salto con <b>anticipazione</b> (si abbassa prima), volo e atterraggio schiacciato</td><td>personaggi che saltano giù dal camion</td></tr>
+<tr><td><code>flick(t, steps)</code></td><td>valore che scatta tra posizioni con un po' di oltrepasso</td><td>sguardi, teste che si girano</td></tr>
+<tr><td><code>headTurn(t, at)</code></td><td>scambia profilo/fronte a metà girata con uno schiacciamento orizzontale</td><td>l'emù che si gira verso la camera</td></tr>
+</table>
+<h3>9.3 Camminate e corse senza scivolare</h3>
+<p>Regola d'oro: <b>il piede in appoggio deve restare fermo a terra</b>. Quindi la velocità con cui sposti il personaggio non è libera: discende da lunghezza del passo e cadenza.</p>
+<pre>// personaggi umani (vista di profilo)
+x = x0 + stepX(secondi, f, scala);   walk = stepPhase(secondi, f);
+// emù: in appoggio il piede fa L px in duty·T secondi → velocità = L·f/duty
+x = x0 + emuX(secondi, f, 'run', scala);   phase = f * secondi;
+// se la velocità cambia (sorpasso), integra la fase dalla velocità a terra:
+ph += (v_terra * duty * dt) / (L * scala)</pre>
+<div class="warn">Errore tipico: moltiplicare lo spostamento per un fattore (es. ×0,4) lasciando la stessa cadenza. I piedi scivolano. Se vuoi più lento, abbassa la cadenza <code>f</code>.</div>
+<ul>
+<li><b>Ciclo del passo</b> con pose chiave: contatto, appoggio, passaggio, spinta; ginocchia che si piegano, braccia in opposizione, testa che sale e scende due volte per ciclo.</li>
+<li><b>Gambe a due segmenti con cinematica inversa</b> (anca → ginocchio/caviglia → piede): dai la posizione del piede, l'articolazione si calcola da sola.</li>
+<li><b>Uccelli:</b> camminando la testa "resta ferma nell'aria" per il 70% del passo e poi scatta in avanti (head-bob). Correndo il collo si allunga in avanti.</li>
+<li><b>Follow-through:</b> collo, piume, capelli, code usano la stessa oscillazione del corpo ma <b>sfasata in ritardo</b>; nella corsa le punte restano indietro nel vento.</li>
+<li><b>Da fermi nessuno è immobile:</b> respiro (<code>bob</code>), battiti di ciglia (<code>blinkAt</code>), piccoli scatti della testa negli animali.</li>
+<li><b>Ambiente reattivo:</b> il grano ondeggia nel vento (rumore lento) e si piega quando qualcuno ci passa in mezzo (<code>push</code>); polvere ai passi (<code>emuFootfalls</code> + <code>FootDust</code>).</li>
+</ul>
+<h3>9.4 Camera</h3>
+<ul>
+<li><code>Shot2D</code> aggiunge una leggerissima camera a mano e il mosso direzionale solo nelle carrellate veloci.</li>
+<li>Push-in lento dentro l'inquadratura, punch sulle parole chiave. Niente movimenti di camera gratuiti.</li>
+<li><b>3D</b> (<code>Stage3D</code>): piani nello spazio, personaggi come cartonati che guardano sempre la camera (billboard), camera con <code>lookAt</code> e <code>cam3At</code>. Il cielo va su un piano messo "davanti alla camera" (<code>ahead(cam, d)</code>), i piani enormi con <code>px</code> &lt; 1.</li>
+</ul>
+
+<h2>10. Montaggio: transizioni, punch, sottotitoli, loop</h2>
+<ul>
+<li><code>transitions.ts</code> contiene <b>solo dati</b>: <code>{key, type, d}</code> per ogni inquadratura. Lo usano il montaggio, la regia degli effetti sonori e il pacchetto CapCut.</li>
+<li>Il montaggio (<code>&lt;Video&gt;.tsx</code>) trova il segmento corrente; se si è dentro una transizione, centrata sul taglio, disegna entrambe le scene e le combina.</li>
+<li><b>Base:</b> taglio, whip pan, dissolvenza rapida (0,2–0,3 s), flash. <b>Speciali</b> (nuove per ogni video, nate da oggetti dello script). Quelle dell'Emu War:</li>
+</ul>
+<table>
+<tr><th>Tipo</th><th>Com'è fatta</th></tr>
+<tr><td>emu</td><td>un emù enorme attraversa l'inquadratura di corsa vicinissimo alla camera; a metà passaggio si cambia scena; piume che volano</td></tr>
+<tr><td>dust</td><td>nuvole di polvere rossa che attraversano lo schermo e coprono il cambio</td></tr>
+<tr><td>wheat</td><td>spighe giganti in primo piano spazzano l'inquadratura</td></tr>
+<tr><td>bino</td><td>la scena nuova si apre nella forma del binocolo (clip-path di due cerchi)</td></tr>
+<tr><td>iris</td><td>iris da cartone d'epoca: cerchio che si chiude sul nero e si riapre</td></tr>
+</table>
+<ul>
+<li><b>Punch:</b> zoom 3,5% + scossa leggera su ~20 parole chiave. <b>Shake:</b> scossa forte + 2 fotogrammi ad alto contrasto sui colpi veri.</li>
+<li><b>Pellicola:</b> grana in overlay, vignettatura calda, micro-flicker.</li>
+<li><b>Sottotitoli:</b> 1–3 parole per blocco, parola per parola, Montserrat ExtraBold bianco con contorno nero spesso, a ~1180 px. Niente parole orfane, nomi lunghi da soli.</li>
+<li><b>Loop:</b> l'ultima inquadratura disegna l'apertura con <code>t − durata</code>, così l'ultimo fotogramma coincide col primo. L'apertura deve quindi funzionare anche con <code>t</code> negativo: es. l'emù che spunta dal grano e arriva in posa esattamente a <code>t = 0</code>.</li>
+</ul>
+
+<h2>11. Fotogrammi di controllo (prima di ogni render)</h2>
+<pre>node tools/stills.mjs &lt;id&gt; 0 60 135 180 …     # fotogrammi → out/&lt;id&gt;/stills/
+python3 tools/sheets.py &lt;id&gt; a                 # fogli 3×3 col secondo stampato → out/&lt;id&gt;/sheets/</pre>
+<p>Prendi almeno 1–2 fotogrammi per inquadratura e i momenti delle gag. Guardali davvero e correggi. Le cose che sono saltate fuori ogni volta:</p>
+<div class="two"><div>
+<ul>
+<li>fondo dell'inquadratura vuoto → riempilo (grano in primo piano, pavimento);</li>
+<li>oggetti fuori scala (il camion più piccolo dei personaggi);</li>
+<li>scritte tagliate o coperte dal personaggio;</li>
+<li>volti coperti da oggetti o dai sottotitoli;</li>
+<li>personaggi che escono di campo troppo presto (velocità sbagliate);</li>
+<li>disegni che "non si leggono" (le spighe sembravano tanti "0");</li>
+<li>dettagli disegnati con lo stile vecchio in una sola scena (il 3D).</li>
+</ul>
+</div><div class="fig" style="flex:0 0 140px"><img src="img/stills.jpg" width="140"><div class="cap">Un foglio di controllo dell'apertura.</div></div></div>
+<p>Per controllare un movimento metti in fila 6 fotogrammi consecutivi dal video renderizzato (<code>ffmpeg … select='lt(n,6)',tile=6x1</code>).</p>
+
+<h2>12. Musica</h2>
+<p>Sintetizzata in Python, composta <b>sui cue</b> (<code>tools/music/&lt;id&gt;.py</code> legge <code>data/cues.json</code>). L'utente vuole lo stile dei primi Short (sintetizzato, leggero) ma <b>ogni volta nuovo</b> (tonalità, tempo, tema, strumenti) e <b>sempre più curato</b>. Ha bocciato l'orchestra campionata e un campione "detective jazz".</p>
+<h3>Mattoni</h3>
+<ul>
+<li>Strumenti di sintesi: corde pizzicate Karplus-Strong (con risonanze di cassa e corde doppie scordate), marimba (parziali 1–3,93–9,8), pad di seghe scordate con chorus, basso/tuba con inviluppo del filtro, ottoni con vibrato ritardato e respiro, rullante leggero (mai gran cassa), legnetti, campanelle FM morbide.</li>
+<li><code>place(suono, secondo, guadagno, mandata_riverbero, pan)</code> per mettere ogni nota sulla timeline.</li>
+<li><code>silence(a, b)</code>: <b>silenzio netto</b> prima dei colpi (niente lo attraversa, nemmeno le code del riverbero). È uno degli effetti più forti.</li>
+<li>Accenti sulle parole (<code>stab</code>: accordo corto di ottoni + rullante), ostinati che accelerano nelle corse, cambi di colore per le scene (es. ragtime "da grammofono" filtrato quando il video diventa un cartone anni '30).</li>
+<li>Mix: riverbero spezzato sui silenzi, poi bus con passa-alto (55 Hz), chorus leggero, EQ (−2 dB a 400 Hz sotto la voce), compressore; normalizza a −20 LUFS.</li>
+</ul>
+<div class="warn">Niente energia sotto i ~55 Hz: niente note di basso un'ottava sotto per "dare peso", niente sub. Controlla con uno spettrogramma (<code>ffmpeg -lavfi showspectrumpic</code>) e misura la loudness filtrata sotto i 60 Hz.</div>
+<h3>Esempio di struttura (Emu War)</h3>
+<pre>fanfara del bugle → "lost": trombone wah-wah → SILENZIO → "birds": blip di marimba
+"It was 1932": rullo + galoppo (legnetti + banjo) → colpo quando vola il cappello
+mandria: pad che cresce + ostinato di marimba → fattoria: tema della marcia (banjo, tuba oom-pah, rullante)
+imboscata: pizzicato in punta di piedi che sale → SILENZIO prima di "jammed" → trombone che cade
+inseguimento: marcia a tempo ×1,3 → "cartoon": ragtime da grammofono → finale trionfale + "ta-da"</pre>
+
+<h2>13. Effetti sonori e mix</h2>
+<ul>
+<li>Tre fonti: effetti <b>sintetizzati</b> per il video (<code>tools/gen_sfx_outback.py</code>: impulsi + risonanze modali + grani + esterno con echi; tutto passato in alto sopra 90–150 Hz), effetti <b>registrati</b> (Sonniss/Kenney in <code>rec/</code>: whoosh, stoffa, carta, legno) e i vecchi (<code>gen_sfx.py</code>, <code>gen_sfx_v2.py</code>).</li>
+<li>Ogni file è normalizzato in loudness; i volumi si danno per categoria in <code>Soundtrack.tsx</code> (oggetto <code>L</code>) con un guadagno comune <code>SFX_GAIN</code>.</li>
+<li><code>HITS</code> = elenco <code>{at, src, vol}</code> agganciati ai cue: un whoosh/effetto per ogni transizione (generati da <code>transitions.ts</code>), colpi sordi sui punch, oggetti sulle azioni (passi calcolati dagli appoggi, casse che atterrano, molla, bossoli…). <code>BEDS</code> resta vuoto.</li>
+<li>Voce così com'è. Musica a <code>MUSIC_LEVEL 0.6</code> con ducking (attacco 150 ms, rilascio 800 ms, scende a <code>DUCK_TO 0.65</code> sotto le parole).</li>
+</ul>
+<table>
+<tr><th>Traccia (stems.py)</th><th>Obiettivo</th><th>Emu War</th></tr>
+<tr><td>voce</td><td>~ −18/−19 LUFS</td><td>−17,7</td></tr>
+<tr><td>musica</td><td>~10 dB sotto la voce</td><td>−27,8</td></tr>
+<tr><td>transizioni</td><td>~ −25</td><td>−24,1</td></tr>
+<tr><td>oggetti</td><td>~ −25/−26</td><td>−23,1</td></tr>
+<tr><td>impatti</td><td>~ −28</td><td>−27,1</td></tr>
+</table>
+
+<h2>14. Render, master e consegna</h2>
+<pre># 1) render MUTO in background (non blocca il resto del lavoro)
+(setsid nohup npx remotion render src/index.ts &lt;id&gt; out/&lt;id&gt;/&lt;id&gt;-video.mkv \
+   --codec=h264-mkv --crf=16 --concurrency=4 --muted --props='{"stills":true}' &gt; out/&lt;id&gt;/render.log 2&gt;&amp;1 &amp;)
+# 2) audio: piano → stems → master + rimontaggio → zip CapCut col video
+node tools/export_audio_plan.mjs &lt;id&gt; &amp;&amp; .venv/bin/python tools/stems.py &lt;id&gt;
+sh tools/remux.sh &lt;id&gt;          # → out/&lt;id&gt;/&lt;id&gt;-short.mp4 (−14 LUFS, picco ≤ −1 dBTP dopo l'AAC)
+.venv/bin/python tools/stems.py &lt;id&gt;   # → out/&lt;id&gt;/&lt;id&gt;-capcut.zip</pre>
+<ul>
+<li>Con <code>stills: true</code> il montaggio salta la colonna sonora: l'audio si costruisce dopo con <code>stems.py</code>, che replica esattamente il mix di <code>Soundtrack.tsx</code> e scrive le tracce separate.</li>
+<li>Il master (<code>tools/master_audio.py</code>) ripete guadagno → limitatore 4× → AAC 320k finché il file <b>finale</b> è a −14 LUFS ±0,2 con picco reale ≤ −1 dBTP.</li>
+<li>Velocità: lo SVG pesante (campi di grano, decine di emù) va a ~1–3 fotogrammi al secondo; 1.620 fotogrammi ≈ 30–45 min.</li>
+<li><b>Correzioni dopo il render:</b> non rifare tutto. Renderizza solo l'intervallo (<code>--frames=197-340</code>) e reinseriscilo con ffmpeg (<code>trim</code> + <code>concat</code>), poi rimonta l'audio. Se cambiano i tempi della voce invece serve il render completo.</li>
+</ul>
+<div class="warn"><b>Per aspettare la fine di un render</b> controlla il <b>file di log</b> (es. "ALL_OK" o "Encoded 1620/1620"), mai <code>pgrep -f</code> con un nome che compare anche nel comando che controlla: il controllo trova se stesso e non finisce mai. Non uccidere processi con <code>pkill -f</code> su pattern generici: usa il PID.</div>
+<p>Consegna con lo strumento di invio file: MP4 (~110 MB), zip CapCut (~170 MB), copertina. Poi <b>commit e push</b> del codice (mai i file audio con licenza) e aggiorna <code>CLAUDE.md</code> con una voce per il video nuovo.</p>
+
+<h2>15. Copertina e testi per YouTube</h2>
+<div class="two"><div>
+<ul>
+<li>Componente in <code>src/covers/Covers.tsx</code> + voce in <code>COVERS</code>; render con <code>node tools/covers.mjs &lt;id&gt;</code>.</li>
+<li>Stile (riferimento: Squire Explains): titolo enorme in alto su due righe, riga 1 <b>bianca</b>, riga 2 <b>ciano #00eaff</b>, font Luckiest Guy con contorno scuro spesso e ombra; personaggio grande con espressione forte; scena ricca e luminosa.</li>
+<li>Testo: 2–4 parole per riga, curiosità o numero forte, <b>sempre vero</b> ("THE ARMY LOST / TO 20,000 EMUS").</li>
+<li><b>Titolo:</b> una storia, con nome famoso se c'è ("Australia Lost a War… to Birds 🦤"). Cambiare il titolo di un video già pubblicato non lo penalizza.</li>
+<li><b>Descrizione</b> breve con i fatti (qui l'anno ci sta) e 6–8 hashtag; <b>tag</b> separati da virgole; <b>commento da fissare</b> con una domanda che fa rispondere.</li>
+</ul>
+</div><div class="fig" style="flex:0 0 120px"><img src="img/cover.jpg" width="120"><div class="cap">Copertina dell'Emu War.</div></div></div>
+<h3>Leggere i dati (con vidIQ collegato al canale)</h3>
+<ul>
+<li><code>engagedViews / views</code> ≈ quanta gente non scorre via subito. Sotto il 60–65% il problema è il primo secondo.</li>
+<li>La curva <code>relativeRetentionPerformance</code> dice in quale punto del video la gente se ne va più che negli altri video della stessa durata.</li>
+<li>Il "VPH" di vidIQ è una <b>media dalla pubblicazione</b>: per sapere se uno Short sta ancora crescendo serve il grafico "In tempo reale" di YouTube Studio (screenshot dall'utente).</li>
+<li>I dati di Analytics arrivano con 1–2 giorni di ritardo.</li>
+</ul>
+
+<h2>16. Video lunghi 16:9</h2>
+<ul>
+<li>1920×1080: <code>World2D</code> e <code>Stage3D</code> accettano le dimensioni (camera {x: 960, y: 540, z: 1}). Sottotitoli a ~985 px, blocchi fino a 5 parole.</li>
+<li>Voce in 5 parti da ~2 minuti (Gemini ha un limite di lunghezza), unite con pause di 0,6 s. Script in 5 riquadri.</li>
+<li>Struttura: si parte dal momento più assurdo, mini colpo di scena ogni 60–90 s, un "debito" aperto all'inizio e pagato alla fine, capitoli brevi, 2–3 momenti 3D, schermata finale di ~12 s per l'end screen.</li>
+<li>Render a blocchi (<code>tools/render-chunks.sh</code>), MP4 con tetto di 5 Mbps per stare sotto i 400 MB.</li>
+<li>Strategia: il lungo si fa sull'argomento dello Short andato meglio, e 3–4 Short ricavati da lì rimandano al lungo ("Video correlato"). Con pochi iscritti un lungo cresce lentamente: è normale.</li>
+</ul>
+
+<h2>17. Errori già fatti (da non ripetere)</h2>
+<table>
+<tr><th>Errore</th><th>Rimedio</th></tr>
+<tr><td>Iniziare lo script con l'anno o con un riassunto</td><td>prima la cosa assurda, nel mezzo dell'azione; l'anno dopo</td></tr>
+<tr><td>Blocco didattico a metà video</td><td>restare dentro la storia; termine tecnico in mezza frase, solo se serve</td></tr>
+<tr><td>Ripetere la frase d'apertura come loop; "So…" ogni volta</td><td>frammento finale che si legge con la prima riga, sempre diverso</td></tr>
+<tr><td>Suoni "tipo esplosione", boati, gran cassa</td><td>impatti corti, oggetti, accordi; passa-alto su tutto</td></tr>
+<tr><td>Ambienti in loop</td><td>solo effetti puntuali</td></tr>
+<tr><td>Musica troppo bassa (−20 dB sotto la voce)</td><td>~10 dB sotto: MUSIC_LEVEL 0.6, DUCK_TO 0.65</td></tr>
+<tr><td>Orchestra campionata, jazz da campioni</td><td>sintesi nello stile dei primi Short, ma nuova ogni volta</td></tr>
+<tr><td>Camminate in cui il personaggio scivola</td><td>stepX / emuX; mai scalare lo spostamento senza cambiare la cadenza</td></tr>
+<tr><td>Primo fotogramma calmo (personaggio fermo)</td><td>l'immagine più forte già in movimento</td></tr>
+<tr><td>Dissolvenza tra due inquadrature dello stesso personaggio in posizioni diverse</td><td>taglio netto</td></tr>
+<tr><td>Fondo dell'inquadratura vuoto, oggetti fuori scala</td><td>fotogrammi di controllo e correzioni prima del render</td></tr>
+<tr><td>Aspettare il render con <code>pgrep -f</code></td><td>controllare il log</td></tr>
+<tr><td>Fidarsi del VPH medio di vidIQ</td><td>grafico in tempo reale di YouTube</td></tr>
+<tr><td>Committare file audio con licenza Sonniss</td><td><code>libs/</code> e <code>sfx/rec/</code> restano fuori da git</td></tr>
+</table>
+
+<h2>18. Checklist finale prima dell'invio</h2>
+<ul>
+<li>☐ Fatti verificati; "might" dove serve.</li>
+<li>☐ Prima frase nel mezzo dell'azione; primo fotogramma forte; nessun blocco didattico.</li>
+<li>☐ Ogni animazione e ogni effetto agganciati a un cue; nessun tempo scritto a mano.</li>
+<li>☐ Piedi fermi a terra in tutte le camminate e corse.</li>
+<li>☐ Fotogrammi di controllo guardati per ogni inquadratura; sottotitoli che non coprono volti o scritte.</li>
+<li>☐ Ultimo fotogramma = primo fotogramma.</li>
+<li>☐ Niente energia sotto ~55 Hz nella musica; niente suoni "tipo esplosione".</li>
+<li>☐ Livelli: voce ~ −18, musica ~10 dB sotto, effetti ai livelli di riferimento; master −14 LUFS, ≤ −1 dBTP.</li>
+<li>☐ MP4 &lt; 400 MB, zip CapCut, copertina, titolo-storia, descrizione, tag, commento fissato.</li>
+<li>☐ Commit e push; voce nuova in <code>CLAUDE.md</code>; idea segnata come "fatta" in <code>docs/IDEE_STORIE.md</code>.</li>
+</ul>
+<p class="small" style="margin-top:20px">Fine della guida. Per tutto ciò che cambia nel tempo (preferenze, livelli, video già fatti) la fonte aggiornata è <code>CLAUDE.md</code> nella repo.</p>
+</body>
+</html>
