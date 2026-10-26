@@ -125,8 +125,8 @@ export const OrnithScene: React.FC<{t: number}> = ({t}) => {
           depth: 1,
           node: (
             <BirdStudy t={t}>
-              <g transform="translate(700 700)">
-                <Chalkboard w={700} h={460} text="GUERRILLA" write={write} sub="— TACTICS —" subWrite={write2} />
+              <g transform="translate(650 700)">
+                <Chalkboard w={640} h={440} text="GUERRILLA" write={write} sub="— TACTICS —" subWrite={write2} />
                 {/* schizzo: un branco che si divide in tante frecce */}
                 <g opacity={clamp(write * 2)} stroke="#f4f1ea" strokeWidth={5} fill="none" strokeLinecap="round">
                   <circle cx={-170} cy={110} r={34} />
@@ -265,7 +265,7 @@ export const MeredithScene: React.FC<{t: number}> = ({t}) => {
 /* ---------------------------------------------------------------- 24 · "…COULD FACE MACHINE GUNS LIKE TANKS." l'ombra dell'emù è un carro armato */
 export const TanksScene: React.FC<{t: number}> = ({t}) => {
   const tt = t - S.tanks;
-  const x = 300 + emuX(tt, 0.75, 'walk', 0.9);
+  const x = 400 + emuX(tt, 0.75, 'walk', 0.9);
   const shadowO = ramp(t, C.machine2, C.tanks + 0.1);
   const hits = Array.from({length: 10}, (_, i) => S.tanks + 0.25 + i * 0.17);
   return (

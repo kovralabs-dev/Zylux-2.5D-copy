@@ -12,6 +12,8 @@ import {ArchWindow, DuskBackdrop, Mound, RoofLine, Stones, WallRuler} from '../l
 import {Glint, Glow, LightBeam} from '../lib/fx';
 import {Eyelash, LetterSheet, Magnifier} from '../lib/propsSpy';
 import {DeskTop} from '../lib/setsSpy';
+import {Emu} from '../lib/Emu';
+import {LewisGun, OutbackSky, RedEarth, WheatField} from '../lib/setsOutback';
 
 /* =====================================================================
  * COPERTINE (miniature) degli Short, 1080×1920, nello stile dei canali di storia animata (es. Squire Explains):
@@ -245,12 +247,38 @@ export const CoverEyelash: React.FC = () => (
   </AbsoluteFill>
 );
 
+/* ---------------------------------------------------------------- THE EMU WAR: l'emù capo col cappello rubato e la mitragliatrice,
+ * il soldato sconvolto, il campo di grano all'ora d'oro */
+export const CoverEmuWar: React.FC = () => (
+  <AbsoluteFill>
+    <Svg bg="#f2a24e" filter="saturate(1.2) brightness(1.08) contrast(1.05)">
+      <OutbackSky t={1} horizon={1180} sunX={760} sunY={980} rays={1} />
+      <RedEarth y={1160} />
+      <WheatField t={1} y0={1220} y1={1700} rows={5} seed={3} />
+      {/* il soldato senza cappello, sconvolto, a sinistra */}
+      <Big who="gunnerBare" x={250} y={2000} s={1.25} expr="surprised" look={0.8} armL={150} armR={150} tilt={6} />
+      {/* l'emù capo, enorme, col cappello e la mitragliatrice nel becco */}
+      <g transform="translate(700 1780) scale(1.55)">
+        <Emu t={0.4} expr="smug" leader hat={1} tall={0.6} head="front" seed={9} />
+      </g>
+      <g transform="translate(745 905) rotate(-12) scale(0.7)">
+        <LewisGun t={0} s={1} tripod={false} />
+      </g>
+      <WheatField t={1.3} y0={1720} y1={2060} rows={2} seed={8} />
+      <Glow id="cvSun" x={760} y={980} r={600} color="#fff1c2" o={0.4} />
+    </Svg>
+    <CoverFX top={0.55} />
+    <CoverTitle l1="THE ARMY LOST" l2="TO 20,000 EMUS" />
+  </AbsoluteFill>
+);
+
 export const COVERS: {id: string; component: React.FC; w?: number; h?: number}[] = [
   {id: 'clock-dream', component: CoverClockDream},
   {id: 'walk-circles', component: CoverWalkCircles},
   {id: 'pig-trial', component: CoverPigTrial},
   {id: 'window-fall', component: CoverWindowFall},
   {id: 'eyelash', component: CoverEyelash},
+  {id: 'emu-war', component: CoverEmuWar},
   // video lunghi (16:9)
   {id: 'operation-mincemeat', component: CoverMincemeat, w: 1920, h: 1080},
 ];
