@@ -30,3 +30,16 @@ Analisi del 23/10/2026 (dati vidIQ), concordata con l'utente.
 ## Da fare per i lunghi
 - Adattare il sistema al 16:9 (World2D/Stage3D, sottotitoli, copertina 1920×1080) una volta sola.
 - Render stimato: ~1 ora per 10 minuti (~5 fps), più montaggio.
+
+## Dati del 26/10/2026 (vidIQ collegato a Zylux + Analytics in tempo reale dell'utente)
+- Your Eyes Never Sleep: 9,6K; il 40% scorre via subito (visualizzazioni coinvolte 4.726 su 7.848), chi resta guarda l'83% e riguarda (loop ok).
+  Retention relativa: sopra la media all'inizio, minimo a metà (blocco "obiezione + personaggio storico + termine tecnico"), ottima alla fine.
+- Walk in Circles e The Eyelash Trap: fermi a ~1,2-1,3K dopo il primo gruppo di prova (l'Eyelash ha fatto 110-180 visualizzazioni/ora per ~9 ore
+  e poi si è fermato). ATTENZIONE: il "VPH" di vidIQ è una media dalla pubblicazione, non la velocità attuale: usare il tempo reale di YouTube.
+- Like/visualizzazioni più alti nei nuovi (2-3%) che nel primo (1,1%): il contenuto piace a chi lo guarda, il problema è il primo secondo.
+- Short di storia animata che esplodono su canali piccoli (ottobre 2026): partono NEL MEZZO DELL'AZIONE al presente, senza date
+  ("The chess robot swept every piece off the board right in Napoleon's face."), titolo = storia, spesso con un nome famoso
+  ("The Chess Robot That Caught Napoleon Cheating 😂"), restano nella storia con un colpo di scena ogni 5-7 s. La durata varia (33 s – 3 min).
+- Video lungo Operation Mincemeat: 22 visualizzazioni in 41 ore (normale con < 30 iscritti: crescerà con gli Short che rimandano lì).
+- Consigli dati all'utente: cambiare i titoli fermi in titoli-storia (cambiare titolo non penalizza), 1-2 Short al giorno distanziati 6-8 ore,
+  un video lungo alla volta (ogni 1-2 settimane) sull'argomento dello Short andato meglio.
