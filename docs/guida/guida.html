@@ -60,16 +60,17 @@ th { background: #f1e3c4; }
 <li>Scrivere lo script (le regole che vengono dai dati)</li>
 <li>Voce, trascrizione e cue</li>
 <li>Progettare le inquadrature</li>
-<li>Animare bene: le tecniche</li>
-<li>Montaggio: transizioni, punch, sottotitoli, loop</li>
+<li>Animare bene: le tecniche (con strisce di fotogrammi dai video)</li>
+<li>Montaggio: il catalogo di tutte le transizioni, punch, sottotitoli, loop</li>
 <li>Fotogrammi di controllo</li>
-<li>Musica</li>
-<li>Effetti sonori e mix</li>
+<li>Musica: colonne sonore fatte, ricette degli strumenti, forma, mix, spettrogrammi</li>
+<li>Effetti sonori: ricette di sintesi, regia degli effetti, ducking e livelli</li>
 <li>Render, master e consegna</li>
 <li>Copertina e testi per YouTube</li>
 <li>Video lunghi 16:9</li>
 <li>Errori già fatti (da non ripetere)</li>
 <li>Checklist finale</li>
+<li>Atlante visivo dei video già fatti, fogli dei personaggi, copertine</li>
 </ol>
 
 <h2>1. Chi è l'utente e come vuole lavorare</h2>
@@ -223,67 +224,181 @@ export const SHAKES = [HAT, C.jammed, C.tanks];       // scossa forte + fotogram
 <p>Per un cast nuovo aggiungi schede in <code>CastWW2.tsx</code> (o un file nuovo dello stesso tipo): giacca [chiaro, base, ombra], cappello, capelli, baffi, occhiali, cinturone, medaglie. Un animale protagonista merita un componente dedicato (vedi <code>Emu.tsx</code>). Prima di usarli, crea una composition "foglio di controllo" con tutte le pose e le espressioni e guardala.</p>
 <div class="fig" style="float:right;width:170px;margin:0 0 6px 12px"><img src="img/emu-sheet.jpg" width="170"><div class="cap">Foglio di controllo dell'emù e del cast del 1932: cicli di corsa e camminata, espressioni, testa di fronte, capo branco, beccata.</div></div>
 
-<h2>9. Animare bene: le tecniche</h2>
-<p>L'utente ha chiesto esplicitamente <b>qualità dell'animazione, non più movimento di camera</b>. In pratica: pose chiave chiare, anticipazione, assestamento, movimenti secondari, peso. La camera si muove poco e solo se racconta qualcosa.</p>
+<h2>9. Animare bene: le tecniche (con esempi dai video)</h2>
+<p>L'utente ha chiesto esplicitamente <b>qualità dell'animazione, non più movimento di camera</b>. Vuol dire pose chiave chiare, anticipazione prima di ogni azione, assestamento dopo, movimenti secondari (piume, cappelli, code che seguono il gesto) e oggetti che hanno <b>peso</b>. La camera si muove poco e solo se racconta qualcosa. Le strisce qui sotto sono fotogrammi presi a intervalli regolari dai video già consegnati: guardale come un animatore guarda un foglio di prova.</p>
+
 <h3>9.1 Tutto è una funzione del tempo</h3>
-<pre>const p = ramp(t, C.war, C.war + 0.3, 'back.out(2.2)');   // 0→1 con oltrepasso
-const x = mix(100, 500, p);
-const cam = camAt(t, [[S.army, {x: 340, y: 900, z: 1.0}], [C.meredith, {x: 700, y: 880, z: 1.12}, 'power2.inOut']]);</pre>
-<p>Usa <code>t</code> assoluto (secondi del video): così ogni scena può essere disegnata anche durante una transizione e il loop funziona con <code>t − durata</code>.</p>
-<h3>9.2 Curve con peso (in <code>common.tsx</code>)</h3>
+<p>Nessuno stato, nessuna simulazione: ogni scena è un componente <code>({t}) =&gt; SVG</code> e ogni valore si calcola da <code>t</code> (secondi assoluti del video) e dai cue. Così una scena si può disegnare in qualunque istante: durante una transizione (due scene insieme), nel loop (con <code>t − durata</code>), in un fotogramma di controllo isolato.</p>
+<pre>const p = ramp(t, C.war, C.war + 0.3, 'back.out(2.2)');   // 0→1 con oltrepasso, parte sulla parola "war"
+const x = mix(100, 500, p);                                // interpolazione lineare
+const cam = camAt(t, [[S.army, {x: 340, y: 900, z: 1.0}],
+                      [C.meredith, {x: 700, y: 880, z: 1.12}, 'power2.inOut']]);   // camera a chiavi
+const r = rand(seed);  r(); r();                           // casualità DETERMINISTICA (mai Math.random)</pre>
+<div class="warn"><code>Math.random()</code> è vietato: il render usa più processi in parallelo e ogni fotogramma deve uscire identico. Usa <code>rand(seed)</code> con un seme fisso (per la grana, <code>rand(frame * 7919 + 13)</code>).</div>
+
+<h3>9.2 Curve con peso (<code>src/videos/emu-war/common.tsx</code>)</h3>
 <table>
-<tr><th>Funzione</th><th>Cosa fa</th><th>Uso tipico</th></tr>
-<tr><td><code>spring(t, at, d)</code></td><td>scatto con oltrepasso (back.out)</td><td>braccia che si alzano, oggetti che appaiono</td></tr>
-<tr><td><code>wob(t, at, amp, freq, decay)</code></td><td>oscillazione smorzata</td><td>assestamento dopo un colpo, torre di casse che ondeggia</td></tr>
-<tr><td><code>land(t, at, h)</code></td><td>caduta accelerata da h px, schiacciamento all'impatto, rimbalzo elastico</td><td>casse, mitragliatrici, cappelli</td></tr>
-<tr><td><code>hop(t, at, d, h)</code></td><td>salto con <b>anticipazione</b> (si abbassa prima), volo e atterraggio schiacciato</td><td>personaggi che saltano giù dal camion</td></tr>
-<tr><td><code>flick(t, steps)</code></td><td>valore che scatta tra posizioni con un po' di oltrepasso</td><td>sguardi, teste che si girano</td></tr>
-<tr><td><code>headTurn(t, at)</code></td><td>scambia profilo/fronte a metà girata con uno schiacciamento orizzontale</td><td>l'emù che si gira verso la camera</td></tr>
+<tr><th>Funzione</th><th>Cosa fa, in numeri</th><th>Uso tipico</th></tr>
+<tr><td><code>spring(t, at, d=0.35, k=2.2)</code></td><td><code>ramp</code> con <code>back.out(k)</code>: supera il valore finale di ~10% e torna indietro</td><td>braccia che si alzano, cartelli che spuntano, testi in scena</td></tr>
+<tr><td><code>wob(t, at, amp, freq=7, decay=6)</code></td><td><code>sin(2π·freq·Δt)·e<sup>−decay·Δt</sup>·amp</code>: oscillazione smorzata</td><td>assestamento dopo un colpo, molla, cappello che dondola</td></tr>
+<tr><td><code>land(t, at, h=700, fall=0.26)</code></td><td>caduta con accelerazione (u²) da h px, stirato in verticale (sx 0,92, sy 1,1) mentre cade, poi schiacciato ±20% con <code>wob</code></td><td>casse, mitragliatrici, cappelli, personaggi che atterrano</td></tr>
+<tr><td><code>hop(t, at, d=0.45, h=120)</code></td><td>0,1 s di <b>anticipazione</b> (si abbassa, <code>sq</code> 0,6), parabola <code>−4h·u(1−u)</code> con allungamento in volo, atterraggio schiacciato</td><td>saltare giù dal camion, saltelli di gioia</td></tr>
+<tr><td><code>flick(t, [[t0,v0],[t1,v1]…], d=0.16)</code></td><td>valore che scatta tra posizioni con <code>back.out(2.4)</code></td><td>sguardi, teste, lancette, contatori</td></tr>
+<tr><td><code>headTurn(t, at, toFront)</code></td><td>a metà girata cambia disegno (profilo ↔ fronte) e schiaccia in orizzontale con <code>sin(πu)</code>: l'occhio non vede il cambio</td><td>l'emù che si gira verso la camera</td></tr>
 </table>
+<p>Esempio dell'apertura dell'Emu War. Il primo fotogramma è già in movimento: l'emù fissa la canna e su "birds" si gira verso di noi con <code>headTurn</code> e fa una faccia furba. Nota la canna che si scuote su "war" (<code>wob</code>).</p>
+<div class="fig"><img src="img/an_emu_hook.jpg"><div class="cap">Emu War, 0,0–3,4 s: aggancio. Testa di profilo → girata (schiacciata a metà) → fronte con espressione "sly".</div></div>
+<p>La gag del cappello ("It was 1932"): la mandria passa davanti al soldato e un emù gli <b>ruba il cappello</b>. Il cappello vola via con una parabola e una rotazione; il soldato resta con gli occhi a "O" e il sudore. Sullo stesso istante (<code>HAT</code>) ci sono uno shake forte, 2 fotogrammi ad alto contrasto e tre effetti sonori (colpo, "hat", pop).</p>
+<div class="fig"><img src="img/an_emu_hat.jpg"><div class="cap">Emu War, 3,75–5,4 s: il furto del cappello e l'uscita su nuvola di polvere (transizione "dust").</div></div>
+
 <h3>9.3 Camminate e corse senza scivolare</h3>
-<p>Regola d'oro: <b>il piede in appoggio deve restare fermo a terra</b>. Quindi la velocità con cui sposti il personaggio non è libera: discende da lunghezza del passo e cadenza.</p>
-<pre>// personaggi umani (vista di profilo)
-x = x0 + stepX(secondi, f, scala);   walk = stepPhase(secondi, f);
-// emù: in appoggio il piede fa L px in duty·T secondi → velocità = L·f/duty
-x = x0 + emuX(secondi, f, 'run', scala);   phase = f * secondi;
-// se la velocità cambia (sorpasso), integra la fase dalla velocità a terra:
+<p>Regola d'oro: <b>il piede in appoggio resta fermo a terra</b>. La velocità di traslazione non è libera: discende da lunghezza del passo e cadenza.</p>
+<pre>// personaggi umani di profilo (Character.tsx)
+x = x0 + stepX(secondi, f, scala);       // = secondi · 2 · STRIDE · f · scala
+walk = stepPhase(secondi, f);            // = secondi · 2π · f
+// maiale (Animals.tsx):  x = x0 + trotX(secondi, f, L)   // = secondi · 2 · L · f
+// emù (Emu.tsx): in appoggio il piede percorre L px in duty·T secondi → v = L·f/duty
+x = x0 + emuX(secondi, f, 'run', scala); // GAIT.run = {L: 300, duty: 0.36, lift: 138, bob: 15, lean: 10}
+                                         // GAIT.walk = {L: 190, duty: 0.62, lift: 70, bob: 7, lean: 3}
+// velocità che cambia (sorpasso del camion): integra la fase dalla velocità a terra
 ph += (v_terra * duty * dt) / (L * scala)</pre>
-<div class="warn">Errore tipico: moltiplicare lo spostamento per un fattore (es. ×0,4) lasciando la stessa cadenza. I piedi scivolano. Se vuoi più lento, abbassa la cadenza <code>f</code>.</div>
+<div class="warn">Errore già fatto (Walk in Circles, e due scene dell'Emu War): moltiplicare lo spostamento per un fattore (×0,4) lasciando la stessa cadenza. I piedi scivolano. Se vuoi più lento, abbassa <code>f</code>.</div>
+<div class="two"><div>
 <ul>
-<li><b>Ciclo del passo</b> con pose chiave: contatto, appoggio, passaggio, spinta; ginocchia che si piegano, braccia in opposizione, testa che sale e scende due volte per ciclo.</li>
-<li><b>Gambe a due segmenti con cinematica inversa</b> (anca → ginocchio/caviglia → piede): dai la posizione del piede, l'articolazione si calcola da sola.</li>
-<li><b>Uccelli:</b> camminando la testa "resta ferma nell'aria" per il 70% del passo e poi scatta in avanti (head-bob). Correndo il collo si allunga in avanti.</li>
-<li><b>Follow-through:</b> collo, piume, capelli, code usano la stessa oscillazione del corpo ma <b>sfasata in ritardo</b>; nella corsa le punte restano indietro nel vento.</li>
-<li><b>Da fermi nessuno è immobile:</b> respiro (<code>bob</code>), battiti di ciglia (<code>blinkAt</code>), piccoli scatti della testa negli animali.</li>
-<li><b>Ambiente reattivo:</b> il grano ondeggia nel vento (rumore lento) e si piega quando qualcuno ci passa in mezzo (<code>push</code>); polvere ai passi (<code>emuFootfalls</code> + <code>FootDust</code>).</li>
+<li><b>Pose chiave del passo:</b> contatto (tallone avanti, gamba tesa), appoggio (ginocchio piegato, corpo più basso), passaggio (la gamba libera passa sotto il corpo, corpo più alto), spinta. Braccia in opposizione alle gambe; testa che sale e scende <b>due volte</b> per ciclo.</li>
+<li><b>Gambe a due segmenti con cinematica inversa</b>: dai la posizione del piede, il ginocchio si calcola da solo. Nell'emù la "caviglia" si piega all'indietro come negli uccelli veri.</li>
+<li><b>Head-bob degli uccelli</b>: camminando la testa resta ferma nell'aria per ~70% del passo, poi scatta avanti. Correndo il collo si allunga in avanti e la testa resta stabile.</li>
+<li><b>Follow-through</b>: collo, piume, coda usano la stessa oscillazione del corpo ma <b>in ritardo</b>; nella corsa le punte restano indietro nel vento.</li>
+<li><b>Polvere ai passi</b>: <code>emuFootfalls()</code> calcola gli istanti in cui ogni piede tocca terra e <code>FootDust</code> disegna uno sbuffo lì. Gli stessi istanti generano i passi nel sonoro.</li>
 </ul>
-<h3>9.4 Camera</h3>
+</div><div class="fig" style="flex:0 0 200px"><img src="img/emu-crop.jpg" width="200"><div class="cap">Foglio di controllo dell'emù: pose del ciclo di corsa.</div></div></div>
+<div class="fig"><img src="img/an_emu_run.jpg"><div class="cap">Emu War, 17,9–18,9 s ("The emus split"): la mandria si divide correndo. Piedi piantati, colli in avanti, piume in ritardo. I soldati in primo piano reagiscono (sudore, occhi a "O").</div></div>
+<div class="fig"><img src="img/an_pig_trot.jpg"><div class="cap">The Pig on Trial, 1,95–3,6 s: trotto del maiale di profilo (<code>trotX</code>, zampe ferme a terra), poi la catena e lo sguardo preoccupato; taglio sull'aula.</div></div>
+<div class="fig"><img src="img/an_pig_walkin.jpg"><div class="cap">The Pig on Trial, 29,6–31,2 s: l'avvocato Chassenée entra camminando (ciclo <code>side</code>); stendardi che si srotolano a tempo con le parole ("AUTUN", "1500s"); occhiolino.</div></div>
+
+<h3>9.4 Nessuno è mai immobile; l'ambiente reagisce</h3>
 <ul>
-<li><code>Shot2D</code> aggiunge una leggerissima camera a mano e il mosso direzionale solo nelle carrellate veloci.</li>
-<li>Push-in lento dentro l'inquadratura, punch sulle parole chiave. Niente movimenti di camera gratuiti.</li>
-<li><b>3D</b> (<code>Stage3D</code>): piani nello spazio, personaggi come cartonati che guardano sempre la camera (billboard), camera con <code>lookAt</code> e <code>cam3At</code>. Il cielo va su un piano messo "davanti alla camera" (<code>ahead(cam, d)</code>), i piani enormi con <code>px</code> &lt; 1.</li>
+<li><b>Da fermi:</b> respiro (<code>bob</code>, 1–2 px a 0,3 Hz), battiti di ciglia ogni 2–4 s (<code>blinkAt</code>), negli animali piccoli scatti della testa. La bocca parla a tempo con la voce quando il personaggio è il narratore della frase.</li>
+<li><b>Espressioni:</b> si cambiano sulle parole, con un passaggio di 0,1–0,15 s (sopracciglia prima, bocca dopo). Occhi a "O" solo per lo shock; sudore per l'imbarazzo.</li>
+<li><b>Grano:</b> ondeggia con un rumore lento e si <b>piega</b> attorno a chi ci passa (<code>push</code>), poi torna su con un <code>wob</code>. Le spighe sono <b>coppie di chicchi</b> (le prime, a ellisse, sembravano tanti "0").</li>
+<li><b>Oggetti meccanici:</b> la mitragliatrice Lewis si inceppa con una molla che salta fuori e oscilla (<code>wob</code>), il soldato passa dalla gioia agli occhi a "O".</li>
 </ul>
+<div class="fig"><img src="img/an_emu_wheat.jpg"><div class="cap">Emu War, 22,9–24,8 s: arrivo con la transizione "wheat" (spighe giganti in primo piano), poi la processione di emù verso la diga; il soldato pregusta l'imboscata.</div></div>
+<div class="fig"><img src="img/an_emu_jam.jpg"><div class="cap">Emu War, 24,95–26,9 s ("gun jammed"): risata → inceppamento con raggi d'impatto e molla che salta → faccia scioccata; uscita su polvere.</div></div>
+
+<h3>9.5 Cambiare "materiale" per una battuta</h3>
+<p>Quando lo script lo suggerisce, la stessa animazione cambia aspetto. In "Sounds like a cartoon?" la corsa diventa un <b>cartone anni '30</b>: seppia, cornice arrotondata, graffi di pellicola, e soprattutto animazione <b>"a passo due"</b> (12 fps: si arrotonda <code>t</code> al fotogramma pari, <code>t2 = Math.floor(t*12)/12</code>). Si chiude con un iris d'epoca.</p>
+<div class="fig"><img src="img/an_emu_cartoon.jpg"><div class="cap">Emu War, 30,8–32,0 s: la scena "cartoon" in seppia a 12 fps, con flash d'ingresso e iris d'uscita.</div></div>
+<p>Altri esempi: i <b>raggi X</b> di Clock Dream (la stessa stanza ridisegnata in blu con griglia e scritte tecniche) e la lente d'ingrandimento di The Eyelash Trap che "trova" l'assenza della ciglia.</p>
+<div class="fig"><img src="img/an_cd_xray.jpg"><div class="cap">Clock Dream, 29,1–34,8 s: entrata a raggi X con flash, il cervello sul letto, "REM ATONIA" scritto nel mondo; uscita con la linea scanner.</div></div>
+<div class="fig"><img src="img/an_ey_gone.jpg"><div class="cap">The Eyelash Trap, 43,7–45,7 s: la lente scorre sulla lettera, flash bianco sul colpo (shake + fotogrammi d'impatto) e "GONE!" scritto a mano con la traccia rossa dove c'era la ciglia.</div></div>
+
+<h3>9.6 Camera 2D e momenti 3D</h3>
+<ul>
+<li><code>World2D</code>: livelli a profondità diverse (cielo, colline, alberi, terreno, primo piano). La camera <code>{x, y, z}</code> sposta ogni livello in proporzione alla sua profondità: è questo che dà la parallasse 2.5D. DOF: i livelli lontani dal fuoco hanno una sfocatura leggera.</li>
+<li><code>Shot2D</code> aggiunge una camera a mano leggerissima e il mosso direzionale solo nelle carrellate veloci. Push-in lento dentro le inquadrature, punch sulle parole chiave.</li>
+<li><b>3D</b> (<code>Stage3D</code>, al massimo 1–5 momenti per video): piani nello spazio (pavimenti con <code>rx=90</code>, pareti), personaggi come cartonati che guardano sempre la camera (billboard), camera con <code>lookAt</code> e <code>cam3At</code> (gru, orbite, dolly zoom). Il cielo va su un piano "davanti alla camera" (<code>ahead(cam, d)</code>), i piani enormi con <code>px</code> &lt; 1. L'ordine di disegno si forza con <code>layer</code> (0 pavimento/cielo, 1 pareti/ombre, 2 oggetti).</li>
+</ul>
+<div class="fig"><img src="img/an_emu_herd3d.jpg"><div class="cap">Emu War, 5,6–7,6 s: unico momento 3D. Esce dalla polvere, gru dal grano alla mandria sterminata; il cartello "EMUS" conta fino a 20.000 sulla parola "thousand".</div></div>
+<div class="fig"><img src="img/an_wc_crane.jpg"><div class="cap">Walk in Circles, 4,8–6,7 s: gru dall'alto sulla stanza; Gaia cammina in cerchio e lascia le impronte, la lampadina col cono resta il "marchio" anche in 3D.</div></div>
+<div class="fig"><img src="img/an_pig_3d.jpg"><div class="cap">The Pig on Trial, 3,6–4,6 s: volo nell'aula in 3D fino al giudice; il martelletto cade sulla parola "lost".</div></div>
+<div class="fig"><img src="img/an_wf_fall.jpg"><div class="cap">Window Fall, 1,6–4,3 s: la caduta in 3D lungo il muro del castello, con l'asta dei piedi (30 FT, 20 FT, 10 FT) e l'atterraggio sul letame.</div></div>
+<div class="fig"><img src="img/an_wf_domino.jpg"><div class="cap">Window Fall, 27,1–29,9 s: entra con la transizione "tipover" (il fotogramma cade come una tessera), poi la catena di domino con gli anni della guerra.</div></div>
 
 <h2>10. Montaggio: transizioni, punch, sottotitoli, loop</h2>
+<h3>10.1 Il motore</h3>
 <ul>
-<li><code>transitions.ts</code> contiene <b>solo dati</b>: <code>{key, type, d}</code> per ogni inquadratura. Lo usano il montaggio, la regia degli effetti sonori e il pacchetto CapCut.</li>
-<li>Il montaggio (<code>&lt;Video&gt;.tsx</code>) trova il segmento corrente; se si è dentro una transizione, centrata sul taglio, disegna entrambe le scene e le combina.</li>
-<li><b>Base:</b> taglio, whip pan, dissolvenza rapida (0,2–0,3 s), flash. <b>Speciali</b> (nuove per ogni video, nate da oggetti dello script). Quelle dell'Emu War:</li>
+<li><code>transitions.ts</code> contiene <b>solo dati</b>: <code>{key, type, d}</code> per ogni inquadratura (chiave di <code>S</code>). Lo leggono il montaggio, la regia degli effetti sonori (<code>Soundtrack.tsx</code> genera un effetto per ogni transizione) e il pacchetto CapCut. Una sola fonte: se sposti un taglio, si sposta anche il suo whoosh.</li>
+<li>Il montaggio trova il segmento corrente. Se <code>t</code> è dentro una transizione (lunga <code>d</code>, <b>centrata sul taglio</b>: da <code>S−d/2</code> a <code>S+d/2</code>), disegna la scena A e la scena B allo stesso <code>t</code> e le combina. Due parametri: <code>q</code> = avanzamento con easing <code>power2.inOut</code> (per scorrimenti e dissolvenze) e <code>ql</code> = avanzamento lineare (per oggetti che attraversano lo schermo).</li>
+<li>Strumenti CSS usati: <code>transform</code> (scorrimenti, scala, rotazioni 3D con <code>perspective</code> e <code>rotateX/Y</code>), <code>clip-path</code> (<code>circle()</code>, <code>inset()</code>, <code>path()</code> con forme SVG), <code>filter</code> (blur, brightness, contrast, filtri SVG come <code>feDisplacementMap</code>), <code>mix-blend-mode</code> (screen, soft-light) e overlay SVG disegnati sopra.</li>
+<li>Proporzione: ~35% tagli netti, ~30% whip/dissolvenze rapide, il resto speciali. Le transizioni speciali si usano sui <b>cambi di luogo o di tempo</b>, non dentro la stessa scena.</li>
 </ul>
+<pre>const q  = ramp(t, s - d/2, s + d/2, 'power2.inOut');
+const ql = clamp((t - (s - d/2)) / d);
+switch (type) {
+  case 'whip':  // A esce a sinistra e B entra da destra, entrambe sfocate al centro
+    A: translateX(-q·1080) blur(sin(πq)·30)   B: translateX((1-q)·1080) blur(…)
+  case 'bino':  // A si scurisce, B appare dentro due cerchi che crescono
+    B: clip-path: path(binoPath(0.05 + ql^1.6))
+  …
+}</pre>
+
+<h3>10.2 Le transizioni di base (in tutti i video)</h3>
 <table>
-<tr><th>Tipo</th><th>Com'è fatta</th></tr>
-<tr><td>emu</td><td>un emù enorme attraversa l'inquadratura di corsa vicinissimo alla camera; a metà passaggio si cambia scena; piume che volano</td></tr>
-<tr><td>dust</td><td>nuvole di polvere rossa che attraversano lo schermo e coprono il cambio</td></tr>
-<tr><td>wheat</td><td>spighe giganti in primo piano spazzano l'inquadratura</td></tr>
-<tr><td>bino</td><td>la scena nuova si apre nella forma del binocolo (clip-path di due cerchi)</td></tr>
-<tr><td>iris</td><td>iris da cartone d'epoca: cerchio che si chiude sul nero e si riapre</td></tr>
+<tr><th>Tipo</th><th>Come funziona</th><th>Durata</th><th>Suono</th></tr>
+<tr><td>cut</td><td>taglio netto. Obbligatorio tra due inquadrature dello stesso personaggio in posizioni diverse (una dissolvenza lo farebbe sembrare doppio)</td><td>0</td><td>nessuno, o l'effetto dell'azione</td></tr>
+<tr><td>whip / whipUp / whipL</td><td>A e B scorrono insieme (orizzontale o verticale) con sfocatura di movimento <code>sin(πq)·30 px</code></td><td>0,22–0,3 s</td><td>whoosh corto registrato (<code>wh_fast</code>, <code>wh_swish</code>, <code>whip2</code>)</td></tr>
+<tr><td>dissolve</td><td>B sopra A con opacità <code>q</code>. Solo rapida (0,15–0,3 s): quelle lente sono state bocciate</td><td>0,15–0,3 s</td><td>soffio leggero (<code>wh_air</code>)</td></tr>
+<tr><td>flash</td><td>a metà si cambia scena sotto un velo bianco caldo con opacità <code>sin(πq)·0,95</code></td><td>0,16–0,3 s</td><td>flash fotografico, record scratch per le battute</td></tr>
+<tr><td>dip</td><td>come flash ma nero (video lunghi, cambi di capitolo)</td><td>0,3 s</td><td>whoosh profondo</td></tr>
 </table>
+<div class="fig"><img src="img/tr_emu-war_whip.jpg"><div class="cap">Whip (Emu War, 3,63 s): l'emù che fissa la canna → il soldato con la cassa "1932".</div></div>
+<div class="fig"><img src="img/tr_clock-dream_dissolve.jpg"><div class="cap">Dissolvenza rapida (Clock Dream, 5,9 s).</div></div>
+
+<h3>10.3 Catalogo delle transizioni speciali, video per video</h3>
+<p>Ogni video ne ha 2–5 <b>nuove</b>, nate da un oggetto dello script. Ogni striscia mostra 6 fotogrammi attorno al taglio (da <code>S − 0,75·d</code> a <code>S + 0,75·d</code>). Non riusarle identiche: prendine l'idea (un oggetto del racconto che "pulisce" o "apre" l'inquadratura) e inventane di nuove.</p>
+
+<h3>Clock Dream</h3>
+<div class="fig"><img src="img/tr_clock-dream_flash.jpg"><div class="cap"><b>flash → raggi X</b> (29,1 s): lampo bianco e la stanza diventa la sua radiografia. Suono: <code>reverse</code> che sale + <code>flash</code> sull'istante.</div></div>
+<div class="fig"><img src="img/tr_clock-dream_scan.jpg"><div class="cap"><b>scan</b> (34,9 s): una linea luminosa azzurra scende (<code>top = p·1920</code>, <code>box-shadow</code> luminoso) e sotto di lei c'è già la scena nuova (<code>clip-path: inset(0 0 (1−p)·100% 0)</code>). Suono: <code>scan</code>, ronzio che sale.</div></div>
+<div class="fig"><img src="img/tr_clock-dream_whip.jpg"><div class="cap"><b>whip</b> (45,8 s) verso il marcatempo. Gli altri speciali di Clock Dream (dentro le scene): lampadina che si spegne, match cut viso su viso, zoom nella pupilla che diventa il pennino.</div></div>
+
+<h3>Walk in Circles</h3>
+<div class="fig"><img src="img/tr_walk-circles_zoomBlur.jpg"><div class="cap"><b>zoomBlur</b> (12,3 s): A esplode verso la camera (scala 1→3,2, blur, svanisce tra q 0,45 e 0,7), B arriva da lontano (scala 0,55→1, blur che si toglie).</div></div>
+<div class="fig"><img src="img/tr_walk-circles_page.jpg"><div class="cap"><b>page</b> (23,1 s): l'inquadratura diventa la pagina di un libro che gira in 3D (<code>rotateY(−180·q)</code> dal bordo sinistro, <code>backface-visibility: hidden</code>, ombra che scorre). Introduce Darwin e il suo libro. Suono: <code>page_flip</code>.</div></div>
+<div class="fig"><img src="img/tr_walk-circles_crack.jpg"><div class="cap"><b>crack</b> (31,9 s): il sasso calciato colpisce "il vetro" dello schermo: crepe disegnate in SVG in 0,08 s, lampo bianco, poi la scena nuova (il cervello) emerge. Suono: <code>glass_crack</code>.</div></div>
+<div class="fig"><img src="img/tr_walk-circles_iris.jpg"><div class="cap"><b>iris</b> (43,8 s): B si apre in un cerchio che cresce (<code>clip-path: circle(q·1300px)</code>) con un anello luminoso sul bordo.</div></div>
+
+<h3>The Pig on Trial</h3>
+<div class="fig"><img src="img/tr_pig-trial_seal.jpg"><div class="cap"><b>seal</b> (5,85 s): un sigillo di ceralacca rosso cala sullo schermo (scala 2,6→1 con <code>power3.in</code> e ombra che si stringe), timbra, poi la scena dopo (Falaise) si apre dal centro del sigillo con un anello di cera che si allarga. Suono: <code>seal_stamp</code>.</div></div>
+<div class="fig"><img src="img/tr_pig-trial_scroll.jpg"><div class="cap"><b>scroll</b> (12,9 s): una pergamena si srotola dall'alto; sopra il rullo (cilindro con gradiente e ombra) c'è già la scena nuova, la sentenza. Suono: <code>scroll_unroll</code>.</div></div>
+<div class="fig"><img src="img/tr_pig-trial_doors.jpg"><div class="cap"><b>doors</b> (47,0 s): il portone della chiesa (due ante disegnate in SVG) si apre verso l'interno in 3D (<code>rotateY(±105°)</code> con <code>perspective</code>) e rivela la scena dopo. Suono: whoosh medio + <code>orbit</code>.</div></div>
+
+<h3>Window Fall</h3>
+<div class="fig"><img src="img/tr_window-fall_drop.jpg"><div class="cap"><b>drop</b> (4,3 s): la scena nuova cade dall'alto e atterra con un rimbalzo (<code>bounce.out</code>) e un'ombra sotto, come i tre uomini caduti. Suono: whoosh medio.</div></div>
+<div class="fig"><img src="img/tr_window-fall_window.jpg"><div class="cap"><b>window</b> (9,3 s): si vola dentro una finestra ad arco (<code>clip-path: path(archPath(…))</code>) che si allarga con <code>ql^2,2</code> fino a riempire lo schermo, con la cornice di pietra.</div></div>
+<div class="fig"><img src="img/tr_window-fall_tipover.jpg"><div class="cap"><b>tipover</b> (27,0 s): l'inquadratura cade all'indietro come una tessera del domino (<code>rotateX(ql^1,8·92°)</code> dal bordo basso, si scurisce) e scopre il domino 3D. Suono: <code>domino_*</code>.</div></div>
+<div class="fig"><img src="img/tr_window-fall_flash.jpg"><div class="cap"><b>flash</b> (19,2 s) verso il coro degli angeli.</div></div>
+
+<h3>The Eyelash Trap</h3>
+<div class="fig"><img src="img/tr_eyelash_zoom.jpg"><div class="cap"><b>zoom</b> (2,2 s): si "entra" nell'immagine: A esplode verso la camera con blur, B arriva da lontano, un bagliore caldo radiale al centro. Suono: <code>wh_cine</code>.</div></div>
+<div class="fig"><img src="img/tr_eyelash_blink.jpg"><div class="cap"><b>blink</b> (4,8 s): due palpebre scure con la frangia di ciglia (26 ciglia curve per palpebra) si chiudono con <code>power2.in</code>, si cambia scena, si riaprono con <code>power2.out</code>. Nata dall'oggetto del video: la ciglia. Suono: soffio + stoffa.</div></div>
+<div class="fig"><img src="img/tr_eyelash_ripple.jpg"><div class="cap"><b>ripple</b> (14,3 s): increspatura dell'acqua con un filtro SVG (<code>feTurbulence</code> + <code>feDisplacementMap</code>, ampiezza <code>sin(πq)·140</code>) e un velo azzurro in soft-light. Porta alla spiaggia di Huelva. Suono: <code>uw_splash</code>.</div></div>
+<div class="fig"><img src="img/tr_eyelash_leak.jpg"><div class="cap"><b>leak</b> (23,6 s): luce del ricordo. Dissolvenza con un velo arancio in screen e un light leak animato: introduce il flashback. Suono: <code>wh_glow</code>.</div></div>
+<div class="fig"><img src="img/tr_eyelash_keyhole.jpg"><div class="cap"><b>keyhole</b> (31,1 s): la scena nuova si vede dal buco della serratura (<code>clip-path: path(keyholePath(…))</code>) che cresce con <code>ql^2,4</code> fino a 14×. Suono: scatto di serratura (<code>k_latch</code>).</div></div>
+<div class="fig"><img src="img/tr_eyelash_photo.jpg"><div class="cap"><b>photo</b> (37,3 s): il fotogramma diventa una stampa col bordo bianco (<code>box-shadow</code> che cresce), ruota e vola via in alto a destra scoprendo la scena dopo. Suono: otturatore di una Minolta + whoosh.</div></div>
+<div class="fig"><img src="img/tr_eyelash_fold.jpg"><div class="cap"><b>fold</b> (47,0 s): la metà alta del fotogramma si piega su quella bassa come un foglio (<code>rotateX(−180·f)</code>, retro color carta), poi il foglio piegato cade via. Suono: <code>pap_flip</code>.</div></div>
+
+<h3>The Emu War</h3>
+<div class="fig"><img src="img/tr_emu-war_emu.jpg"><div class="cap"><b>emu</b> (17,6 s): un emù gigante (scala 4,2, sfocato di 3 px perché "vicinissimo alla camera") attraversa l'inquadratura di corsa da sinistra a destra; a metà passaggio si cambia scena; 14 piume volano dietro. Suono: galoppo + whoosh + piume.</div></div>
+<div class="fig"><img src="img/tr_emu-war_dust.jpg"><div class="cap"><b>dust</b> (5,5 s): 26 nuvole di polvere rossa (cerchi di due toni, raggio e opacità con <code>sin(πu)</code>, ritardi casuali) attraversano lo schermo e coprono il cambio. Suono: <code>ew_dust</code>.</div></div>
+<div class="fig"><img src="img/tr_emu-war_wheat.jpg"><div class="cap"><b>wheat</b> (9,9 s): 40 spighe enormi in primo piano (stelo curvo + 6 coppie di chicchi) spazzano l'inquadratura da destra a sinistra, ondeggiando. Suono: <code>ew_wheat</code>.</div></div>
+<div class="fig"><img src="img/tr_emu-war_bino.jpg"><div class="cap"><b>bino</b> (16,1 s): A si scurisce, il nero sale, B appare nella forma del binocolo: <code>clip-path</code> con due cerchi che crescono con <code>ql^1,6</code>. Suono: lente + soffio.</div></div>
+<div class="fig"><img src="img/tr_emu-war_iris.jpg"><div class="cap"><b>iris</b> (32,2 s): iris da cartone d'epoca: il cerchio si chiude sul nero puntando su un dettaglio e si riapre sulla scena nuova. Suono: otturatore in due tempi.</div></div>
+<div class="fig"><img src="img/tr_emu-war_flash.jpg"><div class="cap"><b>flash</b> (30,7 s) verso la scena "cartoon". Suono: record scratch (battuta comica).</div></div>
+
+<h3>Operation Mincemeat (16:9)</h3>
+<div class="fig"><img src="img/tr_operation-mincemeat_stamp.jpg"><div class="cap"><b>stamp</b> (14,4 s): un grande timbro rosso ("TOP SECRET") sbatte sullo schermo; all'impatto (45%) si passa alla scena nuova, poi il timbro sbiadisce. Suono: <code>stamp_slam</code> sull'impatto.</div></div>
+<div class="fig"><img src="img/tr_operation-mincemeat_folder.jpg"><div class="cap"><b>folder</b> (84,8 s): la copertina di una cartellina manila si chiude sulla scena ruotando dal bordo sinistro e si riapre sull'altra. Suono: <code>folder_slap</code> + <code>folder_open</code>.</div></div>
+<div class="fig"><img src="img/tr_operation-mincemeat_shutter.jpg"><div class="cap"><b>shutter</b> (103,1 s): otturatore a lamelle che si chiude a cerchio ruotando e si riapre. Suono: <code>shutter_click</code>.</div></div>
+<div class="fig"><img src="img/tr_operation-mincemeat_paper.jpg"><div class="cap"><b>paper</b> (34,3 s): la scena nuova arriva da destra come un foglio fatto scivolare sul tavolo (ruotato di 8° che si raddrizza, ombra). Suono: <code>paper_pull</code>.</div></div>
+<div class="fig"><img src="img/tr_operation-mincemeat_wave.jpg"><div class="cap"><b>wave</b> (189,3 s): un'onda (cresta sinusoidale che si muove) sale dal basso, copre e scopre. Suono: <code>wave_wash</code>.</div></div>
+<div class="fig"><img src="img/tr_operation-mincemeat_periscope.jpg"><div class="cap"><b>periscope</b> (254,3 s): la scena nuova appare dentro il cerchio del periscopio, con reticolo e tacche, che si allarga. Suono: <code>scan</code> + whoosh.</div></div>
+
+<h3>10.4 Punch, shake, pellicola</h3>
 <ul>
-<li><b>Punch:</b> zoom 3,5% + scossa leggera su ~20 parole chiave. <b>Shake:</b> scossa forte + 2 fotogrammi ad alto contrasto sui colpi veri.</li>
-<li><b>Pellicola:</b> grana in overlay, vignettatura calda, micro-flicker.</li>
-<li><b>Sottotitoli:</b> 1–3 parole per blocco, parola per parola, Montserrat ExtraBold bianco con contorno nero spesso, a ~1180 px. Niente parole orfane, nomi lunghi da soli.</li>
-<li><b>Loop:</b> l'ultima inquadratura disegna l'apertura con <code>t − durata</code>, così l'ultimo fotogramma coincide col primo. L'apertura deve quindi funzionare anche con <code>t</code> negativo: es. l'emù che spunta dal grano e arriva in posa esattamente a <code>t = 0</code>.</li>
+<li><b>Punch</b> (~20 per Short, ~30–40 per un lungo): sulle parole chiave, zoom +3,5% e scossa di 7 px che salgono in 0,04 s e calano con <code>e<sup>−7·Δt</sup></code>. Origine della scala al 50%/42% (sul viso). Suono: colpo sordo corto (<code>k_soft_*</code>).</li>
+<li><b>Shake</b> (2–3 per video, sui colpi veri): scossa di 24 px, zoom +5% e <b>2 fotogrammi d'impatto</b> con <code>contrast(1.9) saturate(0.4) brightness(1.2)</code>.</li>
+<li><b>Pellicola</b> sopra tutto: <code>grain.png</code> in overlay al 18% spostato a caso a ogni fotogramma, micro-flicker caldo ±3%, vignettatura radiale calda.</li>
 </ul>
+<h3>10.5 Sottotitoli</h3>
+<ul>
+<li>1–3 parole per blocco (Short) o fino a 5 (lunghi), la parola detta si accende parola per parola. Montserrat ExtraBold bianco, contorno nero spesso, ombra leggera, a ~1180 px (Short) o ~985 px (lunghi).</li>
+<li>Niente parole orfane; i nomi lunghi stanno da soli. Controlla nei fotogrammi che non coprano volti o scritte nel mondo.</li>
+</ul>
+<h3>10.6 Loop</h3>
+<p>L'ultima inquadratura disegna l'apertura con <code>t − durata</code>, così l'ultimo fotogramma coincide col primo. L'apertura deve quindi funzionare con <code>t</code> negativo: nell'Emu War l'emù spunta dal grano e arriva in posa esattamente a <code>t = 0</code>. Anche la musica e gli effetti sono costruiti per attraversare il punto di loop.</p>
+<div class="fig"><img src="img/an_emu_loop.jpg"><div class="cap">Emu War, 50,0–52,5 s: l'ultima frase ("And that's why…") porta alla stessa inquadratura del fotogramma 0: l'emù risale dal grano fino alla posa iniziale.</div></div>
 
 <h2>11. Fotogrammi di controllo (prima di ogni render)</h2>
 <pre>node tools/stills.mjs &lt;id&gt; 0 60 135 180 …     # fotogrammi → out/&lt;id&gt;/stills/
@@ -300,33 +415,129 @@ python3 tools/sheets.py &lt;id&gt; a                 # fogli 3×3 col secondo st
 <li>dettagli disegnati con lo stile vecchio in una sola scena (il 3D).</li>
 </ul>
 </div><div class="fig" style="flex:0 0 140px"><img src="img/stills.jpg" width="140"><div class="cap">Un foglio di controllo dell'apertura.</div></div></div>
-<p>Per controllare un movimento metti in fila 6 fotogrammi consecutivi dal video renderizzato (<code>ffmpeg … select='lt(n,6)',tile=6x1</code>).</p>
+<p><b>Per controllare un movimento</b> (passi, cadute, transizioni) metti in fila fotogrammi presi dal video renderizzato, come le strisce di questa guida:</p>
+<pre>for i in 0 1 2 3 4 5; do ffmpeg -ss $(echo "17.9 + $i*0.14" | bc) -i video.mp4 -frames:v 1 -vf scale=162:288 f$i.png; done
+ffmpeg -i f0.png … -i f5.png -filter_complex hstack=inputs=6 striscia.jpg</pre>
 
 <h2>12. Musica</h2>
-<p>Sintetizzata in Python, composta <b>sui cue</b> (<code>tools/music/&lt;id&gt;.py</code> legge <code>data/cues.json</code>). L'utente vuole lo stile dei primi Short (sintetizzato, leggero) ma <b>ogni volta nuovo</b> (tonalità, tempo, tema, strumenti) e <b>sempre più curato</b>. Ha bocciato l'orchestra campionata e un campione "detective jazz".</p>
-<h3>Mattoni</h3>
+<p>Sintetizzata in Python (numpy, scipy, pedalboard), composta <b>sui cue</b>: <code>tools/music/&lt;id&gt;.py</code> legge <code>src/videos/&lt;id&gt;/data/cues.json</code> (esportato da <code>node tools/export_cues.mjs &lt;id&gt;</code>) e mette ogni nota a un secondo preciso. Se la voce cambia, rilanci lo script e la musica si riallinea.</p>
+<div class="box">L'utente vuole lo stile dei primi Short (sintetizzato, leggero, misterioso o comico) ma <b>ogni volta nuovo</b>: tonalità, tempo, tema, strumenti e groove diversi, e qualità sempre più alta. Ha bocciato l'orchestra campionata VSCO e un campione "detective jazz". La musica deve stare <b>~10 dB sotto la voce</b>.</div>
+
+<h3>12.1 Le colonne sonore già fatte (non ripeterle)</h3>
+<table>
+<tr><th>Video</th><th>Tonalità, tempo</th><th>Strumenti e colore</th><th>Idee di forma</th></tr>
+<tr><td>Clock Dream</td><td>Re minore, 100</td><td>pizzicato "furtivo" Karplus-Strong, marimba e pad nel sogno, drone ai raggi X</td><td>ticchettio d'orologio che accelera, silenzi netti, coda che si riaggancia</td></tr>
+<tr><td>Walk in Circles</td><td>Fa magg. / Re min., 104</td><td>walking bass pizzicato, marimba, valzer vittoriano per Darwin, pad luminoso nel cervello</td><td>silenzio sul dolly zoom, ostinato che accelera nei giri</td></tr>
+<tr><td>The Pig on Trial</td><td>Re dorico, 96</td><td>liuto (2 corde per coro), bordone di ghironda, cromorno, flauto dolce, coro "aah", tamburo a cornice</td><td>marcia funebre ironica, oom-pah dei vestiti, coro della scomunica, bordone che attraversa il loop</td></tr>
+<tr><td>Window Fall</td><td>Sol dorico, 100</td><td>liuto, consort di viole, tuba comica (serpentone), sackbut, clavicembalo addolcito</td><td>ostinato che accelera nella caduta, SILENZIO prima dell'atterraggio, "wah-wah" su "fall"</td></tr>
+<tr><td>Operation Mincemeat</td><td>Re minore, 96</td><td>pizzicato e contrabbasso walking, archi con l'arco, corni con sordina, clarinetto, fagotto, spazzole</td><td>tema di 4 battute con versione maggiore, groove di spionaggio, taglio secco su "But"</td></tr>
+<tr><td>The Eyelash Trap</td><td>Re minore, 100</td><td>pizzicato furtivo, ticchettio, basso morbido, marimba, pad, riser</td><td>una nota di marimba per ogni spia, flashback in Fa maggiore</td></tr>
+<tr><td>The Emu War</td><td>Sol maggiore, 112</td><td>banjo, tuba oom-pah, bugle, trombone "wah-wah", rullante, legnetti, marimba, campanelle FM, fischietto a coulisse</td><td>marcetta comica, galoppo, ragtime "da grammofono", fanfara che si sgonfia</td></tr>
+</table>
+
+<h3>12.2 Gli strumenti: ricette di sintesi (da <code>tools/music/emu_war.py</code>)</h3>
+<table>
+<tr><th>Strumento</th><th>Ricetta</th></tr>
+<tr><td>corda pizzicata (<code>_ks</code>)</td><td>Karplus-Strong: un buffer di rumore lungo un periodo (filtrato: più o meno brillante = plettro) che si ripete con una media mobile e uno smorzamento 0,996. Per il <b>banjo</b>: due corde scordate di pochi cent (una per canale), risonanze di pelle (formanti con passa-banda), colpo di plettro corto.</td></tr>
+<tr><td>marimba</td><td>fondamentale + parziali 3,93× e 9,8× (quelli di una barra vera) con decadimenti diversi, colpo di battente di rumore filtrato; risuonatore = fondamentale più lunga.</td></tr>
+<tr><td>campanella (<code>glock</code>)</td><td>FM con parziali inarmoniche, <b>attacco morbido di 4 ms</b>, coda naturale, passa-basso. Ammessa solo così: niente sinusoide nuda.</td></tr>
+<tr><td>pad</td><td>seghe scordate (3–5 voci per nota), passa-basso a 1300 Hz, attacco 0,6 s e rilascio 1 s; chorus nel bus.</td></tr>
+<tr><td>tuba "oom"</td><td>sega con <b>inviluppo del filtro</b> (il "labbro" che si apre e si chiude) + sinusoide piena. Mai un'ottava sotto per "dare peso".</td></tr>
+<tr><td>bugle / tromba</td><td>sega + quadra, filtro che si apre all'attacco, <b>vibrato ritardato</b> (parte dopo 0,15 s), un filo di soffio. Sordina = passa-banda stretto.</td></tr>
+<tr><td>trombone wah-wah</td><td>ottone con glissando tra due note e filtro che si apre e chiude ("wah"): la fanfara che si sgonfia.</td></tr>
+<tr><td>rullante</td><td>pelle (190 Hz, cortissima) + cordiera (rumore 1,8–8 kHz). <b>Niente gran cassa</b>. Rullo = colpi rapidi in crescendo.</td></tr>
+<tr><td>legnetti, fischietto, tick</td><td>risonanze modali corte; sinusoide che scivola con vibrato e soffio, attacco e rilascio morbidi.</td></tr>
+</table>
+
+<h3>12.3 Comporre sulla timeline</h3>
+<pre>place(suono, secondo, gain=1.0, send=0.25, pan=0.0)   # mette un suono (mandata al riverbero, panorama)
+silence(a, b)            # SILENZIO NETTO: un GATE azzera tutto da a a b, code del riverbero comprese
+stab(chord, C.war)       # accento: accordo corto di ottoni + rullante sulla parola
+march(S.farm, S.army, lead="banjo")      # sezione: tema in crome, tuba sui battiti, rullante in levare
+gallop(a, b) · tiptoe(a, b, accel=…) · ragtime(a, b)   # blocchi di groove riusabili nel video</pre>
 <ul>
-<li>Strumenti di sintesi: corde pizzicate Karplus-Strong (con risonanze di cassa e corde doppie scordate), marimba (parziali 1–3,93–9,8), pad di seghe scordate con chorus, basso/tuba con inviluppo del filtro, ottoni con vibrato ritardato e respiro, rullante leggero (mai gran cassa), legnetti, campanelle FM morbide.</li>
-<li><code>place(suono, secondo, guadagno, mandata_riverbero, pan)</code> per mettere ogni nota sulla timeline.</li>
-<li><code>silence(a, b)</code>: <b>silenzio netto</b> prima dei colpi (niente lo attraversa, nemmeno le code del riverbero). È uno degli effetti più forti.</li>
-<li>Accenti sulle parole (<code>stab</code>: accordo corto di ottoni + rullante), ostinati che accelerano nelle corse, cambi di colore per le scene (es. ragtime "da grammofono" filtrato quando il video diventa un cartone anni '30).</li>
-<li>Mix: riverbero spezzato sui silenzi, poi bus con passa-alto (55 Hz), chorus leggero, EQ (−2 dB a 400 Hz sotto la voce), compressore; normalizza a −20 LUFS.</li>
+<li><b>Forma = inquadrature.</b> Ogni sezione della musica comincia su una chiave di <code>S</code>; gli accenti cadono sulle parole di <code>C</code>. Scrivi la forma come commento in testa al file (vedi sotto).</li>
+<li><b>Silenzi netti prima dei colpi</b> ("jammed", "gone", l'atterraggio della caduta): sono l'effetto più forte che hai. Il riverbero si calcola a pezzi tra un silenzio e l'altro, così la coda non attraversa il buco.</li>
+<li><b>Ostinati che accelerano</b> nelle corse e nelle cadute; <b>cambi di colore</b> per le scene speciali (ragtime filtrato come un grammofono: passa-banda 380–3400 Hz + fruscio).</li>
+<li><b>Loop:</b> l'ultima battuta riparte come la prima (rullo di rullante nell'Emu War), così la musica attraversa il punto di loop.</li>
 </ul>
-<div class="warn">Niente energia sotto i ~55 Hz: niente note di basso un'ottava sotto per "dare peso", niente sub. Controlla con uno spettrogramma (<code>ffmpeg -lavfi showspectrumpic</code>) e misura la loudness filtrata sotto i 60 Hz.</div>
-<h3>Esempio di struttura (Emu War)</h3>
-<pre>fanfara del bugle → "lost": trombone wah-wah → SILENZIO → "birds": blip di marimba
-"It was 1932": rullo + galoppo (legnetti + banjo) → colpo quando vola il cappello
-mandria: pad che cresce + ostinato di marimba → fattoria: tema della marcia (banjo, tuba oom-pah, rullante)
-imboscata: pizzicato in punta di piedi che sale → SILENZIO prima di "jammed" → trombone che cade
-inseguimento: marcia a tempo ×1,3 → "cartoon": ragtime da grammofono → finale trionfale + "ta-da"</pre>
+<pre>Forma della musica di "The Emu War" (commento in testa a emu_war.py):
+ 1 rullo + fanfara del bugle; accordo su "war"; SILENZIO; "blip" di marimba sull'emù curioso
+ 2 "and lost": galoppo di banjo e legnetti + trombone "wah-wah-wah-waaah"
+ 3 la mandria: pad che cresce + ostinato di marimba; la fattoria: tema della marcia
+ 7 imboscata: pizzicato in punta di piedi che sale; SILENZIO prima di "jammed"
+ 9 "cartoon": ragtime da cartone d'epoca filtrato come un grammofono, con campanelle
+13 vittoria: tema completo trionfale; fuga che accelera; "ta-da" su "with it"
+14 "And that's why…": rullo che riparte come all'inizio (loop)</pre>
+
+<h3>12.4 Mix e controllo</h3>
+<p>Catena del bus (pedalboard): riverbero a pezzi tra i silenzi → <code>HighpassFilter(55)</code> ×2 → <code>Chorus</code> leggero (mix 0,18) → <code>LowShelf</code> −1 dB a 180 Hz → <code>Peak</code> −2 dB a 400 Hz (spazio per la voce) → <code>HighShelf</code> +1 dB a 7 kHz → <code>Compressor</code> (−20 dB, 2,2:1, 12/160 ms) → GATE dei silenzi → normalizzazione a <b>−20 LUFS</b> con limitatore.</p>
+<div class="warn">Niente energia sotto i ~55 Hz: è da lì che nasce il "boato" che l'utente odia. Controlla sempre lo spettrogramma. Nella prima versione dell'Emu War gli accenti della tuba un'ottava sotto davano un sub-boato: tolti e passa-alto alzato a 55 Hz.</div>
+<p>Spettrogrammi delle colonne sonore (tempo in orizzontale, frequenza in verticale in scala logaritmica fino a 12 kHz; le bande nere verticali sono i <b>silenzi netti</b>):</p>
+<div class="fig"><img src="img/spec_music_emu-war.jpg"><div class="cap">The Emu War: marcia densa e brillante; si vedono i silenzi prima di "jammed" e la zona filtrata del ragtime (banda stretta) a metà.</div></div>
+<div class="fig"><img src="img/spec_music_eyelash.jpg"><div class="cap">The Eyelash Trap: più rada e scura (pizzicato, pad), silenzi netti prima di "stranger" e "gone".</div></div>
+<div class="fig"><img src="img/spec_music_window-fall.jpg"><div class="cap">Window Fall.</div></div>
+<div class="fig"><img src="img/spec_music_pig-trial.jpg"><div class="cap">The Pig on Trial.</div></div>
+<div class="fig"><img src="img/spec_music_clock-dream.jpg"><div class="cap">Clock Dream.</div></div>
+<pre># spettrogramma di controllo
+ffmpeg -i music.wav -lavfi "showspectrumpic=s=1400x260:legend=0:scale=log:fscale=log:stop=12000" spec.jpg
+# energia sotto 60 Hz (deve essere trascurabile)
+ffmpeg -i music.wav -af "lowpass=60,ebur128" -f null -</pre>
 
 <h2>13. Effetti sonori e mix</h2>
+<h3>13.1 Tre fonti</h3>
 <ul>
-<li>Tre fonti: effetti <b>sintetizzati</b> per il video (<code>tools/gen_sfx_outback.py</code>: impulsi + risonanze modali + grani + esterno con echi; tutto passato in alto sopra 90–150 Hz), effetti <b>registrati</b> (Sonniss/Kenney in <code>rec/</code>: whoosh, stoffa, carta, legno) e i vecchi (<code>gen_sfx.py</code>, <code>gen_sfx_v2.py</code>).</li>
-<li>Ogni file è normalizzato in loudness; i volumi si danno per categoria in <code>Soundtrack.tsx</code> (oggetto <code>L</code>) con un guadagno comune <code>SFX_GAIN</code>.</li>
-<li><code>HITS</code> = elenco <code>{at, src, vol}</code> agganciati ai cue: un whoosh/effetto per ogni transizione (generati da <code>transitions.ts</code>), colpi sordi sui punch, oggetti sulle azioni (passi calcolati dagli appoggi, casse che atterrano, molla, bossoli…). <code>BEDS</code> resta vuoto.</li>
-<li>Voce così com'è. Musica a <code>MUSIC_LEVEL 0.6</code> con ducking (attacco 150 ms, rilascio 800 ms, scende a <code>DUCK_TO 0.65</code> sotto le parole).</li>
+<li><b>Sintetizzati per il video</b> (<code>tools/gen_sfx_outback.py</code>, <code>gen_sfx_v2.py</code>): sintesi fisica, file normalizzati in <code>public/assets/sfx/</code>. Ogni video nuovo aggiunge i suoi (prefisso, es. <code>ew_</code>).</li>
+<li><b>Registrati</b> (Sonniss GDC + Kenney, in <code>public/assets/sfx/rec/</code>): whoosh, stoffa, carta, legno, serrature, macchine fotografiche. Si scaricano con <code>fetch_libs.py</code> e si convertono con <code>sfx_rec.py</code>. <b>Mai in git</b> (licenza Sonniss: niente ridistribuzione).</li>
+<li><b>I primi</b> (<code>gen_sfx.py</code>): più semplici, usati per transizioni e punch nei primi video.</li>
 </ul>
+
+<h3>13.2 Ricette di sintesi (gen_sfx_outback.py)</h3>
+<table>
+<tr><th>Mattone</th><th>Cosa fa</th></tr>
+<tr><td><code>modal(freqs, decays, amps, sec)</code></td><td>somma di sinusoidi smorzate con frequenze leggermente casuali (±3%): il "corpo" di un oggetto (legno, metallo, becco)</td></tr>
+<tr><td><code>bp(n(sec), f1, f2) · env_exp</code></td><td>rumore filtrato con inviluppo esponenziale: scricchiolii, schiocchi, sabbia, piume</td></tr>
+<tr><td><code>outdoor(x, slap, mix)</code></td><td>esterno: 2–3 echi radi (case, alberi) a ~0,1 s + coda corta e chiara. Per gli interni c'è la stanza con prime riflessioni.</td></tr>
+<tr><td><code>stereo(x, pan, width_ms)</code></td><td>panorama a potenza costante e allargamento con piccolo ritardo</td></tr>
+<tr><td><code>out(name, x, loud_db, hpf=110)</code></td><td>passa-alto (niente boati), micro-dissolvenze ai bordi, normalizzazione sulla RMS di picco (100 ms), saturazione morbida <code>tanh</code></td></tr>
+</table>
+<table>
+<tr><th>Effetto</th><th>Ricetta</th></tr>
+<tr><td>passo sulla terra (6 varianti)</td><td>tonfo (rumore 140–520 Hz, decadimento 45/s) + 2 modi a 170–210 e 300–360 Hz + scricchiolio granulare 1,2–6 kHz + "unghia" a 2,5–7 kHz</td></tr>
+<tr><td>galoppo della mandria</td><td>70 passi a tempi casuali in 1,6 s, volume a campana, panorama che va da sinistra a destra (la mandria passa)</td></tr>
+<tr><td>grugnito dell'emù</td><td>treno di impulsi a 120–150 Hz con raspa di rumore, due formanti (380–900 e 1200–2200 Hz), intonazione che sale e scende; passa-alto a 200 Hz</td></tr>
+<tr><td>beccata</td><td>3 modi a 1,1–4,4 kHz molto corti + clic di rumore</td></tr>
+<tr><td>raffica Lewis</td><td>~9 colpi/s: schiocco (rumore &gt; 900 Hz, decadimento 160/s) + corpo 300–1600 Hz + meccanica modale; eco dell'aperto. Secca, <b>senza boato</b>.</td></tr>
+<tr><td>molla, rimbalzi, filo che si spezza</td><td>tonali ma "belli": attacco morbido, parziali ricche, filtrati</td></tr>
+</table>
+<div class="two"><div class="fig"><img src="img/sp_ew_gallop.jpg" width="200"><div class="cap">ew_gallop</div></div><div class="fig"><img src="img/sp_ew_lewis_burst.jpg" width="200"><div class="cap">ew_lewis_burst</div></div><div class="fig"><img src="img/sp_ew_crate_1.jpg" width="200"><div class="cap">ew_crate_1</div></div></div>
+<div class="two"><div class="fig"><img src="img/sp_ew_spring.jpg" width="200"><div class="cap">ew_spring (tonale ma morbido)</div></div><div class="fig"><img src="img/sp_ew_peck_1.jpg" width="200"><div class="cap">ew_peck_1</div></div><div class="fig"><img src="img/sp_ew_wheat.jpg" width="200"><div class="cap">ew_wheat (transizione)</div></div></div>
+<div class="two"><div class="fig"><img src="img/sp_seal_stamp.jpg" width="200"><div class="cap">seal_stamp (Pig Trial)</div></div><div class="fig"><img src="img/sp_domino_1.jpg" width="200"><div class="cap">domino_1 (Window Fall)</div></div><div class="fig"><img src="img/sp_gavel_slam.jpg" width="200"><div class="cap">gavel_slam (Pig Trial)</div></div></div>
+<p class="small">Negli spettrogrammi degli effetti la parte bassa (sotto ~100 Hz) è vuota: è voluto.</p>
+
+<h3>13.3 La regia degli effetti (<code>Soundtrack.tsx</code>)</h3>
+<ul>
+<li><code>HITS</code> = elenco <code>{at, src, vol}</code>, tutti agganciati ai cue. Tre gruppi: (1) <b>un effetto per ogni transizione</b>, generato da <code>transitions.ts</code> con una funzione <code>trans(at, type, d)</code>, messo un po' <b>prima</b> del centro (<code>at − d/2 − 0,04</code>: il whoosh deve anticipare l'immagine); (2) un colpo sordo su ogni <b>punch</b>; (3) gli effetti delle <b>azioni</b>, scritti a mano scena per scena.</li>
+<li>Gli effetti delle azioni seguono l'animazione: passi calcolati dagli appoggi veri, casse che atterrano negli istanti di <code>land</code>, cappello che vola, molla, bossoli.</li>
+<li>Volumi per categoria (oggetto <code>L</code>), più un guadagno comune <code>SFX_GAIN</code>. <code>BEDS</code> resta vuoto (niente ambienti).</li>
+</ul>
+<pre>const trans = (at, type, d) =&gt; {
+  const s = at - d / 2;
+  switch (type) {
+    case 'whip':  return [{at: s - 0.04, src: R('wh_fast'), vol: L.whip}];
+    case 'emu':   return [{at: s - 0.1, src: X('ew_gallop'), …}, {at: s + 0.05, src: R('wh_fast'), …},
+                          {at: s + 0.2, src: X('ew_feathers'), …}];
+    case 'iris':  return [{at: s - 0.02, src: R('tr_shutter2'), …}, {at: s + d / 2, src: R('tr_shutter1'), …}];
+    …
+// esempio di azione: il cappello rubato
+{at: HAT - 0.02, src: R('k_punch_2'), vol: L.hit},  {at: HAT + 0.02, src: X('ew_hat'), vol: L.small},
+{at: HAT + 0.34, src: X('hat_pop'), vol: L.small},  {at: HAT + 0.45, src: X('ew_grunt_1'), vol: L.grunt * 0.8},</pre>
+
+<h3>13.4 Voce, musica, ducking e livelli</h3>
+<ul>
+<li>Voce così com'è. Musica a <code>MUSIC_LEVEL 0.6</code>; sotto le parole scende a <code>DUCK_TO 0.65</code> con un inviluppo calcolato fotogramma per fotogramma dai tempi delle parole (attacco 150 ms, rilascio 800 ms, finestra da 0,1 s prima a 0,25 s dopo ogni parola).</li>
+</ul>
+<div class="fig"><img src="img/wave_voice_music.jpg"><div class="cap">Emu War, primi 20 s: voce (blu) e musica (arancio, amplificata ×3 per vederla). Si notano i silenzi netti della musica e i punti in cui riempie le pause della voce.</div></div>
 <table>
 <tr><th>Traccia (stems.py)</th><th>Obiettivo</th><th>Emu War</th></tr>
 <tr><td>voce</td><td>~ −18/−19 LUFS</td><td>−17,7</td></tr>
@@ -335,6 +546,7 @@ inseguimento: marcia a tempo ×1,3 → "cartoon": ragtime da grammofono → fina
 <tr><td>oggetti</td><td>~ −25/−26</td><td>−23,1</td></tr>
 <tr><td>impatti</td><td>~ −28</td><td>−27,1</td></tr>
 </table>
+<div class="warn">Nei primi video (Clock Dream, Walk in Circles, Pig Trial, Window Fall) ci sono ancora <code>subdrop</code>, ambienti in loop (<code>hall_loop</code>, <code>battle_far_loop</code>…) e musica a −20 dB sotto la voce. <b>Oggi sono tutti vietati o superati.</b> Se riprendi codice da lì, toglili.</div>
 
 <h2>14. Render, master e consegna</h2>
 <pre># 1) render MUTO in background (non blocca il resto del lavoro)
@@ -412,6 +624,51 @@ sh tools/remux.sh &lt;id&gt;          # → out/&lt;id&gt;/&lt;id&gt;-short.mp4 
 <li>☐ MP4 &lt; 400 MB, zip CapCut, copertina, titolo-storia, descrizione, tag, commento fissato.</li>
 <li>☐ Commit e push; voce nuova in <code>CLAUDE.md</code>; idea segnata come "fatta" in <code>docs/IDEE_STORIE.md</code>.</li>
 </ul>
+<h2 class="pb">19. Atlante visivo dei video già fatti</h2>
+<p>Una striscia per video, con fotogrammi presi a intervalli regolari dall'MP4 consegnato, per farti vedere il livello di qualità, la palette e la varietà di inquadrature che l'utente si aspetta. Il codice di ognuno è in <code>src/videos/&lt;id&gt;/</code>: quando devi fare una cosa simile, parti da lì.</p>
+
+<h3>Clock Dream (<code>clock-dream</code>, 51 s): il trucco dell'orologio per i sogni lucidi</h3>
+<div class="fig"><img src="img/gal_clock-dream.jpg"></div>
+<p class="small">Primo Short, approvato. Max con la lampadina e il cono di luce (il "marchio"), il sogno in viola, il laboratorio del 1975 ai raggi X, il tracciato degli occhi di Worsley, il marcatempo. Camera 2D con parallasse. Musica: Re minore, pizzicato furtivo.</p>
+
+<h3>Walk in Circles (<code>walk-circles</code>, 48,6 s): camminare sblocca le idee</h3>
+<div class="fig"><img src="img/gal_walk-circles.jpg"></div>
+<p class="small">Cast nuovo (Gaia, Darwin, Neuro, Max), prima volta del mix 2.5D + 5 momenti 3D (gru, orbita sul tapis roulant, sasso in camera, esplosione di idee, finale "forward"). Difetti segnalati: camminata che scivola e tapis roulant piatto (vedi §9.3).</p>
+
+<h3>The Pig on Trial (<code>pig-trial</code>, 52,6 s): il processo al maiale di Falaise</h3>
+<div class="fig"><img src="img/gal_pig-trial.jpg"></div>
+<p class="small">Prima storia medievale: aula con banco del giudice, cella, piazza di Falaise, mappa d'Europa, chiesa. Luce "marchio" = lanterna. Prima volta del ciclo del passo di profilo e del trotto. Transizioni: sigillo di ceralacca, pergamena, portone.</p>
+
+<h3>Window Fall (<code>window-fall</code>, 53,3 s): la defenestrazione di Praga</h3>
+<div class="fig"><img src="img/gal_window-fall.jpg"></div>
+<p class="small">Gorgiere, cappelli piumati, angelo, imperatore. 3D: caduta lungo il muro, gru sul castello, domino sulla mappa. Transizioni: drop, window, tipover.</p>
+
+<h3>The Eyelash Trap (<code>eyelash</code>, 54,5 s): la ciglia nella lettera</h3>
+<div class="fig"><img src="img/gal_eyelash.jpg"></div>
+<p class="small">Primo video con audio "pro" (effetti registrati) ed effetti visivi nuovi in <code>src/lib/fx.tsx</code>: camera a mano, mosso, polvere nella luce, bagliori, light leak, gocce, anelli d'acqua. Transizioni: blink, keyhole, ripple, photo, fold, leak, zoom.</p>
+<div class="fig"><img src="img/an_ey_lash.jpg"><div class="cap">The Eyelash Trap, 0–2,1 s: apertura nella stanza buia con la valigetta: la spia furtiva, poi su "caught" raggi d'impatto e faccia scioccata (shake), push-in sul volto.</div></div>
+
+<h3>The Emu War (<code>emu-war</code>, 52,6 s): l'esercito australiano contro gli emù</h3>
+<div class="fig"><img src="img/gal_emu-war.jpg"></div>
+<p class="small">Primo video fatto con le nuove richieste (qualità dell'animazione, musica nuova). Emù riusabile (<code>src/lib/Emu.tsx</code>), outback del 1932 (<code>setsOutback.tsx</code>), 1 momento 3D. Apertura rifatta dopo i dati del canale: l'emù davanti alla canna già al fotogramma 0.</p>
+
+<h3>Operation Mincemeat (<code>operation-mincemeat</code>, 8:25, 16:9)</h3>
+<div class="fig"><img src="img/gal_operation-mincemeat.jpg"></div>
+<div class="fig"><img src="img/an_om_open.jpg"><div class="cap">I primi 7,5 s del video lungo: il fascicolo di "Major W. Martin" si compila riga per riga, timbro DECEASED sulla parola "dead", dip to black.</div></div>
+<p class="small">Video lungo: 114 inquadrature, 9 momenti 3D, cast WWII in <code>src/lib/CastWW2.tsx</code> (Hitler caricaturale senza simboli nazisti), oggetti in <code>propsWW2.tsx</code>. Transizioni: stamp, folder, shutter, periscope, wave, paper, dip.</p>
+
+<h3>Fogli di controllo dei personaggi</h3>
+<div class="fig"><img src="img/sheet_med.jpg" width="560"><div class="cap">Cast medievale e animali (composition "med-sheet"): espressioni, vista di spalle, ciclo del passo di profilo, maiale con i vestiti a strati.</div></div>
+<div class="fig"><img src="img/sheet_ww2.jpg" width="600"><div class="cap">Cast WWII (composition "ww2-sheet").</div></div>
+<div class="two"><div class="fig"><img src="img/emu-sheet.jpg" width="220"><div class="cap">Emù e cast del 1932 (composition "emu-sheet").</div></div><div>
+<p>Per ogni cast nuovo crea un foglio così <b>prima</b> di animare le scene: tutte le espressioni, la vista di spalle o di profilo, le pose del ciclo del passo, gli accessori. È il modo più veloce per accorgersi che un personaggio "non si legge" o che due personaggi si somigliano troppo.</p>
+<p>Regole del disegno: contorno marrone scuro spesso (<code>OUT</code>), colori pieni in tre toni (chiaro, base, ombra), niente mani, nasi o orecchie, sopracciglia e bocca fanno tutta l'espressione.</p>
+</div></div>
+
+<h3>Le copertine</h3>
+<div class="fig"><img src="img/covers.jpg"><div class="cap">Le copertine degli Short (1080×1920): Clock Dream, Walk in Circles, Pig Trial, Window Fall, Eyelash, Emu War. Titolo in Luckiest Guy: riga 1 bianca, riga 2 ciano #00eaff.</div></div>
+<div class="fig"><img src="img/cover-wide.jpg" width="420"><div class="cap">Copertina 16:9 del video lungo (<code>src/covers/CoverWide.tsx</code>).</div></div>
+
 <p class="small" style="margin-top:20px">Fine della guida. Per tutto ciò che cambia nel tempo (preferenze, livelli, video già fatti) la fonte aggiornata è <code>CLAUDE.md</code> nella repo.</p>
 </body>
 </html>
