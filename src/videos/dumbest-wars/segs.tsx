@@ -9,6 +9,8 @@ import {
   Arrest, Bay, BaynesScene, CallArmy, Camp, CutlarDoor, Envoys, Escalate, FenceScene, Gettysburg, Governor, Grave, GriffinScene, Haggle, Holidays, Kaiser, Landing, OverPig, PickettLater, PnwMap, Potatoes, Rank3,
   Seasons, ShotScene, Squabble, StandoffScene, Stay, TwoFlags,
 } from './PigWar';
+import {AusMapScene, Cartoon, Crash, EmusCome, Fences, Herd, Lineup, Office, Rank2, Ruler, Speed, Veterans} from './Emus1';
+import {Ambush, Approach, Bumpy, Disaster, EmuDivision, Impressed, Jam, Leader, LostWar, Observers, Range, Report, Scatter, Tangled, Tanks, Truck, WentHome} from './Emus2';
 import {Bombard, CinemaScene, ConsulateScene, Escape, FlagHalf, KhalidScene, LockIn, NineForty, Rank4, Ruins, ScaleScene, StopwatchScene, Sunk, ThroneScene, Ultimatum, ZanMap} from './Zanzibar';
 
 /* Disegno di ogni inquadratura (chiave di S → scena). Le transizioni sono in transitions.ts. */
@@ -114,4 +116,34 @@ export const SCENES: Record<string, (t: number) => React.ReactNode> = {
   grave: (t) => <Grave t={t} />,
   pickettLater: (t) => <PickettLater t={t} />,
   gettysburg: (t) => <Gettysburg t={t} />,
+  // 2 · gli emù
+  rank2: (t) => <Rank2 t={t} />,
+  ausMap: (t) => <AusMapScene t={t} />,
+  veterans: (t) => <Veterans t={t} />,
+  crash: (t) => <Crash t={t} />,
+  emusCome: (t) => <EmusCome t={t} />,
+  herd: (t) => <Herd t={t} />,
+  ruler: (t) => <Ruler t={t} />,
+  speed: (t) => <Speed t={t} />,
+  fences: (t) => <Fences t={t} />,
+  office: (t) => <Office t={t} />,
+  lineup: (t) => <Lineup t={t} />,
+  cartoon: (t) => <Cartoon t={t} />,
+  disaster: (t) => <Disaster t={t} />,
+  range: (t) => <Range t={t} />,
+  scatter: (t) => <Scatter t={t} />,
+  ambush: (t) => <Ambush t={t} />,
+  approach: (t) => <Approach t={t} />,
+  jam: (t) => <Jam t={t} />,
+  truck: (t) => <Truck t={t} />,
+  bumpy: (t) => <Bumpy t={t} />,
+  tangled: (t) => <Tangled t={t} />,
+  observers: (t) => <Observers t={t} />,
+  leader: (t) => <Leader t={t} />,
+  report: (t) => <Report t={t} />,
+  impressed: (t) => <Impressed t={t} />,
+  emuDivision: (t) => <EmuDivision t={t} />,
+  tanks: (t) => <Tanks t={t} />,
+  wentHome: (t) => <WentHome t={t} />,
+  lostWar: (t) => <LostWar t={t} />,
 };
