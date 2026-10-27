@@ -8,9 +8,11 @@ const frames = rest.map(Number);
 const serveUrl = await bundle({entryPoint: path.resolve('src/index.ts')});
 // stills: true → le composition possono saltare l'audio (i fotogrammi non ne hanno bisogno, e gli SFX possono non esistere ancora)
 const inputProps = {stills: true};
-const composition = await selectComposition({serveUrl, id, inputProps});
+// scene WebGL (three.js) senza GPU: GL=swangle node tools/stills.mjs …
+const chromiumOptions = process.env.GL ? {gl: process.env.GL} : {};
+const composition = await selectComposition({serveUrl, id, inputProps, chromiumOptions});
 for (const frame of frames) {
   const t0 = Date.now();
-  await renderStill({composition, serveUrl, frame, inputProps, output: `out/${id}/stills/f${String(frame).padStart(5, '0')}.jpg`, imageFormat: 'jpeg', jpegQuality: 85, logLevel: 'error'});
+  await renderStill({composition, serveUrl, frame, inputProps, output: `out/${id}/stills/f${String(frame).padStart(5, '0')}.jpg`, imageFormat: 'jpeg', jpegQuality: 85, logLevel: 'error', chromiumOptions});
   console.log('ok', frame, `${Date.now() - t0} ms`);
 }
