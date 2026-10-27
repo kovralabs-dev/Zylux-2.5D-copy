@@ -1,5 +1,6 @@
 import React from 'react';
 import {Cam, camTransform, clamp, ANCHOR} from './kit';
+import {useScreenFraming} from './ScreenFraming';
 
 /* =====================================================================
  * MONDO 2.5D: scenografie piatte dipinte su livelli a profondità diverse (parallasse),
@@ -16,8 +17,12 @@ export type Layer2D = {
 
 /** w/h/anchor: dimensioni dell'inquadratura (default verticale 1080×1920; per i video lunghi usa WIDE da kit.ts). */
 export const World2D: React.FC<{cam: Cam; layers: Layer2D[]; bg: string; id: string; wobble?: number; t?: number; w?: number; h?: number; anchor?: {x: number; y: number}}> = ({
-  cam, layers, bg, id, wobble = 0, t = 0, w = 1080, h = 1920, anchor = ANCHOR,
+  cam:baseCam, layers, bg, id, wobble = 0, t = 0, w = 1080, h = 1920, anchor = ANCHOR,
 }) => {
+  const view=useScreenFraming();
+  const angle=-(baseCam.r??0)*Math.PI/180;
+  const dx=view?(view[0]-anchor.x)/baseCam.z:0,dy=view?(view[1]-anchor.y)/baseCam.z:0;
+  const cam:Cam=view?{...baseCam,x:baseCam.x+Math.cos(angle)*dx-Math.sin(angle)*dy,y:baseCam.y+Math.sin(angle)*dx+Math.cos(angle)*dy,z:baseCam.z*view[2]}:baseCam;
   const dofScreen = clamp((cam.z - 1.25) * 4.2, 0, 10);
   const content = layers.map((l, i) => {
     const c = l.zoomMul ? {...cam, z: cam.z * l.zoomMul} : cam;
@@ -54,3 +59,4 @@ export const World2D: React.FC<{cam: Cam; layers: Layer2D[]; bg: string; id: str
     </svg>
   );
 };
+
