@@ -11,6 +11,10 @@ import {
 } from './PigWar';
 import {AusMapScene, Cartoon, Crash, EmusCome, Fences, Herd, Lineup, Office, Rank2, Ruler, Speed, Veterans} from './Emus1';
 import {Ambush, Approach, Bumpy, Disaster, EmuDivision, Impressed, Jam, Leader, LostWar, Observers, Range, Report, Scatter, Tangled, Tanks, Truck, WentHome} from './Emus2';
+import {
+  Arrives, BerthierScene, Cages, CarriageScene, Charge, Dinner, Doors, Farm, Flank, Legs, Memoir, PosterScene, Powerful, Rank1, Storybook, Swarm, Thiebault, Treaty, Twist, Whips,
+} from './Bunnies';
+import {EndScreen, Really, Recap} from './Outro';
 import {Bombard, CinemaScene, ConsulateScene, Escape, FlagHalf, KhalidScene, LockIn, NineForty, Rank4, Ruins, ScaleScene, StopwatchScene, Sunk, ThroneScene, Ultimatum, ZanMap} from './Zanzibar';
 
 /* Disegno di ogni inquadratura (chiave di S → scena). Le transizioni sono in transitions.ts. */
@@ -146,4 +150,29 @@ export const SCENES: Record<string, (t: number) => React.ReactNode> = {
   tanks: (t) => <Tanks t={t} />,
   wentHome: (t) => <WentHome t={t} />,
   lostWar: (t) => <LostWar t={t} />,
+  // 1 · i conigli
+  rank1: (t) => <Rank1 t={t} />,
+  treaty: (t) => <Treaty t={t} />,
+  powerful: (t) => <Powerful t={t} />,
+  berthier: (t) => <BerthierScene t={t} />,
+  poster: (t) => <PosterScene t={t} />,
+  cages: (t) => <Cages t={t} />,
+  arrives: (t) => <Arrives t={t} />,
+  doors: (t) => <Doors t={t} />,
+  charge: (t) => <Charge t={t} />,
+  twist: (t) => <Twist t={t} />,
+  farm: (t) => <Farm t={t} />,
+  dinner: (t) => <Dinner t={t} />,
+  swarm: (t) => <Swarm t={t} />,
+  whips: (t) => <Whips t={t} />,
+  memoir: (t) => <Memoir t={t} />,
+  flank: (t) => <Flank t={t} />,
+  legs: (t) => <Legs t={t} />,
+  carriage: (t) => <CarriageScene t={t} />,
+  thiebault: (t) => <Thiebault t={t} />,
+  storybook: (t) => <Storybook t={t} />,
+  // chiusura
+  recap: (t) => <Recap t={t} />,
+  really: (t) => <Really t={t} />,
+  endscreen: (t) => <EndScreen t={t} />,
 };
