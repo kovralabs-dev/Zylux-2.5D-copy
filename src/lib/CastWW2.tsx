@@ -16,10 +16,11 @@ export type WWWho =
   | 'hitler' | 'churchill' | 'montagu' | 'cholmondeley' | 'fleming' | 'godfrey' | 'mountbatten' | 'spilsbury' | 'coroner' | 'martin' | 'glyndwr' | 'pam'
   | 'jewell' | 'sailor' | 'fisherman' | 'doctor' | 'consul' | 'spy' | 'navyES' | 'officerDE' | 'rommel' | 'general' | 'landser' | 'tommy' | 'driver' | 'historian' | 'officerRN' | 'officerRN2'
   // Australia 1932 (Short "The Emu War")
-  | 'meredith' | 'sergeant' | 'gunner' | 'gunnerBare' | 'farmer' | 'birdman';
+  | 'meredith' | 'sergeant' | 'gunner' | 'gunnerBare' | 'farmer' | 'birdman'
+  | 'mikeFarmer' | 'mikeScientist' | 'mikePromoter' | 'mikeSailor';
 
 type Hair = 'hitler' | 'slick' | 'short' | 'wavy' | 'bald' | 'sides' | 'rolls' | 'messy' | 'none';
-type Hat = 'peak' | 'admiral' | 'navy' | 'navyWhite' | 'saddle' | 'rommel' | 'beret' | 'fedora' | 'panama' | 'flat' | 'brodie' | 'stahl' | 'sailor' | 'slouch' | 'bush';
+type Hat = 'peak' | 'admiral' | 'navy' | 'navyWhite' | 'saddle' | 'rommel' | 'beret' | 'fedora' | 'panama' | 'flat' | 'brodie' | 'stahl' | 'sailor' | 'slouch' | 'bush' | 'dixie';
 type FaceBit = 'tooth' | 'stache' | 'whiteStache' | 'handlebar' | 'thinStache' | 'beard' | 'stubble' | 'glasses' | 'roundGlasses' | 'cigar' | 'holder';
 type Collar = 'tie' | 'bow' | 'roll' | 'open' | 'wing' | 'trench' | 'peter' | 'scarf' | 'none';
 
@@ -61,6 +62,10 @@ const LAB: [string, string, string] = ['#ffffff', '#f1efea', '#d9d5cc'];
 const AUS: [string, string, string] = ['#958556', '#807146', '#655934'];
 
 export const SPECS: Record<WWWho, Spec> = {
+  mikeFarmer:{coat:['#78958c','#57796f','#3c5b54'],brow:'#513426',hair:'short',hairColor:'#69462d',hat:'bush',hatColor:'#b69a61',band:'#64442e',collar:'open',shirt:'#e7d9b6',pockets:true,buttons:{color:'#c5b391'},skin:'tan'},
+  mikeScientist:{coat:LAB,brow:'#71695a',hair:'sides',hairColor:'#a69a82',face:['roundGlasses'],collar:'tie',tie:'#68723c',shirt:'#fff9e3',lapels:'#d0c8af',pens:true,pockets:true},
+  mikePromoter:{coat:['#9b584b','#783d36','#512b28'],brow:'#35251d',hair:'slick',hairColor:'#35251d',hat:'fedora',hatColor:'#d3b382',band:'#623931',face:['thinStache'],collar:'bow',tie:'#edc163',shirt:'#f8e9c5',lapels:'#542c28',chain:true},
+  mikeSailor:{coat:['#f5efdc','#e3ddc6','#c5c3ad'],brow:'#513d28',hair:'short',hairColor:'#513d28',hat:'dixie',hatColor:'#f4ecd5',collar:'scarf',tie:'#33483e',shirt:'#e3ddc6'},
   hitler: {coat: ['#9a8358', '#86704a', '#6a5636'], brow: '#17110e', browW: 20, hair: 'hitler', hairColor: '#17110e', face: ['tooth'], collar: 'tie', tie: '#2e2418', belt: '#3a2416', strap: true, buttons: {color: '#c9b27a'}, medal: 'iron', armband: true, pockets: true},
   churchill: {coat: ['#30303a', '#24242c', '#17171d'], brow: '#c9a27a', browW: 16, hair: 'bald', hairColor: '#dcb58c', face: ['cigar'], collar: 'bow', tie: '#2f5da8', dots: true, lapels: '#17171d', buttons: {color: '#0e0e12'}, chain: true},
   montagu: {coat: NAVY, brow: '#1d1410', hair: 'slick', hairColor: '#1d1410', collar: 'tie', tie: '#111', buttons: NAVY_BTN, lapels: '#18233a'},
@@ -439,6 +444,8 @@ const HatShape: React.FC<{s: Spec; line: string; rear?: boolean}> = ({s, line, r
           <path d="M -90 -200 Q -40 -224 20 -216" stroke="#ffffff" strokeOpacity={0.16} strokeWidth={10} fill="none" strokeLinecap="round" />
         </g>
       );
+    case 'dixie':
+      return <g><path d="M-126 -142 Q-120 -247 0 -249 Q120 -247 126 -142Z" fill={c} stroke={line} strokeWidth={8}/><path d="M-154 -185 Q0 -131 154 -185 L139 -113 Q0 -78 -139 -113Z" fill="#f7efd8" stroke={line} strokeWidth={8}/><path d="M-106 -141 Q0 -113 106 -141" fill="none" stroke="#c4c5b3" strokeWidth={7}/></g>;
     case 'sailor':
       return (
         <g>
@@ -539,3 +546,4 @@ export const WWFace: React.FC<{who: WWWho; line: string; layer: 'under' | 'over'
     </g>
   );
 };
+

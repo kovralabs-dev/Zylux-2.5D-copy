@@ -68,8 +68,8 @@ for h in plan["hits"]:
     name = pathlib.Path(h["src"]).stem
     cache.setdefault(h["src"], load(h["src"]))
     # effetti registrati (public/assets/sfx/rec): whoosh/riser = transizioni, colpi/boati/braam = impatti
-    rec_tr = name.startswith(("wh_", "tr_", "rise", "ew_dust", "ew_wheat", "ew_feathers"))
-    rec_imp = name.startswith(("boom", "hit_", "braam", "stinger", "k_punch", "k_soft"))
+    rec_tr = name.startswith(("wh_", "tr_", "rise", "ew_dust", "ew_wheat", "ew_feathers", "mh_tr_"))
+    rec_imp = name.startswith(("boom", "hit_", "braam", "stinger", "k_punch", "k_soft")) or name in {"mh_wood", "mh_clap"}
     cat = "sfx_transizioni" if name in TRANS or rec_tr else "sfx_impatti" if name in IMPACT or rec_imp else "sfx_oggetti"
     put(stems[cat], cache[h["src"]], max(0.0, h["at"]), h["vol"])
 for b in plan["beds"]:
@@ -133,3 +133,4 @@ else:
             print("video senza audio troppo grande per lo zip: si invia a parte ->", vo)
     subprocess.run(["zip", "-q", "-0", "-j", str(zipf), *files], check=True)
 print("pacchetto CapCut:", zipf, f"{zipf.stat().st_size / 1e6:.0f} MB")
+

@@ -1,0 +1,8 @@
+import React from 'react';
+import {FONT_CAPTION} from '../../lib/fonts';
+import {ramp} from '../../lib/kit';
+import {WORDS,Word} from './timeline';
+type Chunk={words:Word[];start:number;end:number};
+const display=(w:string)=>w.replace(/["“”…]/g,'').replace(/[.,:;]+$/,'');
+export const CHUNKS:Chunk[]=(()=>{const phrases:Word[][]=[];let p:Word[]=[];for(const w of WORDS){p.push(w);if(/[.,:;?!…]$/.test(w.t)){phrases.push(p);p=[];}}if(p.length)phrases.push(p);const groups:Word[][]=[];for(const phrase of phrases){let i=0;while(i<phrase.length){const left=phrase.length-i;let n=left===4?2:Math.min(3,left);while(n>1&&phrase.slice(i,i+n).map(w=>display(w.t)).join(' ').length>20)n--;groups.push(phrase.slice(i,i+n));i+=n;}}return groups.map((g,i)=>({words:g,start:Math.max(0,g[0].s-.04),end:Math.min(g[g.length-1].e+.38,groups[i+1]?.[0].s-.02||Infinity)}));})();
+export const Captions:React.FC<{t:number}>=({t})=>{const c=CHUNKS.find(c=>t>=c.start&&t<c.end);if(!c)return null;const pop=ramp(t,c.start,c.start+.12,'back.out(1.8)'),txt=c.words.map(w=>display(w.t)).join(' '),size=Math.min(txt.length>16?76:88,960/(txt.length*.61));return <svg width={1080} height={1920} style={{position:'absolute',inset:0}}><g transform={`translate(540 1180) scale(${.9+.1*pop})`}><text x={4} y={8} textAnchor="middle" fontFamily={FONT_CAPTION} fontSize={size} fontWeight={800} fill="#000" stroke="#000" strokeWidth={17} opacity={.42}>{txt}</text><text textAnchor="middle" fontFamily={FONT_CAPTION} fontSize={size} fontWeight={800} fill="#fff" stroke="#0c0b08" strokeWidth={15} strokeLinejoin="round" paintOrder="stroke">{c.words.map((w,i)=><tspan key={i} fill={t>=w.s-.02?'#fff':'#e9e9df'}>{(i?' ':'')+display(w.t)}</tspan>)}</text></g></svg>;};

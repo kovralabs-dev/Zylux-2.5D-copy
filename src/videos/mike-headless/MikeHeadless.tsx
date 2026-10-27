@@ -1,0 +1,14 @@
+import React from 'react';
+import {AbsoluteFill,getInputProps,staticFile,useCurrentFrame} from 'remotion';
+import '../../lib/fonts';
+import {clamp,rand,ramp} from '../../lib/kit';
+import {Captions} from './Captions';
+import {SCENES} from './Scenes';
+import {EDIT} from './transitions';
+import {S} from './cues';
+import {Feather,Ticket} from './sets';
+import {DURATION_IN_FRAMES} from './timeline';
+import {Soundtrack} from './Soundtrack';
+const Edit:React.FC<{t:number}>=({t})=>{let k=0;EDIT.forEach((e,i)=>{if(t>=S[e.key])k=i;});let j=-1;for(let i=1;i<EDIT.length;i++){const e=EDIT[i];if(e.d>0&&Math.abs(t-S[e.key])<e.d/2){j=i;break;}}if(j<0)return <>{SCENES[EDIT[k].key](t)}</>;const e=EDIT[j],start=S[e.key]-e.d/2,q=clamp((t-start)/e.d),p=ramp(t,start,start+e.d,'power2.inOut'),a=SCENES[EDIT[j-1].key](t),b=SCENES[e.key](t);if(e.type==='whip')return <><AbsoluteFill style={{transform:`translateX(${-p*1080}px)`,filter:`blur(${Math.sin(p*Math.PI)*18}px)`}}>{a}</AbsoluteFill><AbsoluteFill style={{transform:`translateX(${(1-p)*1080}px)`,filter:`blur(${Math.sin(p*Math.PI)*18}px)`}}>{b}</AbsoluteFill></>;return <>{q<.5?a:b}<svg width={1080} height={1920} style={{position:'absolute',inset:0}}>{e.type==='feather'&&<g transform={`translate(${-1700+q*4500} 950) rotate(-32)`}><Feather s={10}/><Feather x={-650} y={150} s={6} r={25}/><Feather x={600} y={-180} s={6} r={-15}/></g>}{e.type==='ticket'&&<g transform={`translate(${-1800+q*4700} 960) rotate(-18)`}>{[-2,-1,0,1,2].map(i=><Ticket key={i} y={i*530} s={2.4}/>)}</g>}{e.type==='curtain'&&<g><path d={`M0 0 H${Math.sin(q*Math.PI)*620} V1920 H0Z M1080 0 H${1080-Math.sin(q*Math.PI)*620} V1920 H1080Z`} fill="#823f34"/>{Array.from({length:12},(_,i)=><path key={i} d={`M${(i<6?i*105:1080-(i-6)*105)*Math.sin(q*Math.PI)} 0 v1920`} stroke="#a75a42" strokeWidth={30} opacity={Math.sin(q*Math.PI)}/>)}</g>}{e.type==='flash'&&<rect width={1080} height={1920} fill="#fff1ce" opacity={Math.sin(q*Math.PI)*.95}/>}</svg></>;};
+export const FilmFX:React.FC<{frame:number}>=({frame})=>{const r=rand(frame*7919+13),x=Math.floor(r()*512),y=Math.floor(r()*512);return <AbsoluteFill style={{pointerEvents:'none'}}><AbsoluteFill style={{backgroundImage:`url(${staticFile('assets/fx/grain.png')})`,backgroundPosition:`${x}px ${y}px`,mixBlendMode:'overlay',opacity:.15}}/><AbsoluteFill style={{background:'radial-gradient(ellipse 85% 67% at 50% 43%,transparent 56%,rgba(22,16,6,.44) 100%)'}}/></AbsoluteFill>;};
+export const MikeHeadless:React.FC=()=>{const frame=useCurrentFrame(),f=frame===DURATION_IN_FRAMES-1?0:frame,t=f/30;return <AbsoluteFill style={{background:'#293c31'}}><Edit t={t}/><FilmFX frame={f}/><Captions t={t}/>{!getInputProps().stills&&<Soundtrack/>}</AbsoluteFill>;};

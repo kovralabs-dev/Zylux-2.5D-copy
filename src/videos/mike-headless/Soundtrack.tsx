@@ -1,0 +1,13 @@
+import React from 'react';
+import {Audio,Sequence,staticFile} from 'remotion';
+import {C,S} from './cues';
+import {DURATION_IN_FRAMES,FPS,WORDS} from './timeline';
+import {TRANSITIONS} from './transitions';
+export const VOICE='videos/mike-headless/voice.wav',MUSIC='videos/mike-headless/music.wav',MUSIC_LEVEL=.6,DUCK_TO=.65;
+export const BEDS:never[]=[];
+export const DUCK=(()=>{const target=new Float32Array(DURATION_IN_FRAMES),env=new Float32Array(DURATION_IN_FRAMES);for(const w of WORDS)for(let i=Math.max(0,Math.floor((w.s-.1)*FPS));i<=Math.min(DURATION_IN_FRAMES-1,Math.ceil((w.e+.25)*FPS));i++)target[i]=1;let v=0;for(let i=0;i<target.length;i++){v+=(target[i]-v)*(1-Math.exp(-1/((target[i]>v?.15:.8)*FPS)));env[i]=v;}return env;})();
+type Hit={at:number;src:string;vol:number};
+const hit=(at:number,name:string,vol=.35):Hit=>({at,src:`assets/sfx/mh_${name}.wav`,vol});
+const steps=(at:number,sec:number,hz:number)=>Array.from({length:Math.floor(sec*hz*2)},(_,i)=>hit(at+(i+1)/(hz*2),`step_${i%4}`,.25));
+export const HITS:Hit[]=[...TRANSITIONS.map(tr=>hit(tr.at-tr.d/2,`tr_${tr.type}`,tr.type==='flash'?.23:.32)),hit(C.chop,'cloth',.25),hit(C.head+.08,'wood',.38),hit(C.head-.04,'feather',.27),...steps(S.defy,1.35,1.25),hit(C.die+.22,'step_0',.27),...steps(S.date,S.morning-S.date,.8),hit(S.date+.1,'paper',.28),hit(C.alive,'spring',.22),hit(C.feeding,'drop',.24),hit(C.water,'drop',.25),hit(C.dropper,'drop',.25),hit(C.peck+.12,'wood',.15),hit(C.beak,'squeak',.18),hit(S.neighbors+.15,'cloth',.22),hit(C.watch,'lens',.2),hit(C.examined,'lens',.26),hit(C.brain,'bell',.17),hit(C.twist,'coin',.25),hit(C.tour,'cloth',.22),...[0,.19,.38].map(d=>hit(C.coin+d,'coin',.34)),hit(C.ships,'wood',.17),hit(C.famous,'camera',.24),hit(C.grow,'spring',.2),hit(C.life,'paper',.28),hit(S.months,'paper',.27),hit(C.months,'wood',.23),hit(C.career,'cloth',.24),hit(C.career+.42,'wood',.2),...[.2,.35,.58,.84,1.05].map(d=>hit(C.career+d,'clap',.18)),...steps(S.ahead,S.loop-S.ahead,1.65),hit(C.ahead,'bell',.19)].filter(h=>h.at>=0&&h.at<DURATION_IN_FRAMES/FPS).sort((a,b)=>a.at-b.at);
+export const Soundtrack:React.FC=()=> <><Audio src={staticFile(VOICE)}/><Audio src={staticFile(MUSIC)} volume={f=>MUSIC_LEVEL*(1-(1-DUCK_TO)*(DUCK[f]??0))}/>{HITS.map((h,i)=><Sequence key={i} from={Math.round(h.at*FPS)}><Audio src={staticFile(h.src)} volume={h.vol}/></Sequence>)}</>;

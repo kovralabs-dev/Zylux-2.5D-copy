@@ -1,5 +1,8 @@
 import React from 'react';
 import {Composition} from 'remotion';
+import {MikeHeadless} from './videos/mike-headless/MikeHeadless';
+import {CoverMike} from './videos/mike-headless/Cover';
+import {DURATION_IN_FRAMES as MIKE_FRAMES} from './videos/mike-headless/timeline';
 import {COVERS} from './covers/Covers';
 import {CharSheet, MedSheet, WW2Sheet} from './lib/CharSheet';
 import {StageTest} from './videos/stage-test/StageTest';
@@ -22,6 +25,8 @@ import {DURATION_IN_FRAMES as CLOCK_DREAM_FRAMES} from './videos/clock-dream/tim
 /* Ogni Short è una composition 1080×1920 a 30 fps con id = nome della cartella in src/videos/. */
 export const RemotionRoot: React.FC = () => (
   <>
+    <Composition id="mike-headless" component={MikeHeadless} durationInFrames={MIKE_FRAMES} fps={30} width={1080} height={1920}/>
+    <Composition id="cover-mike-headless" component={CoverMike} durationInFrames={1} fps={30} width={1080} height={1920}/>
     <Composition id="clock-dream" component={ClockDream} durationInFrames={CLOCK_DREAM_FRAMES} fps={30} width={1080} height={1920} />
     {/* foglio di controllo dei personaggi e delle espressioni */}
     <Composition id="walk-circles" component={WalkCircles} durationInFrames={WALK_CIRCLES_FRAMES} fps={30} width={1080} height={1920} />
@@ -42,3 +47,4 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="ww2-sheet" component={WW2Sheet} durationInFrames={3} fps={30} width={1920} height={1080} />
   </>
 );
+
