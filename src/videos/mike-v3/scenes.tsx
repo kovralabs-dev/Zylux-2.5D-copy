@@ -134,7 +134,8 @@ const Grow:React.FC<{t:number}>=({t})=>{
 };
 /** The photo, magazine, and chicken remain continuous through 41–42 seconds. */
 const Magazine:React.FC<{t:number}>=({t})=>{
- const enter=ramp(t,39.32,39.82), flash=spike(t,39.75,.26), month=ramp(t,41.8,42.18), flip=spike(t,41.36,.42), turn=ramp(t,43.2,43.55);
+ const enter=ramp(t,39.32,39.82), flash=spike(t,39.75,.26), month=ramp(t,40.96,41.18), flip=spike(t,41.36,.42), turn=ramp(t,43.2,43.55);
+ const count=Math.min(18,Math.max(1,1+Math.floor((t-41.0)*18)));const page=t>=41.0&&t<41.94?1-.18*Math.abs(Math.sin((t-41)*18*Math.PI)):1;
  return <Frame t={t}><Theater t={t}/><g transform={`translate(540 850) rotate(${-7+7*enter}) scale(${.78+.22*enter})`}>
  <rect x="-378" y="-520" width="800" height="1080" rx="5" fill="#332f2b" opacity=".24" transform="translate(18 28)"/>
  <path d="M-380 -520 H380 V540 H-380Z" fill="#f2dfb7" stroke="#826d54" strokeWidth="11"/>
@@ -145,7 +146,7 @@ const Magazine:React.FC<{t:number}>=({t})=>{
  <g transform="translate(-5 280)"><Bird x={0} y={0} s={1.32} t={t} bow wing={.18}/></g>
  <text x="0" y="440" fill="#5c4938" textAnchor="middle" fontWeight="bold" fontFamily="Georgia,serif" fontSize="38">MIRACLE MIKE</text>
  <path d="M-290 472 H290 M-230 494 H230" stroke="#b2a286" strokeWidth="8"/>
- <g opacity={month} transform={`translate(225 -286) rotate(${bounce(t,41.95)*3})`}><path d="M-110 -60 H135 V100 H-110Z" fill="#efd79a" stroke="#8e6947" strokeWidth="9"/><text x="12" y="8" textAnchor="middle" fill="#68472f" fontWeight="bold" fontFamily="Georgia,serif" fontSize="62">18</text><text x="12" y="57" textAnchor="middle" fill="#68472f" fontWeight="bold" fontFamily="Georgia,serif" fontSize="29">MONTHS</text></g>
+ <g opacity={month} transform={`translate(225 -286) rotate(${bounce(t,41.95)*3}) scale(1 ${page})`}><path d="M-110 -60 H135 V100 H-110Z" fill="#efd79a" stroke="#8e6947" strokeWidth="9"/><path d="M95 -60 l40 40 h-40Z" fill="#fff0c8" stroke="#a5845e" strokeWidth="4"/><text x="12" y="8" textAnchor="middle" fill="#68472f" fontWeight="bold" fontFamily="Georgia,serif" fontSize="62">{count}</text><text x="12" y="57" textAnchor="middle" fill="#68472f" fontWeight="bold" fontFamily="Georgia,serif" fontSize="29">MONTHS</text></g>
  <path d={`M380 -520 L${380-110*flip} -500 Q${375-160*flip} -60 380 540Z`} fill="#fff0cc" opacity={flip*.8}/>
  </g><rect width="1080" height="1920" fill="#fff8e1" opacity={flash*.75}/>
  {turn>0&&<path d={`M${-100+turn*1220} 0 Q${20+turn*1220} 960 ${-100+turn*1220} 1920 L${-240+turn*1220} 1920 Q${-120+turn*1220} 960 ${-240+turn*1220} 0Z`} fill="#f3dfb5" opacity=".9"/>}
