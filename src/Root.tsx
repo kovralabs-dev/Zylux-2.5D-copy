@@ -5,6 +5,7 @@ import {CharSheet, MedSheet, WW2Sheet} from './lib/CharSheet';
 import {StageTest} from './videos/stage-test/StageTest';
 import {ThreeDemo} from './videos/three-demo/ThreeDemo';
 import {DURATION as THREE_DEMO_FRAMES} from './videos/three-demo/shot';
+import {ThreeCutout} from './videos/three-cutout/ThreeCutout';
 import {PigTrial} from './videos/pig-trial/PigTrial';
 import {WindowFall} from './videos/window-fall/WindowFall';
 import {Mincemeat} from './videos/operation-mincemeat/Mincemeat';
@@ -40,6 +41,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="stage-test" component={StageTest} durationInFrames={120} fps={30} width={1080} height={1920} />
     {/* prova three.js: apertura di napoleon-bunnies in 3D vero (render con --gl=swangle) */}
     <Composition id="three-demo" component={ThreeDemo} durationInFrames={THREE_DEMO_FRAMES} fps={30} width={1080} height={1920} />
+    {/* prova three.js "B": stessi personaggi 2D come sagome nel mondo 3D */}
+    <Composition id="three-cutout" component={ThreeCutout} durationInFrames={THREE_DEMO_FRAMES} fps={30} width={1080} height={1920} />
     {/* copertine (miniature) degli Short: node tools/covers.mjs */}
     {COVERS.map((c) => (
       <Composition key={c.id} id={`cover-${c.id}`} component={c.component} durationInFrames={1} fps={30} width={c.w ?? 1080} height={c.h ?? 1920} />

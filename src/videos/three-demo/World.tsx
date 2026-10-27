@@ -120,7 +120,8 @@ const tuftGeo = (() => {
   return g;
 })();
 
-export const Grass: React.FC<{t: number}> = ({t}) => {
+/** area = zona fitta (dove passa il branco e guarda la camera). */
+export const Grass: React.FC<{t: number; area?: [number, number, number, number]}> = ({t, area = [-17, 17, -40, 24]}) => {
   const {mesh, mat} = useMemo(() => {
     const m = new THREE.MeshBasicMaterial({vertexColors: true, side: THREE.DoubleSide});
     const uni = {uTime: {value: 0}};
@@ -149,8 +150,8 @@ export const Grass: React.FC<{t: number}> = ({t}) => {
     for (let i = 0; i < N; i++) {
       // più fitto dove passa il branco e dove guarda la camera
       const near = r() < 0.62;
-      const x = near ? (r() - 0.5) * 34 : (r() - 0.5) * 120;
-      const z = near ? -40 + r() * 64 : -70 + r() * 120;
+      const x = near ? area[0] + r() * (area[1] - area[0]) : (r() - 0.5) * 120;
+      const z = near ? area[2] + r() * (area[3] - area[2]) : -70 + r() * 120;
       o.position.set(x, 0, z);
       o.rotation.set(0, r() * Math.PI * 2, 0);
       const s = 0.16 + r() * 0.16;
@@ -160,6 +161,7 @@ export const Grass: React.FC<{t: number}> = ({t}) => {
       mesh.setColorAt(i, c.setHSL(0.24 + (r() - 0.5) * 0.04, 0.45, 0.85 + r() * 0.3));
     }
     return {mesh, mat: uni};
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useLayoutEffect(() => {
     mat.uTime.value = t;

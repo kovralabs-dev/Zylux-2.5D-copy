@@ -32,7 +32,7 @@ const CameraRig: React.FC<{t: number}> = ({t}) => {
 };
 
 /** Sole basso e caldo con ombre nette; la zona d'ombra segue l'azione. */
-const SunLight: React.FC<{t: number}> = ({t}) => {
+export const SunLight: React.FC<{at: [number, number]}> = ({at}) => {
   const light = useMemo(() => {
     const l = new THREE.DirectionalLight('#ffe0b0', 2.5);
     l.castShadow = true;
@@ -49,11 +49,10 @@ const SunLight: React.FC<{t: number}> = ({t}) => {
     return l;
   }, []);
   useLayoutEffect(() => {
-    const cz = Math.min(napZ(t) - 6, 8);
-    light.target.position.set(0, 0, cz);
+    light.target.position.set(at[0], 0, at[1]);
     light.position.copy(SUN_DIR).multiplyScalar(40).add(light.target.position);
     light.target.updateMatrixWorld();
-  }, [t, light]);
+  }, [at, light]);
   return (
     <>
       <primitive object={light} />
@@ -75,7 +74,7 @@ const Scene: React.FC<{t: number}> = ({t}) => {
   return (
     <>
       <CameraRig t={t} />
-      <SunLight t={t} />
+      <SunLight at={[0, Math.min(nz - 6, 8)]} />
       <hemisphereLight args={['#dfe9f2', '#7f8f4c', 1.15]} />
       <ambientLight intensity={0.35} color="#ffe9cc" />
       <fog attach="fog" args={[HORIZON, 22, 150]} />
@@ -96,7 +95,7 @@ const Scene: React.FC<{t: number}> = ({t}) => {
 };
 
 /** Pugno sulle parole chiave: zoom 3,5% + scossa (come nel montaggio degli Short). */
-const punchStyle = (t: number): React.CSSProperties => {
+export const punchStyle = (t: number): React.CSSProperties => {
   let scale = 1;
   let dx = 0;
   let dy = 0;
@@ -111,7 +110,7 @@ const punchStyle = (t: number): React.CSSProperties => {
   return {transform: `translate(${dx}px, ${dy}px) scale(${scale})`, transformOrigin: '50% 42%'};
 };
 
-const FilmFX: React.FC = () => {
+export const FilmFX: React.FC = () => {
   const frame = useCurrentFrame();
   const r = rng(frame * 7919 + 13);
   const ox = Math.floor(r() * 512);
