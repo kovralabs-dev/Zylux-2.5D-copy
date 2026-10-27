@@ -16,10 +16,12 @@ export type WWWho =
   | 'hitler' | 'churchill' | 'montagu' | 'cholmondeley' | 'fleming' | 'godfrey' | 'mountbatten' | 'spilsbury' | 'coroner' | 'martin' | 'glyndwr' | 'pam'
   | 'jewell' | 'sailor' | 'fisherman' | 'doctor' | 'consul' | 'spy' | 'navyES' | 'officerDE' | 'rommel' | 'general' | 'landser' | 'tommy' | 'driver' | 'historian' | 'officerRN' | 'officerRN2'
   // Australia 1932 (Short "The Emu War")
-  | 'meredith' | 'sergeant' | 'gunner' | 'gunnerBare' | 'farmer' | 'birdman';
+  | 'meredith' | 'sergeant' | 'gunner' | 'gunnerBare' | 'farmer' | 'birdman'
+  // Francia, 1807 (Short "Napoleon and the Bunnies")
+  | 'napoleon' | 'napoleonBare' | 'berthier' | 'grenadier' | 'huntsman' | 'peasant1807' | 'officerFR';
 
-type Hair = 'hitler' | 'slick' | 'short' | 'wavy' | 'bald' | 'sides' | 'rolls' | 'messy' | 'none';
-type Hat = 'peak' | 'admiral' | 'navy' | 'navyWhite' | 'saddle' | 'rommel' | 'beret' | 'fedora' | 'panama' | 'flat' | 'brodie' | 'stahl' | 'sailor' | 'slouch' | 'bush';
+type Hair = 'hitler' | 'slick' | 'short' | 'wavy' | 'bald' | 'sides' | 'rolls' | 'messy' | 'forelock' | 'curly' | 'none';
+type Hat = 'peak' | 'admiral' | 'navy' | 'navyWhite' | 'saddle' | 'rommel' | 'beret' | 'fedora' | 'panama' | 'flat' | 'brodie' | 'stahl' | 'sailor' | 'slouch' | 'bush' | 'bicorne' | 'bicornePlume' | 'bearskin' | 'tricorne' | 'cap1807';
 type FaceBit = 'tooth' | 'stache' | 'whiteStache' | 'handlebar' | 'thinStache' | 'beard' | 'stubble' | 'glasses' | 'roundGlasses' | 'cigar' | 'holder';
 type Collar = 'tie' | 'bow' | 'roll' | 'open' | 'wing' | 'trench' | 'peter' | 'scarf' | 'none';
 
@@ -42,7 +44,7 @@ export type Spec = {
   belt?: string;
   strap?: boolean; // bandoliera diagonale (Sam Browne)
   tabs?: string; // mostrine sul colletto
-  medal?: 'iron' | 'wings' | 'ribbons' | 'pourlemerite';
+  medal?: 'iron' | 'wings' | 'ribbons' | 'pourlemerite' | 'legion';
   armband?: boolean;
   pockets?: boolean;
   pens?: boolean;
@@ -51,6 +53,10 @@ export type Spec = {
   patches?: boolean;
   lips?: string;
   skin?: 'tan';
+  epaulettes?: string; // spalline con la frangia (colore)
+  vest?: string; // panciotto visibile tra i risvolti
+  sash?: string; // fascia in vita
+  braid?: string; // ricami dorati sul petto
 };
 
 const NAVY: [string, string, string] = ['#2f3d60', '#243252', '#18233a'];
@@ -96,6 +102,16 @@ export const SPECS: Record<WWWho, Spec> = {
   gunner: {coat: AUS, brow: '#7a4426', hair: 'short', hairColor: '#8a4e2a', hat: 'slouch', hatColor: '#86744c', band: '#6b5a36', collar: 'none', belt: '#a8946a', pockets: true, buttons: {color: '#c9ad5c'}},
   gunnerBare: {coat: AUS, brow: '#7a4426', hair: 'messy', hairColor: '#8a4e2a', collar: 'none', belt: '#a8946a', pockets: true, buttons: {color: '#c9ad5c'}},
   farmer: {coat: ['#d4b27c', '#bf9b62', '#9c7c48'], brow: '#5a3a22', browW: 20, hair: 'short', hairColor: '#6a4426', hat: 'bush', hatColor: '#6e4c2e', band: '#3a2a1e', face: ['stubble'], collar: 'open', shirt: '#e8dcc0', medal: 'ribbons', pockets: true, skin: 'tan'},
+  // 1807: Napoleone (giacca blu, panciotto bianco, spalline d'oro, bicorno di traverso senza galloni), Berthier (ricami
+  // d'oro, bicorno con le piume bianche, capelli ricci), granatiere della Guardia (risvolti bianchi, colbacco), battitore
+  // della caccia in livrea verde col tricorno, contadino, ufficiale d'ordinanza
+  napoleon: {coat: ['#36559a', '#2a4682', '#1d3160'], brow: '#2a1a12', browW: 20, hair: 'forelock', hairColor: '#3a2618', hat: 'bicorne', hatColor: '#141318', collar: 'wing', tie: '#fffaf0', shirt: '#fffaf0', lapels: '#1d3160', vest: '#fbf6ea', epaulettes: '#e2b84a', buttons: {color: '#e2b84a'}, medal: 'legion'},
+  napoleonBare: {coat: ['#36559a', '#2a4682', '#1d3160'], brow: '#2a1a12', browW: 20, hair: 'forelock', hairColor: '#3a2618', collar: 'wing', tie: '#fffaf0', shirt: '#fffaf0', lapels: '#1d3160', vest: '#fbf6ea', epaulettes: '#e2b84a', buttons: {color: '#e2b84a'}, medal: 'legion'},
+  berthier: {coat: ['#36559a', '#2a4682', '#1d3160'], brow: '#5a3420', browW: 18, hair: 'curly', hairColor: '#6a4426', hat: 'bicornePlume', hatColor: '#141318', band: '#e2b84a', collar: 'wing', tie: '#fffaf0', shirt: '#fffaf0', braid: '#e2b84a', epaulettes: '#e2b84a', sash: '#c0392b', buttons: {color: '#e2b84a', double: true}},
+  grenadier: {coat: ['#36559a', '#2a4682', '#1d3160'], brow: '#2a1a12', browW: 22, hair: 'short', hairColor: '#2a1a12', hat: 'bearskin', hatColor: '#141318', face: ['stache'], collar: 'none', lapels: '#fbf6ea', epaulettes: '#c0392b', strap: true, belt: '#fbf6ea', buttons: {color: '#e2b84a', double: true}},
+  huntsman: {coat: ['#4a7a47', '#3c6639', '#2b4a29'], brow: '#5a3a22', browW: 20, hair: 'short', hairColor: '#7a4a26', hat: 'tricorne', hatColor: '#1a181c', band: '#e2b84a', face: ['stubble'], collar: 'wing', tie: '#fffaf0', shirt: '#fffaf0', braid: '#e2b84a', belt: '#5a3820', buttons: {color: '#e2b84a'}},
+  peasant1807: {coat: ['#d9cfb4', '#c8bc9c', '#a89a78'], brow: '#5a3a22', browW: 20, hair: 'messy', hairColor: '#7a5030', hat: 'cap1807', hatColor: '#6a3a2a', face: ['stubble'], collar: 'open', shirt: '#efe6d0', belt: '#5a3820', patches: true, skin: 'tan'},
+  officerFR: {coat: ['#36559a', '#2a4682', '#1d3160'], brow: '#2a1a12', hair: 'short', hairColor: '#2a1a12', hat: 'bicorne', hatColor: '#141318', face: ['thinStache'], collar: 'wing', tie: '#fffaf0', shirt: '#fffaf0', lapels: '#c0392b', epaulettes: '#e2b84a', buttons: {color: '#e2b84a'}},
   birdman: {coat: ['#8f7d5e', '#7b6a4c', '#61533a'], brow: '#2e2018', hair: 'wavy', hairColor: '#2e2018', face: ['roundGlasses'], collar: 'tie', tie: '#2f5d3a', lapels: '#61533a', pens: true, pockets: true},
 };
 
@@ -183,6 +199,27 @@ export const WWBody: React.FC<{who: WWWho; line: string; back: boolean; uid: str
           <path d="M 0 -18 L 6 -6 L 18 0 L 6 6 L 0 18 L -6 6 L -18 0 L -6 -6 Z" fill="#2f6db3" stroke="#e2b84a" strokeWidth={4} strokeLinejoin="round" />
         </g>
       )}
+      {!back && s.vest && (
+        <g>
+          <path d="M -46 -448 L 46 -448 L 58 -236 L -58 -236 Z" fill={s.vest} stroke={line} strokeWidth={6} strokeLinejoin="round" />
+          <path d="M -84 -446 L -34 -300 L -56 -236 L -112 -250 C -120 -330 -112 -420 -84 -446 Z M 84 -446 L 34 -300 L 56 -236 L 112 -250 C 120 -330 112 -420 84 -446 Z" fill={s.coat[1]} stroke={line} strokeWidth={6} strokeLinejoin="round" />
+          {[-410, -370, -330, -290].map((y) => <circle key={y} cx={0} cy={y} r={5} fill="#d9cfb8" stroke={line} strokeWidth={2} />)}
+        </g>
+      )}
+      {!back && s.braid && (
+        <g stroke={s.braid} strokeWidth={6} fill="none" strokeLinecap="round">
+          {[-410, -370, -330, -290].map((y) => <path key={y} d={`M -86 ${y} q 30 -10 58 0 M 86 ${y} q -30 -10 -58 0`} />)}
+          <path d="M -40 -450 Q 0 -430 40 -450" />
+        </g>
+      )}
+      {!back && s.medal === 'legion' && (
+        <g transform="translate(-58 -360)">
+          <path d="M -8 -26 L 8 -26 L 8 -6 L -8 -6 Z" fill="#c0392b" stroke={line} strokeWidth={3} />
+          <path d="M 0 -8 L 5 2 L 15 2 L 7 8 L 10 18 L 0 12 L -10 18 L -7 8 L -15 2 L -5 2 Z" fill="#fffaf0" stroke="#e2b84a" strokeWidth={3} strokeLinejoin="round" />
+        </g>
+      )}
+      {s.sash && <path d="M -124 -236 Q 0 -218 124 -236 L 124 -206 Q 0 -190 -124 -206 Z" fill={s.sash} stroke={line} strokeWidth={6} strokeLinejoin="round" />}
+      {s.sash && !back && <path d="M 100 -216 L 116 -150 L 92 -146 L 86 -206 Z M 112 -214 L 140 -156 L 120 -148 L 100 -206 Z" fill={s.sash} stroke={line} strokeWidth={5} strokeLinejoin="round" />}
       {/* bottoni */}
       {!back && s.buttons &&
         (s.buttons.double ? [-34, 34] : [0]).map((x) =>
@@ -227,6 +264,12 @@ export const WWBody: React.FC<{who: WWWho; line: string; back: boolean; uid: str
       )}
       {s.strap && <path d={back ? 'M 80 -446 L -100 -236' : 'M -80 -446 L 100 -236'} stroke={s.belt ?? '#3a2416'} strokeWidth={15} strokeLinecap="round" />}
       {s.strap && <path d={back ? 'M 80 -446 L -100 -236' : 'M -80 -446 L 100 -236'} stroke={line} strokeWidth={3} strokeLinecap="round" opacity={0.5} />}
+      {s.epaulettes && [-1, 1].map((sd) => (
+        <g key={sd} transform={`translate(${sd * 96} -444)`}>
+          {Array.from({length: 7}, (_, i) => <path key={i} d={`M ${-26 + i * 8.6} 6 L ${-28 + i * 9.2} 40`} stroke={s.epaulettes} strokeWidth={6} strokeLinecap="round" />)}
+          <ellipse cx={0} cy={2} rx={36} ry={16} fill={s.epaulettes} stroke={line} strokeWidth={6} />
+        </g>
+      ))}
     </g>
   );
 };
@@ -308,6 +351,14 @@ const HairFront: React.FC<{s: Spec; line: string}> = ({s, line}) => {
           <circle cx={-78} cy={-150} r={52} fill={c} stroke={line} strokeWidth={9} />
           <circle cx={74} cy={-152} r={52} fill={c} stroke={line} strokeWidth={9} />
           <path d="M -100 -170 Q -80 -186 -58 -170 M 52 -172 Q 74 -188 96 -172" stroke="#ffffff" strokeOpacity={0.22} strokeWidth={7} fill="none" strokeLinecap="round" />
+        </g>
+      );
+    case 'forelock':
+    case 'curly':
+      return (
+        <g>
+          <path d="M -163 -24 C -172 -150 -76 -180 0 -178 C 76 -180 172 -150 163 -24 C 148 -96 100 -124 0 -122 C -100 -124 -148 -96 -163 -24 Z" fill={c} stroke={line} strokeWidth={9} strokeLinejoin="round" />
+          {s.hair === 'forelock' && <path d="M -10 -130 C -30 -96 6 -76 22 -96 C 30 -108 16 -118 8 -108" fill="none" stroke={c} strokeWidth={13} strokeLinecap="round" />}
         </g>
       );
     case 'messy':
@@ -439,6 +490,50 @@ const HatShape: React.FC<{s: Spec; line: string; rear?: boolean}> = ({s, line, r
           <path d="M -90 -200 Q -40 -224 20 -216" stroke="#ffffff" strokeOpacity={0.16} strokeWidth={10} fill="none" strokeLinecap="round" />
         </g>
       );
+    case 'bicorne':
+    case 'bicornePlume':
+      // bicorno portato "di traverso" (en bataille): mezzaluna larga con le punte ai lati, coccarda tricolore
+      return (
+        <g>
+          {s.hat === 'bicornePlume' && <path d="M -268 -112 Q -230 -250 0 -300 Q 230 -250 268 -112 Q 220 -230 0 -270 Q -220 -230 -268 -112 Z" fill="#fffaf0" stroke={line} strokeWidth={6} strokeLinejoin="round" />}
+          <path d="M -262 -108 Q -236 -232 0 -276 Q 236 -232 262 -108 Q 140 -148 0 -146 Q -140 -148 -262 -108 Z" fill={c} stroke={line} strokeWidth={8} strokeLinejoin="round" />
+          {s.hat === 'bicornePlume' && <path d="M -244 -118 Q -120 -154 0 -152 Q 120 -154 244 -118" stroke={s.band ?? '#e2b84a'} strokeWidth={8} fill="none" />}
+          <path d="M -180 -190 Q -60 -240 40 -238" stroke="#ffffff" strokeOpacity={0.12} strokeWidth={14} fill="none" strokeLinecap="round" />
+          {!rear && (
+            <g transform="translate(-118 -186)">
+              <circle r={30} fill="#2d4f9a" stroke={line} strokeWidth={5} />
+              <circle r={20} fill="#fffaf0" />
+              <circle r={10} fill="#c0392b" />
+              <path d="M 0 30 L 0 64" stroke="#e2b84a" strokeWidth={7} />
+            </g>
+          )}
+        </g>
+      );
+    case 'bearskin':
+      return (
+        <g>
+          <path d="M -170 -96 C -200 -260 -150 -430 0 -440 C 150 -430 200 -260 170 -96 Q 0 -120 -170 -96 Z" fill={c} stroke={line} strokeWidth={8} strokeLinejoin="round" />
+          {Array.from({length: 9}, (_, i) => <path key={i} d={`M ${-130 + i * 32} -150 q ${8 - (i % 3) * 6} -120 ${-4 + (i % 2) * 8} -240`} stroke="#2e2c34" strokeWidth={6} fill="none" strokeLinecap="round" />)}
+          {!rear && <path d="M -60 -120 L -48 -210 L 48 -210 L 60 -120 Z" fill="#e2b84a" stroke={line} strokeWidth={6} strokeLinejoin="round" />}
+          {!rear && <path d="M -26 -150 L 0 -190 L 26 -150 Z" fill="#c9a03a" />}
+          <path d="M 150 -170 Q 200 -260 168 -360" stroke="#c0392b" strokeWidth={26} strokeLinecap="round" fill="none" />
+          <path d="M -150 -150 Q -60 -110 30 -160" stroke="#fbf6ea" strokeWidth={8} fill="none" strokeDasharray="12 8" />
+        </g>
+      );
+    case 'tricorne':
+      return (
+        <g>
+          <path d="M -230 -118 Q -150 -150 -120 -230 Q 0 -280 120 -230 Q 150 -150 230 -118 Q 120 -90 0 -128 Q -120 -90 -230 -118 Z" fill={c} stroke={line} strokeWidth={8} strokeLinejoin="round" />
+          <path d="M -214 -122 Q -140 -148 -116 -220 M 214 -122 Q 140 -148 116 -220 M -200 -116 Q -110 -98 0 -132 Q 110 -98 200 -116" stroke={s.band ?? '#e2b84a'} strokeWidth={7} fill="none" />
+        </g>
+      );
+    case 'cap1807':
+      return (
+        <g>
+          <path d="M -160 -110 C -176 -210 -80 -246 10 -240 C 120 -236 180 -190 170 -110 Q 0 -90 -160 -110 Z" fill={c} stroke={line} strokeWidth={8} strokeLinejoin="round" />
+          <path d="M 100 -226 Q 200 -250 210 -170 Q 214 -140 190 -134" stroke={line} strokeWidth={8} fill={c} />
+        </g>
+      );
     case 'sailor':
       return (
         <g>
@@ -459,6 +554,8 @@ export const WWHead: React.FC<{who: WWWho; line: string}> = ({who, line}) => {
   return (
     <g>
       {s.hair !== 'none' && s.hair !== 'bald' && sideHair(s.hairColor ?? '#2a1a12', line)}
+      {s.hair === 'curly' && [-1, 1].map((sd) => [0, 1, 2].map((i) => <circle key={`${sd}${i}`} cx={sd * (150 + (i % 2) * 14)} cy={-70 + i * 34} r={22} fill={s.hairColor} stroke={line} strokeWidth={6} />))}
+      {s.hair === 'forelock' && <path d="M -26 -128 C -40 -98 -22 -66 8 -70 C -8 -82 -12 -100 4 -126 Z" fill={s.hairColor} stroke={line} strokeWidth={5} strokeLinejoin="round" />}
       <HatShape s={s} line={line} />
     </g>
   );
@@ -539,3 +636,6 @@ export const WWFace: React.FC<{who: WWWho; line: string; layer: 'under' | 'over'
     </g>
   );
 };
+
+/** Il bicorno di Napoleone da solo (per farlo volare via o sollevare dai capelli dritti). Origine = centro della testa. */
+export const Bicorne: React.FC<{line?: string}> = ({line = '#3a2216'}) => <HatShape s={SPECS.napoleon} line={line} />;

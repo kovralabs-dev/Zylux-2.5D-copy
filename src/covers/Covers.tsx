@@ -14,6 +14,8 @@ import {Eyelash, LetterSheet, Magnifier} from '../lib/propsSpy';
 import {DeskTop} from '../lib/setsSpy';
 import {Emu} from '../lib/Emu';
 import {LewisGun, OutbackSky, RedEarth, WheatField} from '../lib/setsOutback';
+import {Rabbit} from '../lib/Rabbit';
+import {HuntTent, Meadow, MeadowSky} from '../lib/setsHunt1807';
 
 /* =====================================================================
  * COPERTINE (miniature) degli Short, 1080×1920, nello stile dei canali di storia animata (es. Squire Explains):
@@ -272,6 +274,31 @@ export const CoverEmuWar: React.FC = () => (
   </AbsoluteFill>
 );
 
+export const CoverNapoleon: React.FC = () => (
+  <AbsoluteFill>
+    <Svg bg="#e7ab6c" filter="saturate(1.22) brightness(1.06) contrast(1.06)">
+      <MeadowSky t={1} horizon={1150} sunX={820} sunY={900} rays={1} />
+      <g transform="translate(150 1170) scale(0.55)"><HuntTent t={1} /></g>
+      <Meadow t={1} y0={1190} y1={1700} rows={5} seed={3} flowers={0.25} />
+      {/* l'onda di conigli dietro */}
+      {[[160, 1330, 0.42, 'grey'], [330, 1300, 0.4, 'cream'], [520, 1340, 0.44, 'black'], [900, 1310, 0.42, 'spotted'], [1010, 1360, 0.46, 'white'], [80, 1420, 0.5, 'brown']].map(([x, y, s, f], i) => (
+        <g key={i} transform={`translate(${x} ${y}) scale(${s})`}>
+          <Rabbit t={0.3 + i} view="front" phase={0.25 + i * 0.13} fur={f as 'white'} expr="angry" seed={i + 3} />
+        </g>
+      ))}
+      {/* Napoleone in fuga, terrorizzato */}
+      <Big who="napoleon" x={560} y={1900} s={1.2} expr="surprised" look={-0.4} armL={150} armR={150} tilt={-6} />
+      {/* conigli in primo piano che lo caricano */}
+      <g transform="translate(160 1930) scale(1.15)"><Rabbit t={1} view="front" phase={0.3} fur="white" expr="angry" seed={21} /></g>
+      <g transform="translate(930 1960) scale(1.3)"><Rabbit t={2} view="front" phase={0.12} fur="dutch" expr="angry" seed={22} /></g>
+      <Meadow t={1.3} y0={1760} y1={2060} rows={2} seed={8} hScale={2.4} flowers={0.3} />
+      <Glow id="cvSunN" x={820} y={900} r={620} color="#fff2c8" o={0.4} />
+    </Svg>
+    <CoverFX top={0.55} />
+    <CoverTitle l1="NAPOLEON VS" l2="1,000 BUNNIES" />
+  </AbsoluteFill>
+);
+
 export const COVERS: {id: string; component: React.FC; w?: number; h?: number}[] = [
   {id: 'clock-dream', component: CoverClockDream},
   {id: 'walk-circles', component: CoverWalkCircles},
@@ -279,6 +306,7 @@ export const COVERS: {id: string; component: React.FC; w?: number; h?: number}[]
   {id: 'window-fall', component: CoverWindowFall},
   {id: 'eyelash', component: CoverEyelash},
   {id: 'emu-war', component: CoverEmuWar},
+  {id: 'napoleon-bunnies', component: CoverNapoleon},
   // video lunghi (16:9)
   {id: 'operation-mincemeat', component: CoverMincemeat, w: 1920, h: 1080},
 ];
