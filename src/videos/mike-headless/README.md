@@ -17,6 +17,11 @@ Original synthesized foley, no external recordings or ambient beds.
 
 ## Rebuild
 
+Copy the supplied voice from `originale/voce-originale.wav` in the delivered
+CapCut package to `public/videos/mike-headless/voice.wav` before rebuilding.
+The WAV is included there unchanged (SHA-256
+`1c00b864bc6f9d752d8993aecd6ce9c36c6856e41c03be71c6723f394d24a311`).
+
 ```bash
 npm ci
 python3 -m venv --system-site-packages .venv
@@ -50,3 +55,11 @@ continued growth, Life appearance and 18-month survival follow these accounts.
 Reactions, costumes, bow tie and sets are stylized dramatizations. The Life
 page is an illustrated reconstruction, not a historical magazine cover.
 The brain diagram is simplified. No generated images or archival clips.
+
+## Final checks
+
+TypeScript passes. All 25 shots were inspected before rendering. Frame zero
+and frame 1503 match exactly before video compression. The final H.264/AAC
+MP4 decodes fully: 1504 frames, 1080×1920, 30 fps, 50.133333 seconds.
+AAC loudness measures -14.2 LUFS integrated, -2.0 dBTP. Every CapCut stem
+starts at zero and lasts 50.133333 seconds. Original voice bytes match.
