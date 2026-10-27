@@ -8,8 +8,8 @@ import {Shot16, spring} from './kit';
 /* Cartello del numero di ogni storia ("Number six. The War of Jenkins' Ear."): un'insegna di legno appesa a due corde
  * che cala dall'alto (transizione "rank") e dondola; il numero sbatte sopra, il titolo compare parola per parola,
  * l'icona della guerra rimbalza accanto. Sfondo: raggi di luce che girano piano. */
-export const RankCard: React.FC<{t: number; start: number; numAt: number; titleAt: number; n: string; title: string; years: string; icon: React.ReactNode; tone?: string}> = ({
-  t, start, numAt, titleAt, n, title, years, icon, tone = '#1f2a44',
+export const RankCard: React.FC<{t: number; start: number; numAt: number; titleAt: number; n: string; title: string; years: string; icon: React.ReactNode; tone?: string; extra?: React.ReactNode}> = ({
+  t, start, numAt, titleAt, n, title, years, icon, tone = '#1f2a44', extra,
 }) => {
   const swing = Math.sin((t - start) * 5.5) * 6 * Math.exp(-(t - start) * 1.6);
   const num = ramp(t, numAt - 0.05, numAt + 0.7);
@@ -75,6 +75,7 @@ export const RankCard: React.FC<{t: number; start: number; numAt: number; titleA
               </g>
               <text x={180} y={770} textAnchor="middle" fontFamily={FONT_PRINT} fontWeight={700} fontSize={44} fill="#4a2a14" letterSpacing={8} opacity={ramp(t, titleAt + 0.5, titleAt + 0.9)}>{years}</text>
               <g transform={`translate(560 760) scale(${ico}) rotate(${Math.sin(t * 3) * 6})`}>{icon}</g>
+              {extra}
             </g>
           ),
         },

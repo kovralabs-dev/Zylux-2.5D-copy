@@ -4,6 +4,8 @@ import {
   Boarding, CommonsScene, CubaMap, Declare, EarCut, EarFlag, EarGone, Guarda, HandBack, JenkinsHelm, KingThreat, MeltMap, NeedReason, Newspapers, NobodyWon, Rank6, SailHome, SeaBattle, Shelf, Sillier,
   Sword, Trade, Uproar,
 } from './Jenkins';
+import {BolArmy, Chase, FieldScene, GrabBucket, Historians, ItalyMapScene, ModArmy, ModenaNo, Opera, Poem, Popes, Rank5, Rivals, Sneak, Steal, TowerScene, Trophy, WantsBack, Waiting, Wins} from './Bucket';
+import {Bombard, CinemaScene, ConsulateScene, Escape, FlagHalf, KhalidScene, LockIn, NineForty, Rank4, Ruins, ScaleScene, StopwatchScene, Sunk, ThroneScene, Ultimatum, ZanMap} from './Zanzibar';
 
 /* Disegno di ogni inquadratura (chiave di S → scena). Le transizioni sono in transitions.ts. */
 export const SCENES: Record<string, (t: number) => React.ReactNode> = {
@@ -41,4 +43,42 @@ export const SCENES: Record<string, (t: number) => React.ReactNode> = {
   nobodyWon: (t) => <NobodyWon t={t} />,
   earGone: (t) => <EarGone t={t} />,
   sillier: (t) => <Sillier t={t} />,
+  // 5 · la secchia
+  rank5: (t) => <Rank5 t={t} />,
+  italyMap: (t) => <ItalyMapScene t={t} />,
+  rivals: (t) => <Rivals t={t} />,
+  sneak: (t) => <Sneak t={t} />,
+  steal: (t) => <Steal t={t} />,
+  wantsBack: (t) => <WantsBack t={t} />,
+  modenaNo: (t) => <ModenaNo t={t} />,
+  bolArmy: (t) => <BolArmy t={t} />,
+  modArmy: (t) => <ModArmy t={t} />,
+  wins: (t) => <Wins t={t} />,
+  field: (t) => <FieldScene t={t} />,
+  chase: (t) => <Chase t={t} />,
+  grabBucket: (t) => <GrabBucket t={t} />,
+  historians: (t) => <Historians t={t} />,
+  popes: (t) => <Popes t={t} />,
+  trophy: (t) => <Trophy t={t} />,
+  poem: (t) => <Poem t={t} />,
+  opera: (t) => <Opera t={t} />,
+  tower: (t) => <TowerScene t={t} />,
+  waiting: (t) => <Waiting t={t} />,
+  // 4 · Zanzibar
+  rank4: (t) => <Rank4 t={t} />,
+  zanMap: (t) => <ZanMap t={t} />,
+  flagHalf: (t) => <FlagHalf t={t} />,
+  throne: (t) => <ThroneScene t={t} />,
+  khalid: (t) => <KhalidScene t={t} />,
+  ultimatum: (t) => <Ultimatum t={t} />,
+  lockIn: (t) => <LockIn t={t} />,
+  bombard: (t) => <Bombard t={t} />,
+  nineForty: (t) => <NineForty t={t} />,
+  ruins: (t) => <Ruins t={t} />,
+  sunk: (t) => <Sunk t={t} />,
+  scale: (t) => <ScaleScene t={t} />,
+  stopwatch: (t) => <StopwatchScene t={t} />,
+  cinema: (t) => <CinemaScene t={t} />,
+  escape: (t) => <Escape t={t} />,
+  consulate: (t) => <ConsulateScene t={t} />,
 };

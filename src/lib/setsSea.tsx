@@ -46,8 +46,8 @@ export const SeaSky: React.FC<{id: string; t: number; tone?: SkyTone; x0?: numbe
       {sun && (
         <g>
           <circle cx={sun[0]} cy={sun[1]} r={night ? 160 : 260} fill={`url(#${id}sun)`} />
-          <circle cx={sun[0]} cy={sun[1]} r={night ? 46 : 70} fill={night ? '#f8f3dc' : '#fff4d0'} />
-          {night && <circle cx={sun[0] + 16} cy={sun[1] - 10} r={40} fill={a} opacity={0.35} />}
+          <circle cx={sun[0]} cy={sun[1]} r={night ? 56 : 70} fill={night ? '#fbf7e4' : '#fff4d0'} />
+          {night && [[-16, -12, 10], [14, 8, 7], [-6, 20, 6]].map(([dx, dy, rr], i) => <circle key={i} cx={sun[0] + dx} cy={sun[1] + dy} r={rr} fill="#e6dfc4" />)}
         </g>
       )}
       {Array.from({length: clouds}, (_, i) => {
