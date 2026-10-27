@@ -69,4 +69,6 @@ Recorded-source licenses: https://kenney.nl/support and https://sonniss.com/gdc-
 
 TypeScript passes. The first and final source frames match. The original voice
 bytes are unchanged. Revision 2's AAC audio measures -14.0 LUFS integrated and
--1.9 dBTP. The final full-video decode check is performed after encoding.
+-1.9 dBTP. The final H.264/AAC video decodes fully: 1504 frames at 1080×1920 / 30 fps,
+50.133333 seconds. All CapCut stems are aligned and the original voice checksum
+matches. The revised MP4 is 80.45 MB and its CapCut package is 133.49 MB.
