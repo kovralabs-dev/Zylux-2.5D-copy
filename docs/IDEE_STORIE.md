@@ -29,5 +29,7 @@ Già realizzati: Clock Dream, Walk in Circles, The Pig on Trial (processo al mai
 | L7 | **L'imperatore Norton** (San Francisco, 1859–1880) | un uomo in bancarotta si proclama Imperatore degli Stati Uniti e la città lo asseconda: banconote, decreti, funerale con migliaia di persone | proposta |
 | L8 | Animali processati, Defenestrazioni di Praga, Sogni lucidi, Peste del ballo 1518 | prime proposte (estensioni degli Short) | proposta |
 
+| L9 | **Le 6 guerre più stupide della storia** (raccolta) | Jenkins' Ear (1739), Secchia (1325), Anglo-Zanzibar (1896, 38 min), Pig War (1859), Emu War (1932), Napoleone e i conigli (1807); scelta coi dati vidIQ del 27/10/2026: "emu war" ~116K ricerche/mese (+275%), "pig war" ~20K (+164%), "shortest war in history" ~18K; il formato "storie assurde in fila" è quello che esplode di più tra i canali piccoli | in lavorazione (script dato il 27/10/2026, `src/videos/dumbest-wars/script.txt`) |
+
 Durate stimate da proporre: Mincemeat e Torre Eiffel 10–12 min, Guerra del Maiale 8–10, Onoda ~10, Norton ~8.
 Struttura dei lunghi: si parte dal momento più assurdo, mini colpo di scena ogni 60–90 s, un "debito" aperto all'inizio e pagato alla fine, capitoli brevi, 2–3 momenti 3D.
