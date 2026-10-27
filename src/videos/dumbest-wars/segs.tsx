@@ -5,6 +5,10 @@ import {
   Sword, Trade, Uproar,
 } from './Jenkins';
 import {BolArmy, Chase, FieldScene, GrabBucket, Historians, ItalyMapScene, ModArmy, ModenaNo, Opera, Poem, Popes, Rank5, Rivals, Sneak, Steal, TowerScene, Trophy, WantsBack, Waiting, Wins} from './Bucket';
+import {
+  Arrest, Bay, BaynesScene, CallArmy, Camp, CutlarDoor, Envoys, Escalate, FenceScene, Gettysburg, Governor, Grave, GriffinScene, Haggle, Holidays, Kaiser, Landing, OverPig, PickettLater, PnwMap, Potatoes, Rank3,
+  Seasons, ShotScene, Squabble, StandoffScene, Stay, TwoFlags,
+} from './PigWar';
 import {Bombard, CinemaScene, ConsulateScene, Escape, FlagHalf, KhalidScene, LockIn, NineForty, Rank4, Ruins, ScaleScene, StopwatchScene, Sunk, ThroneScene, Ultimatum, ZanMap} from './Zanzibar';
 
 /* Disegno di ogni inquadratura (chiave di S → scena). Le transizioni sono in transitions.ts. */
@@ -81,4 +85,33 @@ export const SCENES: Record<string, (t: number) => React.ReactNode> = {
   cinema: (t) => <CinemaScene t={t} />,
   escape: (t) => <Escape t={t} />,
   consulate: (t) => <ConsulateScene t={t} />,
+  // 3 · il maiale
+  rank3: (t) => <Rank3 t={t} />,
+  pnwMap: (t) => <PnwMap t={t} />,
+  twoFlags: (t) => <TwoFlags t={t} />,
+  fence: (t) => <FenceScene t={t} />,
+  cutlarDoor: (t) => <CutlarDoor t={t} />,
+  potatoes: (t) => <Potatoes t={t} />,
+  shot: (t) => <ShotScene t={t} />,
+  griffin: (t) => <GriffinScene t={t} />,
+  haggle: (t) => <Haggle t={t} />,
+  arrest: (t) => <Arrest t={t} />,
+  callArmy: (t) => <CallArmy t={t} />,
+  landing: (t) => <Landing t={t} />,
+  escalate: (t) => <Escalate t={t} />,
+  camp: (t) => <Camp t={t} />,
+  bay: (t) => <Bay t={t} />,
+  standoff: (t) => <StandoffScene t={t} />,
+  overPig: (t) => <OverPig t={t} />,
+  governor: (t) => <Governor t={t} />,
+  baynes: (t) => <BaynesScene t={t} />,
+  squabble: (t) => <Squabble t={t} />,
+  stay: (t) => <Stay t={t} />,
+  seasons: (t) => <Seasons t={t} />,
+  holidays: (t) => <Holidays t={t} />,
+  envoys: (t) => <Envoys t={t} />,
+  kaiser: (t) => <Kaiser t={t} />,
+  grave: (t) => <Grave t={t} />,
+  pickettLater: (t) => <PickettLater t={t} />,
+  gettysburg: (t) => <Gettysburg t={t} />,
 };

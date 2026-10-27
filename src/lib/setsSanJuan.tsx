@@ -177,9 +177,10 @@ export const RailFence: React.FC<{x0: number; x1: number; y: number; s?: number;
       {[0.35, 0.7].map((k) => <path key={k} d={`M ${x0} ${y - 190 * s * k - 10} L ${x1} ${y - 190 * s * k - 14}`} stroke={OUT} strokeWidth={30 * s} strokeLinecap="round" />)}
       {[0.35, 0.7].map((k) => <path key={`b${k}`} d={`M ${x0} ${y - 190 * s * k - 10} L ${x1} ${y - 190 * s * k - 14}`} stroke="#a87a4a" strokeWidth={20 * s} strokeLinecap="round" />)}
       {/* tacche di gesso: le visite del maiale */}
-      {Array.from({length: tally}, (_, i) => (
-        <path key={`t${i}`} d={i % 5 === 4 ? `M ${x0 + 40 * s} ${y - 126 * s} L ${x0 + (40 + 4 * 16) * s} ${y - 86 * s}` : `M ${x0 + (44 + (i % 5) * 16) * s} ${y - 130 * s} L ${x0 + (44 + (i % 5) * 16) * s} ${y - 84 * s}`} stroke="#fbf6ea" strokeWidth={6 * s} strokeLinecap="round" />
-      ))}
+      {Array.from({length: Math.floor(tally)}, (_, i) => {
+        const gx = x0 + (Math.floor(i / 5) * 100) * s; // gruppi da cinque (quattro tacche e la barra)
+        return <path key={`t${i}`} d={i % 5 === 4 ? `M ${gx + 36 * s} ${y - 126 * s} L ${gx + (40 + 4 * 16) * s} ${y - 86 * s}` : `M ${gx + (44 + (i % 5) * 16) * s} ${y - 130 * s} L ${gx + (44 + (i % 5) * 16) * s} ${y - 84 * s}`} stroke="#fbf6ea" strokeWidth={6 * s} strokeLinecap="round" />;
+      })}
     </g>
   );
 };
