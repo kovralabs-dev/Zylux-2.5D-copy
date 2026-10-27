@@ -37,10 +37,10 @@ const CloseBird:React.FC<{t:number}>=({t})=>{
  {t>3.05&&t<3.55&&burst(520,635,190,11)}
  </Frame>;
 };
-const Feet:React.FC<{t:number}>=({t})=><Frame t={t}><Barn t={t}/><g transform="translate(-160 220)"><Bird x={510+(t-4.1)*120} y={1510} s={3.1} t={t} walk phase={(t-4.1)*1.55} wing={.15}/><Dust t={t} at={4.12} x={400} y={1520}/><Dust t={t} at={4.45} x={560} y={1520}/></g><g opacity=".4" fill="#e8c586"><ellipse cx="80" cy="1560" rx="155" ry="38"/><ellipse cx="1000" cy="1620" rx="180" ry="40"/></g></Frame>;
+const Feet:React.FC<{t:number}>=({t})=><Frame t={t}><Barn t={t}/><g transform="translate(-160 220)"><Bird x={510+(t-4.1)*120} y={1510} s={3.1} t={t} walk phase={(t-4.1)*.261} wing={.15}/><Dust t={t} at={4.12} x={400} y={1520}/></g><g opacity=".4" fill="#e8c586"><ellipse cx="80" cy="1560" rx="155" ry="38"/><ellipse cx="1000" cy="1620" rx="180" ry="40"/></g></Frame>;
 const Establish:React.FC<{t:number}>=({t})=>{
  const p=ramp(t,5.3,5.65), sway=1.5*Math.sin(t*2);
- return <Frame t={t}><Farm t={t}/><Person who="mikeFarmer" x={312} y={1460} s={1.1} t={t} expr="surprised" look={1}/><Bird x={710+(t-5.26)*90} y={1480} s={1.3} t={t} walk phase={(t-5.26)*1.3} wing={.1}/>
+ return <Frame t={t}><Farm t={t}/><Person who="mikeFarmer" x={312} y={1460} s={1.1} t={t} expr="surprised" look={1}/><Bird x={710+(t-5.26)*90} y={1480} s={1.3} t={t} walk phase={(t-5.26)*.466} wing={.1}/>
  <g transform={`translate(580 610) rotate(${sway}) scale(${.84+.16*p})`} opacity={p}><path d="M-335 -112 Q0 -140 335 -112 L325 72 Q0 102 -325 72Z" fill="#f5dda4" stroke="#704b35" strokeWidth="13"/><path d="M-290 -75 H290 M-290 40 H290" stroke="#9f744e" strokeWidth="5"/>{title('COLORADO',0,0,65)}<text x="0" y="52" textAnchor="middle" fill="#75513a" fontSize="36" fontFamily="serif" fontWeight="bold">1945</text></g>
  </Frame>;
 };
@@ -99,11 +99,12 @@ const Xray:React.FC<{t:number}>=({t})=>{
  </Frame>;
 };
 const Promotion:React.FC<{t:number}>=({t})=>{
- const carX=100+Math.min(650,(t-27.55)*260), wheel=t*320;
+ const carX=100+Math.min(650,(t-27.55)*260), wheel=(t-27.55)*248;
  return <Frame t={t}><Farm t={t}/><path d="M0 1300 Q560 1180 1080 1300 V1920 H0Z" fill="#bb9868"/>
  <path d="M-60 1550 Q500 1430 1140 1550" fill="none" stroke="#e4c791" strokeWidth="55" strokeDasharray="75 55" opacity=".55"/>
  <g transform={`translate(${carX} 1390)`}><path d="M-230 -92 L-145 -92 L-95 -205 H120 Q160 -200 195 -90 H280 Q325 -90 320 -20 L-235 -20Z" fill="#ad593d" stroke={INK} strokeWidth="13"/><path d="M-75 -183 H98 Q129 -179 148 -106 H-112Z" fill="#c2d3b7" stroke={INK} strokeWidth="9"/><path d="M10 -182 V-107" stroke={INK} strokeWidth="9"/><circle cx="-140" cy="-15" r="60" fill="#453a31" stroke="#b9a37e" strokeWidth="10"/><circle cx="205" cy="-15" r="60" fill="#453a31" stroke="#b9a37e" strokeWidth="10"/><g stroke="#d2b98b" strokeWidth="7" transform={`rotate(${wheel} -140 -15)`}><path d="M-190 -15 h100 M-140 -65 v100"/></g><g stroke="#d2b98b" strokeWidth="7" transform={`rotate(${wheel} 205 -15)`}><path d="M155 -15 h100 M205 -65 v100"/></g></g>
  <g transform={`translate(${carX-50} 1248) scale(.47)`}><circle r="108" fill="#f5d4ad" stroke={INK} strokeWidth="13"/><path d="M-65 -20 Q-45 -45 -20 -20 M25 -20 Q45 -45 65 -20 M-35 35 Q0 62 36 35" fill="none" stroke={INK} strokeWidth="9" strokeLinecap="round"/></g>
+ <Bird x={carX+55} y={1190} s={.46} t={t} bow wing={spike(t,28.35,.6)*.55}/>
  <path d="M80 505 C250 435 310 570 455 535 S755 465 925 490" fill="none" stroke="#f7e1ae" strokeWidth="9" strokeDasharray="20 16"/>
  <g transform="translate(880 492)"><circle r="30" fill="#ae563a" stroke="#6c4833" strokeWidth="8"/><path d="M-13 -3 L0 13 25 -25" stroke="#f7dfab" strokeWidth="8" fill="none"/></g>
  <Dust t={t} at={27.8} x={160} y={1420} scale={.7}/>
@@ -118,8 +119,7 @@ const Tickets:React.FC<{t:number}>=({t})=>{
  </Frame>;
 };
 const Port:React.FC<{t:number}>=({t})=><Frame t={t}><Harbor t={t}/>
- <Person who="mikeSailor" x={200+(t-32.6)*90} y={1480} s={1.4} t={t} expr="neutral" walk={(t-32.6)*7} side={1}/><Person who="mikeSailor" x={535+(t-32.6)*70} y={1500} s={1.18} t={t+.8} expr="happy" walk={(t-32.6)*7+2} side={1}/>
- <g transform="translate(790 675) rotate(-7)"><path d="M-175 -120 H175 V120 H-175Z" fill="#efdaa8" stroke="#79543a" strokeWidth="12"/>{title('CALIFORNIA',0,-12,42,'#493b2f')}<path d="M-125 30 Q-40 90 40 30 Q88 2 130 35" stroke="#9f7250" strokeWidth="7" fill="none"/></g>
+ <Person who="mikeSailor" x={200+(t-32.6)*90} y={1480} s={1.4} t={t} expr="neutral" walk={(t-32.6)*1.35} side={1}/><Person who="mikeSailor" x={535+(t-32.6)*70} y={1500} s={1.18} t={t+.8} expr="happy" walk={(t-32.6)*1.24+2} side={1}/>
  </Frame>;
 const Sailors:React.FC<{t:number}>=({t})=><Frame t={t}><Harbor t={t}/>
  <Person who="mikeSailor" x={220} y={1450} s={1.65} t={t} expr="surprised" armR={45} look={1}/><Person who="mikeSailor" x={930} y={1440} s={1.55} t={t+.4} expr="excited" armL={70} look={-1}/><Stump x={568} y={1515} s={1.35}/><Bird x={580} y={1370} s={1.62} t={t} bow wing={spike(t,35.7,.7)*.6}/>
