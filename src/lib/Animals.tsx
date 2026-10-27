@@ -25,7 +25,16 @@ export const trotX = (seconds: number, f: number, L: number) => seconds * 2 * L 
 export type PigExpr = 'neutral' | 'worried' | 'surprised' | 'happy' | 'sly' | 'scared';
 
 /** Il maiale (protagonista della storia di Falaise). phase = fase del trotto (undefined = fermo). */
-export const Pig: React.FC<{expr?: PigExpr; phase?: number; clothes?: number; look?: number; sweat?: boolean; tilt?: number}> = ({expr = 'neutral', phase, clothes = 0, look = 0, sweat, tilt = 0}) => {
+/** Colori del maiale: rosa (Falaise) o nero di razza Berkshire (il maiale di San Juan, 1859) con muso rosa. */
+const PIG_COLS = {
+  pink: {body: '#f6aabd', hi: '#ffc6d3', ear: '#f08aa3', snout: '#f08aa3', brow: '#8a3a50', cheek: '#ff8c8c'},
+  black: {body: '#3c3438', hi: '#5c5258', ear: '#2c2629', snout: '#f2b3b8', brow: '#1a1416', cheek: '#e07a8a'},
+};
+
+/** chew = 0..1 il maiale mastica (mandibola e guance che vanno su e giù). */
+export const Pig: React.FC<{expr?: PigExpr; phase?: number; clothes?: number; look?: number; sweat?: boolean; tilt?: number; fur?: 'pink' | 'black'; chew?: number; t?: number}> = ({expr = 'neutral', phase, clothes = 0, look = 0, sweat, tilt = 0, fur = 'pink', chew = 0, t = 0}) => {
+  const P = PIG_COLS[fur];
+  const jaw = chew > 0 ? Math.abs(Math.sin(t * 9)) * 10 * chew : 0;
   // vestiti a strati (1 giacca con maniche, 2 + calzoni, 3 + cappello con piuma)
   const L = 64;
   const moving = phase !== undefined;
@@ -64,7 +73,13 @@ export const Pig: React.FC<{expr?: PigExpr; phase?: number; clothes?: number; lo
         <circle cx={181 + look * 4} cy={-235} r={8} fill="#1a0f0a" />
       </g>
     ) : expr === 'happy' ? (
-      <path d="M 164 -232 Q 178 -246 192 -232" stroke="#1a0f0a" strokeWidth={7} fill="none" strokeLinecap="round" />
+      <path d="M 164 -232 Q 178 -246 192 -232" stroke={fur === 'black' ? '#fffaf0' : '#1a0f0a'} strokeWidth={7} fill="none" strokeLinecap="round" />
+    ) : fur === 'black' ? (
+      <g>
+        <circle cx={180} cy={-234} r={17} fill="#fffaf0" stroke={OUT} strokeWidth={4} />
+        <circle cx={182 + look * 5} cy={-233} r={9} fill="#1a0f0a" />
+        <circle cx={185 + look * 5} cy={-237} r={3} fill="#ffffff" />
+      </g>
     ) : (
       <circle cx={180 + look * 5} cy={-234} r={11} fill="#1a0f0a" />
     );
@@ -75,8 +90,8 @@ export const Pig: React.FC<{expr?: PigExpr; phase?: number; clothes?: number; lo
       <g transform={`translate(0 ${bob}) rotate(${tilt} 0 -150)`}>
         {/* coda a ricciolo */}
         <path d="M -150 -170 q -40 -10 -36 -40 q 6 -24 26 -12 q 14 12 -6 22" stroke={OUT} strokeWidth={9} fill="none" strokeLinecap="round" />
-        <ellipse cx={0} cy={-155} rx={158} ry={98} fill="#f6aabd" stroke={OUT} strokeWidth={10} />
-        <ellipse cx={-20} cy={-180} rx={110} ry={50} fill="#ffc6d3" opacity={0.6} />
+        <ellipse cx={0} cy={-155} rx={158} ry={98} fill={P.body} stroke={OUT} strokeWidth={10} />
+        <ellipse cx={-20} cy={-180} rx={110} ry={50} fill={P.hi} opacity={0.6} />
         {clothes >= 1 && (
           <g>
             <path d="M -60 -246 Q 40 -262 120 -230 L 130 -90 Q 30 -60 -70 -80 Z" fill="#2f5d8c" stroke={OUT} strokeWidth={9} strokeLinejoin="round" />
@@ -86,21 +101,21 @@ export const Pig: React.FC<{expr?: PigExpr; phase?: number; clothes?: number; lo
         )}
         {/* testa */}
         <g transform="translate(0 0)">
-          <path d="M 120 -290 L 132 -340 L 165 -300 Z" fill="#f08aa3" stroke={OUT} strokeWidth={8} strokeLinejoin="round" />
-          <circle cx={165} cy={-215} r={98} fill="#f6aabd" stroke={OUT} strokeWidth={10} />
-          <path d="M 196 -300 L 222 -342 L 236 -290 Z" fill="#f08aa3" stroke={OUT} strokeWidth={8} strokeLinejoin="round" />
-          <circle cx={150} cy={-180} r={22} fill="#ff8c8c" opacity={0.35} />
-          <ellipse cx={252} cy={-200} rx={36} ry={30} fill="#f08aa3" stroke={OUT} strokeWidth={8} />
+          <path d="M 120 -290 L 132 -340 L 165 -300 Z" fill={P.ear} stroke={OUT} strokeWidth={8} strokeLinejoin="round" />
+          <circle cx={165} cy={-215 + jaw * 0.3} r={98} fill={P.body} stroke={OUT} strokeWidth={10} />
+          <path d="M 196 -300 L 222 -342 L 236 -290 Z" fill={P.ear} stroke={OUT} strokeWidth={8} strokeLinejoin="round" />
+          <circle cx={150} cy={-180 + jaw * 0.5} r={22} fill={P.cheek} opacity={0.35} />
+          <ellipse cx={252} cy={-200 + jaw * 0.2} rx={36} ry={30} fill={P.snout} stroke={OUT} strokeWidth={8} />
           <ellipse cx={244} cy={-202} rx={6} ry={10} fill="#5a2a2a" />
           <ellipse cx={262} cy={-202} rx={6} ry={10} fill="#5a2a2a" />
           {eye}
-          <path d={`M 150 ${-266 + brow[0] - brow[1] / 2} Q 175 ${-276 + brow[0]} 202 ${-266 + brow[0] + brow[1] / 2}`} stroke="#8a3a50" strokeWidth={13} strokeLinecap="round" fill="none" />
+          <path d={`M 150 ${-266 + brow[0] - brow[1] / 2} Q 175 ${-276 + brow[0]} 202 ${-266 + brow[0] + brow[1] / 2}`} stroke={P.brow} strokeWidth={13} strokeLinecap="round" fill="none" />
           {expr === 'happy' || expr === 'sly' ? (
             <path d="M 196 -160 Q 222 -146 244 -164" stroke={OUT} strokeWidth={7} fill="none" strokeLinecap="round" />
           ) : expr === 'surprised' || expr === 'scared' ? (
             <ellipse cx={222} cy={-155} rx={13} ry={11} fill="#6b2a1c" stroke={OUT} strokeWidth={5} />
           ) : (
-            <path d={`M 200 -158 Q 222 ${expr === 'worried' ? -166 : -150} 242 -158`} stroke={OUT} strokeWidth={7} fill="none" strokeLinecap="round" />
+            <path d={`M 200 ${-158 + jaw} Q 222 ${(expr === 'worried' ? -166 : -150) + jaw * 1.4} 242 ${-158 + jaw}`} stroke={OUT} strokeWidth={7} fill="none" strokeLinecap="round" />
           )}
           {(sweat || expr === 'worried' || expr === 'scared') && <path d="M 112 -262 Q 124 -238 118 -226 Q 110 -214 100 -224 Q 96 -236 112 -262 Z" fill="#8fd3ff" stroke={OUT} strokeWidth={4} />}
           {clothes >= 3 && (

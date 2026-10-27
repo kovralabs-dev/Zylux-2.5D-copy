@@ -6,6 +6,9 @@ import {StageTest} from './videos/stage-test/StageTest';
 import {ThreeDemo} from './videos/three-demo/ThreeDemo';
 import {DURATION as THREE_DEMO_FRAMES} from './videos/three-demo/shot';
 import {ThreeCutout} from './videos/three-cutout/ThreeCutout';
+import {CastSheet as DWCast} from './videos/dumbest-wars/CastSheet';
+import {DumbWars} from './videos/dumbest-wars/DumbWars';
+import {DURATION_IN_FRAMES as DUMB_WARS_FRAMES} from './videos/dumbest-wars/timeline';
 import {PigTrial} from './videos/pig-trial/PigTrial';
 import {WindowFall} from './videos/window-fall/WindowFall';
 import {Mincemeat} from './videos/operation-mincemeat/Mincemeat';
@@ -37,6 +40,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="eyelash" component={Eyelash} durationInFrames={EYELASH_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="emu-war" component={EmuWar} durationInFrames={EMU_WAR_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="napoleon-bunnies" component={NapoleonBunnies} durationInFrames={BUNNIES_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="dumbest-wars" component={DumbWars} durationInFrames={DUMB_WARS_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="operation-mincemeat" component={Mincemeat} durationInFrames={MINCEMEAT_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="stage-test" component={StageTest} durationInFrames={120} fps={30} width={1080} height={1920} />
     {/* prova three.js: apertura di napoleon-bunnies in 3D vero (render con --gl=swangle) */}
@@ -52,6 +56,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="emu-sheet" component={EmuSheet} durationInFrames={60} fps={30} width={1080} height={1920} />
     <Composition id="bunny-sheet" component={BunnySheet} durationInFrames={60} fps={30} width={1080} height={1920} />
     <Composition id="bunny-cast" component={BunnyCast} durationInFrames={60} fps={30} width={1080} height={1920} />
+    <Composition id="dw-cast" component={DWCast} durationInFrames={3} fps={30} width={1920} height={1080} />
     <Composition id="ww2-sheet" component={WW2Sheet} durationInFrames={3} fps={30} width={1920} height={1080} />
   </>
 );

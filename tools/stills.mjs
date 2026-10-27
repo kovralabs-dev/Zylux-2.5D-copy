@@ -5,7 +5,8 @@ import path from 'node:path';
 
 const [id, ...rest] = process.argv.slice(2);
 const frames = rest.map(Number);
-const serveUrl = await bundle({entryPoint: path.resolve('src/index.ts')});
+// bundle sempre nella stessa cartella (prima ogni lancio lasciava ~400 MB in /tmp)
+const serveUrl = await bundle({entryPoint: path.resolve('src/index.ts'), outDir: path.resolve('out/.stills-bundle')});
 // stills: true → le composition possono saltare l'audio (i fotogrammi non ne hanno bisogno, e gli SFX possono non esistere ancora)
 const inputProps = {stills: true};
 // scene WebGL (three.js) senza GPU: GL=swangle node tools/stills.mjs …

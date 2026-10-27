@@ -18,11 +18,17 @@ export type WWWho =
   // Australia 1932 (Short "The Emu War")
   | 'meredith' | 'sergeant' | 'gunner' | 'gunnerBare' | 'farmer' | 'birdman'
   // Francia, 1807 (Short "Napoleon and the Bunnies")
-  | 'napoleon' | 'napoleonBare' | 'berthier' | 'grenadier' | 'huntsman' | 'peasant1807' | 'officerFR';
+  | 'napoleon' | 'napoleonBare' | 'berthier' | 'grenadier' | 'huntsman' | 'peasant1807' | 'officerFR'
+  // video lungo "6 Wars So Dumb": 1731 Jenkins, 1325 la secchia, 1896 Zanzibar, 1859 il maiale, 1872 il Kaiser
+  | 'jenkins' | 'fandino' | 'sailorES' | 'mp1' | 'mp2' | 'mp3' | 'george2'
+  | 'modenese' | 'bolognese' | 'podesta' | 'poet'
+  | 'khalid' | 'hamud' | 'askari' | 'rawson'
+  | 'cutlar' | 'griffin' | 'pickett' | 'usSoldier' | 'douglas' | 'baynes' | 'marine' | 'kaiser';
 
-type Hair = 'hitler' | 'slick' | 'short' | 'wavy' | 'bald' | 'sides' | 'rolls' | 'messy' | 'forelock' | 'curly' | 'none';
-type Hat = 'peak' | 'admiral' | 'navy' | 'navyWhite' | 'saddle' | 'rommel' | 'beret' | 'fedora' | 'panama' | 'flat' | 'brodie' | 'stahl' | 'sailor' | 'slouch' | 'bush' | 'bicorne' | 'bicornePlume' | 'bearskin' | 'tricorne' | 'cap1807';
-type FaceBit = 'tooth' | 'stache' | 'whiteStache' | 'handlebar' | 'thinStache' | 'beard' | 'stubble' | 'glasses' | 'roundGlasses' | 'cigar' | 'holder';
+type Hair = 'hitler' | 'slick' | 'short' | 'wavy' | 'bald' | 'sides' | 'rolls' | 'messy' | 'forelock' | 'curly' | 'wig' | 'none';
+type Hat = 'peak' | 'admiral' | 'navy' | 'navyWhite' | 'saddle' | 'rommel' | 'beret' | 'fedora' | 'panama' | 'flat' | 'brodie' | 'stahl' | 'sailor' | 'slouch' | 'bush' | 'bicorne' | 'bicornePlume' | 'bearskin' | 'tricorne' | 'cap1807'
+  | 'turban' | 'fez' | 'kepi' | 'pickelhaube' | 'kettle' | 'shako' | 'crown';
+type FaceBit = 'tooth' | 'stache' | 'whiteStache' | 'handlebar' | 'thinStache' | 'beard' | 'stubble' | 'glasses' | 'roundGlasses' | 'cigar' | 'holder' | 'muttonchops' | 'goatee';
 type Collar = 'tie' | 'bow' | 'roll' | 'open' | 'wing' | 'trench' | 'peter' | 'scarf' | 'none';
 
 export type Spec = {
@@ -52,7 +58,9 @@ export type Spec = {
   stripes?: string; // maglia a righe
   patches?: boolean;
   lips?: string;
-  skin?: 'tan';
+  skin?: 'tan' | 'brown' | 'dark';
+  tabard?: {a: string; b: string; cross?: string}; // sopravveste medievale a due colori (con croce)
+  suspenders?: string; // bretelle
   epaulettes?: string; // spalline con la frangia (colore)
   vest?: string; // panciotto visibile tra i risvolti
   sash?: string; // fascia in vita
@@ -112,6 +120,33 @@ export const SPECS: Record<WWWho, Spec> = {
   huntsman: {coat: ['#4a7a47', '#3c6639', '#2b4a29'], brow: '#5a3a22', browW: 20, hair: 'short', hairColor: '#7a4a26', hat: 'tricorne', hatColor: '#1a181c', band: '#e2b84a', face: ['stubble'], collar: 'wing', tie: '#fffaf0', shirt: '#fffaf0', braid: '#e2b84a', belt: '#5a3820', buttons: {color: '#e2b84a'}},
   peasant1807: {coat: ['#d9cfb4', '#c8bc9c', '#a89a78'], brow: '#5a3a22', browW: 20, hair: 'messy', hairColor: '#7a5030', hat: 'cap1807', hatColor: '#6a3a2a', face: ['stubble'], collar: 'open', shirt: '#efe6d0', belt: '#5a3820', patches: true, skin: 'tan'},
   officerFR: {coat: ['#36559a', '#2a4682', '#1d3160'], brow: '#2a1a12', hair: 'short', hairColor: '#2a1a12', hat: 'bicorne', hatColor: '#141318', face: ['thinStache'], collar: 'wing', tie: '#fffaf0', shirt: '#fffaf0', lapels: '#c0392b', epaulettes: '#e2b84a', buttons: {color: '#e2b84a'}},
+  // 1731–1739: la guerra dell'orecchio di Jenkins
+  jenkins: {coat: ['#5d6d8e', '#4b5877', '#37415a'], brow: '#4a2e1a', browW: 20, hair: 'short', hairColor: '#6a4426', hat: 'tricorne', hatColor: '#1d1a1e', band: '#c9a24a', face: ['stubble'], collar: 'scarf', tie: '#fbf6ea', vest: '#e6d7b4', buttons: {color: '#c9a24a'}},
+  fandino: {coat: ['#bd463c', '#a2352b', '#7a261e'], brow: '#17110e', browW: 22, hair: 'slick', hairColor: '#17110e', hat: 'tricorne', hatColor: '#1a1418', band: '#e2b84a', face: ['handlebar'], collar: 'wing', vest: '#e9c46a', epaulettes: '#e2b84a', buttons: {color: '#e2b84a'}, skin: 'tan'},
+  sailorES: {coat: ['#ece4d0', '#ddd2b8', '#bfb294'], stripes: '#a83228', brow: '#1d1410', browW: 20, hair: 'messy', hairColor: '#1d1410', hat: 'cap1807', hatColor: '#a83228', face: ['stubble'], collar: 'open', belt: '#5a3820', skin: 'tan'},
+  mp1: {coat: ['#5f7c4c', '#4d673b', '#3b4f2c'], brow: '#8a8580', hair: 'wig', hairColor: '#efebe3', collar: 'scarf', tie: '#fbf6ea', vest: '#e6d7b4', buttons: {color: '#c9a24a'}},
+  mp2: {coat: ['#7c4c6c', '#673b59', '#4e2b43'], brow: '#8a8580', hair: 'wig', hairColor: '#e8e2d6', face: ['glasses'], collar: 'scarf', tie: '#fbf6ea', vest: '#d9c9a4', buttons: {color: '#c9a24a'}},
+  mp3: {coat: ['#8c6c4a', '#765838', '#5a4229'], brow: '#8a8580', hair: 'wig', hairColor: '#f2eee6', face: ['stubble'], collar: 'scarf', tie: '#fbf6ea', vest: '#c94a3a', buttons: {color: '#c9a24a'}},
+  george2: {coat: ['#c63d30', '#a82e22', '#7c2018'], brow: '#8a8580', hair: 'wig', hairColor: '#f2eee6', hat: 'crown', hatColor: '#e2b84a', collar: 'scarf', tie: '#fbf6ea', sash: '#2f5aa8', epaulettes: '#e2b84a', buttons: {color: '#e2b84a'}},
+  // 1325: la guerra della secchia (Modena giallo-blu, Bologna croce rossa su bianco)
+  modenese: {coat: ['#9aa0a6', '#848a90', '#686d72'], tabard: {a: '#2f5aa8', b: '#e8c14a'}, brow: '#3a2416', browW: 22, hair: 'short', hairColor: '#4a2e1a', hat: 'kettle', hatColor: '#a9b1b6', face: ['stubble'], collar: 'none', belt: '#5a3820'},
+  bolognese: {coat: ['#9aa0a6', '#848a90', '#686d72'], tabard: {a: '#f4efe2', b: '#f4efe2', cross: '#c0392b'}, brow: '#3a2416', browW: 22, hair: 'short', hairColor: '#2a1a12', hat: 'kettle', hatColor: '#a9b1b6', face: ['stache'], collar: 'none', belt: '#5a3820'},
+  podesta: {coat: ['#b8433a', '#9c3229', '#76231c'], brow: '#5a3a22', hair: 'short', hairColor: '#5a3a22', hat: 'beret', hatColor: '#7a1d1d', face: ['beard'], collar: 'none', belt: '#e2b84a', tabard: {a: '#f4efe2', b: '#f4efe2', cross: '#c0392b'}},
+  poet: {coat: ['#3a3440', '#2c2732', '#1e1a22'], brow: '#2a1a12', hair: 'wavy', hairColor: '#2a1a12', face: ['thinStache', 'goatee'], collar: 'wing', vest: '#e6d7b4'},
+  // 1896: la guerra anglo-zanzibariana
+  khalid: {coat: ['#2f2c34', '#232027', '#17151b'], brow: '#17110e', browW: 22, hair: 'none', hairColor: '#17110e', hat: 'turban', hatColor: '#f4efe2', band: '#b8433a', face: ['beard'], collar: 'none', vest: '#f4efe2', sash: '#c9a24a', skin: 'brown'},
+  hamud: {coat: ['#6a5640', '#56452f', '#3e3121'], brow: '#c9c4ba', hair: 'none', hairColor: '#e8e4dc', hat: 'turban', hatColor: '#e9e1cf', band: '#2f6d5a', face: ['beard'], collar: 'none', vest: '#f4efe2', skin: 'brown'},
+  askari: {coat: ['#ece6d6', '#dcd3bd', '#bdb39a'], brow: '#17110e', hair: 'none', hat: 'fez', hatColor: '#b8312a', collar: 'none', belt: '#5a3820', strap: true, buttons: {color: '#c9a24a'}, skin: 'dark'},
+  rawson: {coat: NAVY, brow: '#6a6560', hair: 'sides', hairColor: '#8a8580', hat: 'admiral', hatColor: '#1d2233', band: '#1d2233', face: ['beard'], collar: 'tie', tie: '#111', epaulettes: '#e2b84a', buttons: NAVY_BTN},
+  // 1859–1872: la guerra del maiale (isola di San Juan)
+  cutlar: {coat: ['#c79a5e', '#b0844a', '#8a6634'], brow: '#5a3a22', browW: 20, hair: 'messy', hairColor: '#7a5030', hat: 'panama', hatColor: '#dcc78c', band: '#5a3a22', face: ['beard'], collar: 'open', shirt: '#e8dcc0', suspenders: '#4a2e1a', patches: true, skin: 'tan'},
+  griffin: {coat: ['#6c8452', '#586e40', '#43552f'], brow: '#a8481e', browW: 20, hair: 'short', hairColor: '#c0602a', hat: 'flat', hatColor: '#6a5a48', face: ['beard'], collar: 'open', shirt: '#e8dcc0', vest: '#8a6a4a'},
+  pickett: {coat: ['#34456e', '#283860', '#1c2846'], brow: '#4a2e1a', browW: 20, hair: 'curly', hairColor: '#5a3a22', hat: 'kepi', hatColor: '#1f2a48', face: ['stache', 'goatee'], collar: 'roll', shirt: '#283860', belt: '#2a1e14', buttons: {color: '#e2b84a', double: true}},
+  usSoldier: {coat: ['#34456e', '#283860', '#1c2846'], brow: '#3a2416', hair: 'short', hairColor: '#4a2e1a', hat: 'kepi', hatColor: '#1f2a48', face: ['stubble'], collar: 'roll', shirt: '#283860', belt: '#ece6d6', strap: true, buttons: {color: '#e2b84a'}},
+  douglas: {coat: ['#3a3640', '#2c2832', '#1e1b22'], brow: '#c9c4ba', hair: 'sides', hairColor: '#cfcac0', collar: 'wing', tie: '#1a1a1a', vest: '#5a4a3a', chain: true},
+  baynes: {coat: NAVY, brow: '#d9d4cc', hair: 'sides', hairColor: '#e8e4dc', hat: 'admiral', hatColor: '#1d2233', band: '#1d2233', face: ['whiteStache'], collar: 'tie', tie: '#111', epaulettes: '#e2b84a', buttons: NAVY_BTN},
+  marine: {coat: ['#c63d30', '#a82e22', '#7c2018'], brow: '#3a2416', hair: 'short', hairColor: '#4a2e1a', hat: 'shako', hatColor: '#18161b', face: ['stache'], collar: 'roll', shirt: '#1d2233', belt: '#f4efe2', strap: true, buttons: {color: '#e2b84a'}},
+  kaiser: {coat: ['#334064', '#283457', '#1c2540'], brow: '#e8e4dc', browW: 22, hair: 'none', hairColor: '#f4f1ea', hat: 'pickelhaube', hatColor: '#1a1a1e', face: ['muttonchops', 'whiteStache'], collar: 'roll', shirt: '#b8312a', epaulettes: '#e2b84a', buttons: {color: '#e2b84a', double: true}},
   birdman: {coat: ['#8f7d5e', '#7b6a4c', '#61533a'], brow: '#2e2018', hair: 'wavy', hairColor: '#2e2018', face: ['roundGlasses'], collar: 'tie', tie: '#2f5d3a', lapels: '#61533a', pens: true, pockets: true},
 };
 
@@ -120,7 +155,8 @@ export const isWW = (who: string): who is WWWho => who in SPECS;
 
 /** Colori della pelle: normale, abbronzata (Spagna), pallida (il corpo di Major Martin). */
 export const skinStops = (spec: Spec | null, pale: number): [string, string, string] => {
-  const base: [string, string, string] = spec?.skin === 'tan' ? ['#f2cfa8', '#e4b488', '#cc9566'] : ['#fde8d3', '#f7d8bb', '#e9b791'];
+  const base: [string, string, string] =
+    spec?.skin === 'tan' ? ['#f2cfa8', '#e4b488', '#cc9566'] : spec?.skin === 'brown' ? ['#dcaa7e', '#c48f62', '#a06c44'] : spec?.skin === 'dark' ? ['#ae7a52', '#93613d', '#70462a'] : ['#fde8d3', '#f7d8bb', '#e9b791'];
   if (pale <= 0) return base;
   const P: [string, string, string] = ['#eceee8', '#d6dad2', '#b9bfb6'];
   const mixHex = (a: string, b: string, k: number) => {
@@ -150,6 +186,30 @@ export const WWBody: React.FC<{who: WWWho; line: string; back: boolean; uid: str
           <path d={bean} fill="none" stroke={line} strokeWidth={10} strokeLinejoin="round" />
         </g>
       )}
+      {s.tabard && (
+        <g>
+          <defs>
+            <clipPath id={`tb${uid}`}>
+              <path d={bean} />
+            </clipPath>
+          </defs>
+          <g clipPath={`url(#tb${uid})`}>
+            <rect x={-150} y={back ? -470 : -420} width={150} height={300} fill={back ? s.tabard.b : s.tabard.a} />
+            <rect x={0} y={back ? -470 : -420} width={150} height={300} fill={back ? s.tabard.a : s.tabard.b} />
+            {!back && <path d="M -70 -420 L 0 -380 L 70 -420" fill="none" stroke={line} strokeWidth={5} opacity={0.6} />}
+            {s.tabard.cross && (
+              <g fill={s.tabard.cross}>
+                <rect x={-17} y={-410} width={34} height={240} />
+                <rect x={-120} y={-342} width={240} height={34} />
+              </g>
+            )}
+            <path d="M -150 -260 L 150 -260" stroke={line} strokeWidth={4} opacity={0.35} />
+          </g>
+          <path d={bean} fill="none" stroke={line} strokeWidth={10} strokeLinejoin="round" />
+        </g>
+      )}
+      {s.suspenders && !back && <path d="M -62 -448 L -48 -196 M 62 -448 L 48 -196" stroke={s.suspenders} strokeWidth={16} strokeLinecap="round" />}
+      {s.suspenders && back && <path d="M -62 -448 L 0 -320 L 62 -448 M 0 -320 L 0 -196" stroke={s.suspenders} strokeWidth={16} strokeLinecap="round" fill="none" />}
       {s.patches && (
         <g>
           <path d="M -96 -300 l 46 -8 l 6 44 l -48 6 Z" fill="#8a7458" stroke={line} strokeWidth={5} strokeLinejoin="round" />
@@ -300,6 +360,20 @@ const sideHair = (c: string, line: string) => (
   </g>
 );
 
+/** Parrucca incipriata del Settecento: boccoli orizzontali ai lati della testa (anche sotto la corona). */
+const wigRolls = (c: string, line: string) => (
+  <g>
+    {[-1, 1].map((sd) =>
+      [0, 1].map((i) => (
+        <g key={`${sd}${i}`}>
+          <ellipse cx={sd * (172 - i * 4)} cy={-56 + i * 50} rx={40} ry={26} fill={c} stroke={line} strokeWidth={7} />
+          <path d={`M ${sd * (150 - i * 4)} ${-62 + i * 50} q ${sd * 22} -10 ${sd * 44} 0`} stroke="#c9c2b4" strokeWidth={5} fill="none" strokeLinecap="round" />
+        </g>
+      )),
+    )}
+  </g>
+);
+
 const HairFront: React.FC<{s: Spec; line: string}> = ({s, line}) => {
   const c = s.hairColor ?? '#2a1a12';
   switch (s.hair) {
@@ -359,6 +433,14 @@ const HairFront: React.FC<{s: Spec; line: string}> = ({s, line}) => {
         <g>
           <path d="M -163 -24 C -172 -150 -76 -180 0 -178 C 76 -180 172 -150 163 -24 C 148 -96 100 -124 0 -122 C -100 -124 -148 -96 -163 -24 Z" fill={c} stroke={line} strokeWidth={9} strokeLinejoin="round" />
           {s.hair === 'forelock' && <path d="M -10 -130 C -30 -96 6 -76 22 -96 C 30 -108 16 -118 8 -108" fill="none" stroke={c} strokeWidth={13} strokeLinecap="round" />}
+        </g>
+      );
+    case 'wig':
+      return (
+        <g>
+          <path d="M -166 -14 C -180 -168 -76 -198 0 -196 C 76 -198 180 -168 166 -14 C 150 -100 100 -128 0 -126 C -100 -128 -150 -100 -166 -14 Z" fill={c} stroke={line} strokeWidth={9} strokeLinejoin="round" />
+          <path d="M -90 -170 Q -40 -186 10 -178 M 30 -182 Q 80 -178 120 -156" stroke="#c9c2b4" strokeWidth={6} fill="none" strokeLinecap="round" />
+          {wigRolls(c, line)}
         </g>
       );
     case 'messy':
@@ -534,6 +616,95 @@ const HatShape: React.FC<{s: Spec; line: string; rear?: boolean}> = ({s, line, r
           <path d="M 100 -226 Q 200 -250 210 -170 Q 214 -140 190 -134" stroke={line} strokeWidth={8} fill={c} />
         </g>
       );
+    case 'turban':
+      // turbante avvolto (Zanzibar): cupola morbida, giri di stoffa in diagonale, fascia decorata alla base
+      return (
+        <g>
+          <path d="M -176 -96 C -200 -196 -130 -284 0 -288 C 130 -284 200 -196 176 -96 Q 0 -66 -176 -96 Z" fill={c} stroke={line} strokeWidth={8} strokeLinejoin="round" />
+          {[-1, 0, 1, 2].map((i) => (
+            <path key={i} d={`M ${-170 + i * 30} ${-120 - i * 40} Q ${-40 + i * 40} ${-170 - i * 40} ${150 - i * 20} ${-150 - i * 34}`} stroke="#c9c1ae" strokeWidth={7} fill="none" strokeLinecap="round" />
+          ))}
+          <path d="M -176 -124 Q 0 -94 176 -124 L 176 -96 Q 0 -66 -176 -96 Z" fill={band} stroke={line} strokeWidth={6} strokeLinejoin="round" />
+          {Array.from({length: 9}, (_, i) => <path key={i} d={`M ${-150 + i * 37} ${-108 + Math.abs(i - 4) * 2.5} l 10 -8 l 10 8`} stroke="#e2b84a" strokeWidth={4} fill="none" />)}
+          {!rear && <path d="M 120 -150 Q 170 -200 150 -250" stroke={line} strokeWidth={5} fill="none" opacity={0.45} />}
+        </g>
+      );
+    case 'fez':
+      return (
+        <g transform="rotate(-6)">
+          <path d="M -112 -116 L -92 -300 Q 0 -316 92 -300 L 112 -116 Q 0 -96 -112 -116 Z" fill={c} stroke={line} strokeWidth={8} strokeLinejoin="round" />
+          <ellipse cx={0} cy={-302} rx={92} ry={16} fill="#c94236" stroke={line} strokeWidth={6} />
+          <path d="M -70 -260 Q -40 -270 -10 -266" stroke="#ffffff" strokeOpacity={0.2} strokeWidth={10} fill="none" strokeLinecap="round" />
+          <path d="M 0 -306 Q 60 -300 90 -240 L 96 -170" stroke="#141010" strokeWidth={9} fill="none" strokeLinecap="round" />
+          <path d="M 86 -182 L 106 -150" stroke="#141010" strokeWidth={14} strokeLinecap="round" />
+        </g>
+      );
+    case 'kepi':
+      // berretto dell'esercito USA (1858): calotta morbida che si inclina in avanti, visiera, fregio a cornetta
+      return (
+        <g>
+          <path d="M -150 -120 C -160 -220 -110 -300 10 -318 C 120 -300 166 -230 150 -120 Q 0 -100 -150 -120 Z" fill={c} stroke={line} strokeWidth={8} strokeLinejoin="round" />
+          <path d="M -150 -150 Q 0 -128 150 -150 L 150 -120 Q 0 -100 -150 -120 Z" fill={c} stroke={line} strokeWidth={6} strokeLinejoin="round" />
+          <path d="M -60 -290 Q 20 -300 90 -270" stroke="#ffffff" strokeOpacity={0.14} strokeWidth={12} fill="none" strokeLinecap="round" />
+          {!rear && <Visor line={line} />}
+          {!rear && (
+            <g transform="translate(0 -196)">
+              <path d="M -34 0 C -34 -24 34 -24 34 0 C 34 18 10 22 0 14" fill="none" stroke="#e2b84a" strokeWidth={8} strokeLinecap="round" />
+              <circle cx={0} cy={0} r={8} fill="#e2b84a" />
+            </g>
+          )}
+        </g>
+      );
+    case 'pickelhaube':
+      return (
+        <g>
+          <path d="M -164 -100 C -176 -224 -96 -278 0 -280 C 96 -278 176 -224 164 -100 Q 0 -78 -164 -100 Z" fill={c} stroke={line} strokeWidth={8} strokeLinejoin="round" />
+          <path d="M -90 -250 Q -20 -272 50 -262" stroke="#ffffff" strokeOpacity={0.2} strokeWidth={12} fill="none" strokeLinecap="round" />
+          <path d="M -34 -276 L -24 -296 L 24 -296 L 34 -276 Z" fill="#e2b84a" stroke={line} strokeWidth={6} strokeLinejoin="round" />
+          <path d="M -18 -296 L 0 -390 L 18 -296 Z" fill="#e2b84a" stroke={line} strokeWidth={6} strokeLinejoin="round" />
+          {!rear && (
+            <g transform="translate(0 -184)">
+              <path d="M -46 -50 Q 0 -70 46 -50 L 40 20 Q 0 54 -40 20 Z" fill="#e2b84a" stroke={line} strokeWidth={6} strokeLinejoin="round" />
+              <path d="M -22 -20 Q 0 -36 22 -20 M -26 4 Q 0 -10 26 4 M 0 -34 L 0 30" stroke="#a8821e" strokeWidth={5} fill="none" strokeLinecap="round" />
+            </g>
+          )}
+          {!rear && <path d="M -150 -104 Q 0 -86 150 -104 Q 140 -80 0 -76 Q -140 -80 -150 -104 Z" fill="#141414" stroke={line} strokeWidth={6} strokeLinejoin="round" />}
+        </g>
+      );
+    case 'kettle':
+      // cappello d'arme medievale in ferro: tesa larga, calotta con la cresta
+      return (
+        <g>
+          <ellipse cx={0} cy={-118} rx={236} ry={44} fill={c} stroke={line} strokeWidth={8} />
+          <path d="M -136 -124 C -140 -262 140 -262 136 -124 Z" fill={c} stroke={line} strokeWidth={8} strokeLinejoin="round" />
+          <path d="M 0 -232 L 0 -126" stroke={line} strokeWidth={5} opacity={0.5} />
+          <path d="M -96 -200 Q -40 -230 10 -222" stroke="#ffffff" strokeOpacity={0.35} strokeWidth={12} fill="none" strokeLinecap="round" />
+          <path d="M -210 -110 Q 0 -80 210 -110" stroke="#ffffff" strokeOpacity={0.2} strokeWidth={6} fill="none" />
+          {[-150, -75, 75, 150].map((x) => <circle key={x} cx={x} cy={-112 + Math.abs(x) * 0.04} r={6} fill="#6a7076" />)}
+        </g>
+      );
+    case 'shako':
+      return (
+        <g>
+          <path d="M -124 -118 L -112 -326 Q 0 -340 112 -326 L 124 -118 Q 0 -98 -124 -118 Z" fill={c} stroke={line} strokeWidth={8} strokeLinejoin="round" />
+          <ellipse cx={0} cy={-328} rx={112} ry={18} fill="#2a272e" stroke={line} strokeWidth={6} />
+          <circle cx={0} cy={-358} r={30} fill="#f4efe2" stroke={line} strokeWidth={6} />
+          {!rear && <path d="M 0 -270 L 14 -238 L 48 -236 L 22 -214 L 30 -180 L 0 -198 L -30 -180 L -22 -214 L -48 -236 L -14 -238 Z" fill="#e2b84a" stroke={line} strokeWidth={5} strokeLinejoin="round" />}
+          {!rear && <Visor line={line} />}
+        </g>
+      );
+    case 'crown':
+      return (
+        <g>
+          <path d="M -142 -118 L -156 -268 L -96 -206 L -48 -296 L 0 -214 L 48 -296 L 96 -206 L 156 -268 L 142 -118 Q 0 -98 -142 -118 Z" fill="#b8312a" stroke={line} strokeWidth={8} strokeLinejoin="round" />
+          <path d="M -142 -118 L -156 -268 L -96 -206 L -48 -296 L 0 -214 L 48 -296 L 96 -206 L 156 -268 L 142 -118" fill="none" stroke={c} strokeWidth={22} strokeLinejoin="round" />
+          <path d="M -142 -118 L -156 -268 L -96 -206 L -48 -296 L 0 -214 L 48 -296 L 96 -206 L 156 -268 L 142 -118" fill="none" stroke={line} strokeWidth={5} strokeLinejoin="round" />
+          {[-156, -48, 48, 156].map((x) => <circle key={x} cx={x} cy={x === -48 || x === 48 ? -300 : -272} r={16} fill="#fffaf0" stroke={line} strokeWidth={5} />)}
+          <path d="M -150 -150 Q 0 -126 150 -150 L 148 -112 Q 0 -90 -148 -112 Z" fill="#f6f2ea" stroke={line} strokeWidth={6} strokeLinejoin="round" />
+          {Array.from({length: 7}, (_, i) => <path key={i} d={`M ${-120 + i * 40} ${-128 + Math.abs(i - 3) * 2} l 0 12`} stroke="#141010" strokeWidth={7} strokeLinecap="round" />)}
+          {!rear && <circle cx={0} cy={-176} r={20} fill="#2f5aa8" stroke={line} strokeWidth={5} />}
+        </g>
+      );
     case 'sailor':
       return (
         <g>
@@ -553,7 +724,7 @@ export const WWHead: React.FC<{who: WWWho; line: string}> = ({who, line}) => {
   if (!s.hat) return <HairFront s={s} line={line} />;
   return (
     <g>
-      {s.hair !== 'none' && s.hair !== 'bald' && sideHair(s.hairColor ?? '#2a1a12', line)}
+      {s.hair === 'wig' ? wigRolls(s.hairColor ?? '#efebe3', line) : s.hair !== 'none' && s.hair !== 'bald' && sideHair(s.hairColor ?? '#2a1a12', line)}
       {s.hair === 'curly' && [-1, 1].map((sd) => [0, 1, 2].map((i) => <circle key={`${sd}${i}`} cx={sd * (150 + (i % 2) * 14)} cy={-70 + i * 34} r={22} fill={s.hairColor} stroke={line} strokeWidth={6} />))}
       {s.hair === 'forelock' && <path d="M -26 -128 C -40 -98 -22 -66 8 -70 C -8 -82 -12 -100 4 -126 Z" fill={s.hairColor} stroke={line} strokeWidth={5} strokeLinejoin="round" />}
       <HatShape s={s} line={line} />
@@ -564,12 +735,18 @@ export const WWHead: React.FC<{who: WWWho; line: string}> = ({who, line}) => {
 /** Testa vista di spalle: nuca (capelli) + cappello. */
 export const WWRear: React.FC<{who: WWWho; line: string; skin: string}> = ({who, line, skin}) => {
   const s = SPECS[who];
-  const bald = s.hair === 'bald' || s.hair === 'sides';
+  const bald = s.hair === 'bald' || s.hair === 'sides' || s.hair === 'none';
   return (
     <g>
       <circle r={165} fill={bald ? skin : s.hairColor ?? '#2a1a12'} stroke={line} strokeWidth={10} />
       {bald && <path d="M -166 10 C -160 80 -100 130 0 132 C 100 130 160 80 166 10 C 150 60 100 90 0 92 C -100 90 -150 60 -166 10 Z" fill={s.hairColor} stroke={line} strokeWidth={6} />}
       {s.hair === 'rolls' && <path d="M -176 -20 C -200 120 -170 210 -110 236 C -60 250 60 250 110 236 C 170 210 200 120 176 -20 Z" fill={s.hairColor} stroke={line} strokeWidth={9} strokeLinejoin="round" />}
+      {s.hair === 'wig' && (
+        <g>
+          {wigRolls(s.hairColor ?? '#efebe3', line)}
+          <path d="M -20 150 L -26 230 L 0 214 L 26 230 L 20 150 Z" fill="#1d1a1e" stroke={line} strokeWidth={5} strokeLinejoin="round" />
+        </g>
+      )}
       {s.hat && <HatShape s={s} line={line} rear />}
     </g>
   );
@@ -592,6 +769,22 @@ export const WWFace: React.FC<{who: WWWho; line: string; layer: 'under' | 'over'
             })}
           </g>
         )}
+        {bits.includes('muttonchops') && (
+          <g>
+            {/* basettoni bianchi che scendono dalle tempie e si uniscono ai baffi (Guglielmo I) */}
+            {[-1, 1].map((sd) => (
+              <path
+                key={sd}
+                d={`M ${sd * 158} -50 C ${sd * 180} 20 ${sd * 178} 110 ${sd * 140} 156 C ${sd * 112} 186 ${sd * 66} 168 ${sd * 40} 100 C ${sd * 30} 80 ${sd * 40} 66 ${sd * 64} 70 C ${sd * 92} 76 ${sd * 118} 60 ${sd * 128} 20 C ${sd * 136} -10 ${sd * 140} -30 ${sd * 158} -50 Z`}
+                fill={hc}
+                stroke={line}
+                strokeWidth={8}
+                strokeLinejoin="round"
+              />
+            ))}
+            {[-1, 1].map((sd) => <path key={`w${sd}`} d={`M ${sd * 150} 10 q ${sd * 10} 50 ${sd * -20} 110 M ${sd * 120} 60 q ${sd * 4} 40 ${sd * -30} 80`} stroke="#cfc9bd" strokeWidth={5} fill="none" strokeLinecap="round" />)}
+          </g>
+        )}
         {bits.includes('beard') && (
           <g>
             <path d="M -150 30 C -150 150 -80 204 0 208 C 80 204 150 150 150 30 C 120 84 80 70 40 62 Q 0 70 -40 62 C -80 70 -120 84 -150 30 Z" fill={hc} stroke={line} strokeWidth={8} strokeLinejoin="round" />
@@ -608,6 +801,7 @@ export const WWFace: React.FC<{who: WWWho; line: string; layer: 'under' | 'over'
       {bits.includes('handlebar') && (
         <path d="M -78 50 Q -94 66 -80 76 Q -56 80 -30 64 Q -10 56 0 62 Q 10 56 30 64 Q 56 80 80 76 Q 94 66 78 50 Q 70 66 50 62 Q 20 46 0 54 Q -20 46 -50 62 Q -70 66 -78 50 Z" fill="#7a5030" stroke={line} strokeWidth={5} strokeLinejoin="round" />
       )}
+      {bits.includes('goatee') && <path d="M -26 116 Q -18 150 0 196 Q 18 150 26 116 Q 0 128 -26 116 Z" fill={hc} stroke={line} strokeWidth={5} strokeLinejoin="round" />}
       {bits.includes('thinStache') && <path d="M -44 62 Q -20 52 0 58 Q 20 52 44 62" stroke={hc} strokeWidth={10} fill="none" strokeLinecap="round" />}
       {(bits.includes('glasses') || bits.includes('roundGlasses')) && (
         <g fill="rgba(255,255,255,0.18)" stroke={line} strokeWidth={6}>

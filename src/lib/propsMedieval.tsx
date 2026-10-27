@@ -234,7 +234,7 @@ const LANDS: number[][][] = [
 /** Coordinate della mappa (1000×1000 circa) da longitudine/latitudine. */
 export const mapXY = (lon: number, lat: number): [number, number] => [(lon + 11) * 20, (71 - lat) * 27];
 
-export const EuropeMap: React.FC<{w: number; h: number}> = ({w, h}) => (
+export const EuropeMap: React.FC<{w: number; h: number; label?: string}> = ({w, h, label = 'EUROPA'}) => (
   <g>
     <rect x={0} y={0} width={w} height={h} rx={24} fill="#ead9b0" stroke="#8a6a3a" strokeWidth={12} />
     <rect x={18} y={18} width={w - 36} height={h - 36} rx={14} fill="none" stroke="#b39461" strokeWidth={4} strokeDasharray="18 10" />
@@ -251,7 +251,7 @@ export const EuropeMap: React.FC<{w: number; h: number}> = ({w, h}) => (
       ))}
     </g>
     <Paint w={w} h={h} o={0.55} />
-    <text x={w / 2} y={h * 0.06} textAnchor="middle" fontFamily={FONT_PRINT} fontWeight={700} fontSize={h * 0.045} fill="#5a3a1a" letterSpacing={8}>EUROPA</text>
+    <text x={w / 2} y={h * 0.06} textAnchor="middle" fontFamily={FONT_PRINT} fontWeight={700} fontSize={h * 0.045} fill="#5a3a1a" letterSpacing={8}>{label}</text>
     {/* rosa dei venti */}
     <g transform={`translate(${w * 0.87} ${h * 0.86})`} opacity={0.8}>
       <circle r={44} fill="none" stroke="#6e4f24" strokeWidth={4} />
