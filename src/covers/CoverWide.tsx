@@ -2,6 +2,10 @@ import React from 'react';
 import {AbsoluteFill, getInputProps, staticFile} from 'remotion';
 import {Character, Expr, Who} from '../lib/Character';
 import {FONT_TITLE} from '../lib/fonts';
+import {Pig} from '../lib/Animals';
+import {Emu} from '../lib/Emu';
+import {Rabbit} from '../lib/Rabbit';
+import {EarJar, WoodBucket} from '../lib/propsDumb';
 import {Briefcase, Photo, Stamp, WarMap} from '../lib/propsWW2';
 
 /* =====================================================================
@@ -105,5 +109,49 @@ export const CoverMincemeat: React.FC = () => (
     <AbsoluteFill style={{backgroundImage: `url(${staticFile('assets/fx/grain.png')})`, mixBlendMode: 'overlay', opacity: 0.16}} />
     <AbsoluteFill style={{background: 'radial-gradient(ellipse 85% 75% at 50% 52%, transparent 60%, rgba(10,4,0,0.55) 100%)'}} />
     <CoverTitleWide l1="THE DEAD MAN" l2="WHO FOOLED HITLER" y={170} rot={-2} />
+  </AbsoluteFill>
+);
+
+/** "6 WARS SO DUMB THEY SOUND FAKE" — Napoleone in fuga dai conigli, l'emù col cappello rubato, il maiale nero, l'orecchio
+ *  in barattolo e il secchio: i protagonisti delle sei guerre su una raggiera luminosa. */
+export const CoverDumbWars: React.FC = () => (
+  <AbsoluteFill style={{background: '#1d4f7a'}}>
+    <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0}}>
+      <defs>
+        <radialGradient id="dwglow" cx="0.5" cy="0.62" r="0.7">
+          <stop offset="0%" stopColor="#fff2b8" stopOpacity={1} />
+          <stop offset="45%" stopColor="#ffc861" stopOpacity={0.75} />
+          <stop offset="100%" stopColor="#1d4f7a" stopOpacity={0} />
+        </radialGradient>
+      </defs>
+      <rect width={1920} height={1080} fill="#2f7fb8" />
+      <g transform="translate(960 700)" opacity={0.5}>
+        {Array.from({length: 20}, (_, i) => {
+          const a0 = (i / 20) * Math.PI * 2;
+          const a1 = a0 + Math.PI / 20;
+          return <path key={i} d={`M 0 0 L ${Math.cos(a0) * 1600} ${Math.sin(a0) * 1600} L ${Math.cos(a1) * 1600} ${Math.sin(a1) * 1600} Z`} fill="#ffe08a" />;
+        })}
+      </g>
+      <rect width={1920} height={1080} fill="url(#dwglow)" />
+      <path d="M 0 930 Q 960 880 1920 930 L 1920 1080 L 0 1080 Z" fill="#7aa452" />
+      {/* il secchio e l'orecchio in barattolo */}
+      <g transform="translate(560 1000) rotate(-8)"><WoodBucket x={0} y={0} s={0.9} /></g>
+      <g transform="translate(1390 1010)"><EarJar x={0} y={0} s={0.8} t={0} label="" glow={0.6} /></g>
+      {/* l'emù con il cappello rubato */}
+      <g transform="translate(300 1060) scale(0.92)"><Emu t={0.3} expr="smug" hat={1} head="front" turn={1} seed={4} /></g>
+      {/* il maiale nero di San Juan */}
+      <g transform="translate(1600 1060) scale(-1.05 1.05)"><Pig fur="black" expr="happy" t={0} /></g>
+      {/* Napoleone terrorizzato, inseguito dai conigli */}
+      <Big who="napoleon" x={960} y={1500} s={1.22} expr="surprised" look={-0.9} lookY={0.3} armL={150} armR={130} tilt={6} />
+      {[{x: 640, y: 1080, s: 0.55, f: 'white'}, {x: 780, y: 1060, s: 0.48, f: 'brown'}, {x: 1180, y: 1075, s: 0.55, f: 'grey'}, {x: 1300, y: 1050, s: 0.45, f: 'cream'}].map((b, i) => (
+        <g key={i} transform={`translate(${b.x} ${b.y}) scale(${(i < 2 ? 1 : -1) * b.s} ${b.s})`}>
+          <Rabbit t={0.4 + i * 0.2} phase={0.25 + i * 0.1} fur={b.f as 'white'} expr="angry" seed={i + 3} />
+        </g>
+      ))}
+    </svg>
+    <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,10,30,0.55) 0%, rgba(5,10,30,0) 40%)'}} />
+    <AbsoluteFill style={{backgroundImage: `url(${staticFile('assets/fx/grain.png')})`, mixBlendMode: 'overlay', opacity: 0.12}} />
+    <AbsoluteFill style={{background: 'radial-gradient(ellipse 85% 75% at 50% 52%, transparent 62%, rgba(5,10,30,0.5) 100%)'}} />
+    <CoverTitleWide l1="6 WARS SO DUMB" l2="THEY SOUND FAKE" y={170} rot={-2} />
   </AbsoluteFill>
 );

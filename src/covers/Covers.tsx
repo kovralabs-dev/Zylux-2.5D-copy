@@ -7,7 +7,7 @@ import {rand} from '../lib/kit';
 import {Bokeh, DreamDust, RoomShell, WallClock} from '../lib/props';
 import {DuskSky, FootprintCircle, GasLamp, Hedge, House, IdeaBulb, Tree} from '../lib/props3d';
 import {Candle, Dock, Gavel, JudgeBench, Lantern, StoneHall} from '../lib/propsMedieval';
-import {CoverMincemeat} from './CoverWide';
+import {CoverDumbWars, CoverMincemeat} from './CoverWide';
 import {ArchWindow, DuskBackdrop, Mound, RoofLine, Stones, WallRuler} from '../lib/propsPrague';
 import {Glint, Glow, LightBeam} from '../lib/fx';
 import {Eyelash, LetterSheet, Magnifier} from '../lib/propsSpy';
@@ -315,4 +315,5 @@ export const COVERS: {id: string; component: React.FC; w?: number; h?: number}[]
   {id: 'napoleon-bunnies', component: CoverNapoleon},
   // video lunghi (16:9)
   {id: 'operation-mincemeat', component: CoverMincemeat, w: 1920, h: 1080},
+  {id: 'dumbest-wars', component: CoverDumbWars, w: 1920, h: 1080},
 ];

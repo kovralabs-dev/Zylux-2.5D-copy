@@ -6,6 +6,8 @@ cd "$(dirname "$0")/.."
 set -e
 ID=$1
 STEP=${2:-2200}
+# qualità del video intermedio: crf (default) oppure bitrate fisso per i video molto lunghi, es. Q="--video-bitrate=9M"
+Q=${Q:---crf=16}
 mkdir -p out/$ID/chunks
 echo "bundle $(date +%H:%M:%S)"
 npx remotion bundle src/index.ts --out-dir out/$ID/bundle --log=error
@@ -19,7 +21,7 @@ while [ $A -lt $TOTAL ]; do
   F=out/$ID/chunks/c$K.mkv
   if [ ! -s $F ]; then
     echo "chunk $K frames $A-$B start $(date +%H:%M:%S)"
-    npx remotion render out/$ID/bundle $ID $F.tmp.mkv --codec=h264-mkv --crf=16 --concurrency=4 --muted --props='{"stills":true}' --frames=$A-$B --log=error
+    npx remotion render out/$ID/bundle $ID $F.tmp.mkv --codec=h264-mkv $Q --concurrency=4 --muted --props='{"stills":true}' --frames=$A-$B --log=error
     mv $F.tmp.mkv $F
     echo "chunk $K done $(date +%H:%M:%S)"
   else
@@ -30,4 +32,5 @@ while [ $A -lt $TOTAL ]; do
 done
 ffmpeg -v error -y -f concat -safe 0 -i out/$ID/chunks/list.txt -c copy out/$ID/$ID-video.mkv
 ffprobe -v error -show_entries format=duration -of csv=p=0 out/$ID/$ID-video.mkv
+[ -n "$KEEP" ] || rm -f out/$ID/chunks/c*.mkv
 echo "VIDEO_OK $(date +%H:%M:%S)"
