@@ -25,7 +25,7 @@ Forma (sezioni = inquadrature S, accenti = parole C di cues.json):
 16 la rotta fino al Capo (arpa a onde), poi la ninna nanna innocente del carillon; "no clue": due note buffe del pizzicato
 17 il direttore: la cornetta furba che scende   18 la lente: crescendo di archi e coro, SILENZIO prima di "burned"
 19 l'incendio: tremolo minore, timpano leggero, colpo su "burned", discesa cromatica sul crollo ("down")
-20 il Sole fischietta (flauto), "lied": la tromba con la sordina "wah-wah"   21 "lunacy": valzer storto, glissandi
+20 il Sole fischietta (flauto) e smette prima di "lied": la tromba con la sordina "wah-wah" da sola   21 "lunacy": valzer storto, una discesa del carillon
 22 "And remember": carillon da solo, poi il valzer d'apertura riparte sulla stessa griglia (loop)
 
 Uso:  node tools/export_cues.mjs moon-hoax && .venv/bin/python tools/music/moon_hoax.py
@@ -534,26 +534,27 @@ for i, m in enumerate([74, 73, 72, 71, 70, 69]):
     place(cornet(m - 12, 0.14, 0.8), C["down"] - 0.3 + i * 0.07, 0.35, send=0.3)
 stab([57, 61, 64], C["down"] + 0.2, 1.0, tim=45)
 
-# 20) il Sole fischietta, "lied": tromba con la sordina "wah-wah"
-WHISTLE = [(84, 0, 0.3), (88, 0.3, 0.3), (91, 0.6, 0.6), (89, 1.2, 0.3), (86, 1.5, 0.6)]
-for m, s0, d in WHISTLE:
-    place(flute(m - 12, d, 0.9), C["sun3"] + 0.3 + s0, 0.6, send=0.4)
-for k in range(3):
-    place(pizz([41, 48, 41][k], 0.5), C["a"] + k * 3 * B, 0.6, send=0.1)
+# 20) il Sole fischietta (finisce PRIMA di "lied"), "lied": tromba con la sordina "wah-wah" da sola
+#     (prima il fischio continuava sotto la tromba e il terzo accordo in Fa stonava con la discesa cromatica)
+silence(C["a"] - 0.12, C["a"] - 0.02)  # taglia la coda dell'accordo dell'incendio (La maggiore) prima del Fa
+for k in range(2):
+    place(pizz([41, 48][k], 0.5), C["a"] + k * 3 * B, 0.6, send=0.1)
     for j in (1, 2):
         place(piano([65, 69, 72][j], 0.3, 0.6), C["a"] + k * 3 * B + j * B, 0.3, send=0.15)
+for m, s0, d in [(72, 0.0, 0.18), (76, 0.18, 0.18), (79, 0.36, 0.26)]:
+    place(flute(m, d, 0.9), C["sun3"] + 0.05 + s0, 0.6, send=0.4)
 silence(C["lied"] - 0.1, C["lied"] - 0.02)
-for i, (m, d, bnd) in enumerate([(62, 0.3, 0), (61, 0.3, 0), (60, 0.3, 0), (59, 0.9, -2)]):
-    place(muted_wah(m, d, 0.9, bend=bnd), C["lied"] + i * 0.3, 0.6, send=0.3)
+for i, (m, d, bnd) in enumerate([(62, 0.26, 0), (61, 0.26, 0), (60, 0.26, 0), (59, 0.42, -2)]):
+    place(muted_wah(m, d, 0.9, bend=bnd), C["lied"] + i * 0.28, 0.6, send=0.3)
+silence(C["lied"] + 3 * 0.28 + 0.44, C["total"] - 0.02)  # la tromba finisce pulita prima di "Total"
 
-# 21) "lunacy": valzer storto, glissandi, carillon scordato
-waltz(S["lunacy"], S["remember"] - 0.05, origin=S["lunacy"], gain=0.9, rate=1.15, key="dm", mel=True)
-for i in range(8):
-    place(musicbox(86 - i * 2, 1.0, 0.7), S["lunacy"] + i * 0.15, 0.35, send=0.4, p=np.sin(i * 1.3))
-    place(musicbox(86 - i * 2 + 1, 1.0, 0.4), S["lunacy"] + 0.03 + i * 0.15, 0.25, send=0.4)
-place(flute(72, 0.9, 0.8, glide=12), C["total"], 0.5, send=0.4)
-place(flute(84, 0.8, 0.8, glide=-14), C["lunacy"] + 0.2, 0.5, send=0.4)
-stab([61, 64, 67, 70], C["lunacy"], 0.9, top=88)
+# 21) "lunacy": valzer storto (solo pianoforte e spazzola), UNA discesa del carillon in Re minore, un glissando del
+#     flauto e l'accordo su "lunacy" nella stessa tonalità (prima: lamelle a un semitono, due flauti e melodia insieme)
+waltz(C["total"], S["remember"] - 0.05, origin=C["total"], gain=0.85, rate=1.15, key="dm", mel=False)
+for i, m in enumerate([86, 81, 77, 74, 69, 65]):
+    place(musicbox(m, 1.0, 0.75), C["total"] + 0.05 + i * 0.12, 0.4, send=0.4, p=-0.4 + i * 0.16)
+place(flute(69, 0.55, 0.8, glide=12), C["total"], 0.45, send=0.4)
+stab([62, 65, 69], C["lunacy"], 0.85, top=86)
 
 # 22) "And remember": carillon da solo (il tema), poi il loop riparte sulla griglia d'apertura
 for i, m in enumerate([74, 77, 81, 81]):
