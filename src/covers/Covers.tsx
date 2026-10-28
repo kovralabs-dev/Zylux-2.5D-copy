@@ -16,6 +16,8 @@ import {Emu} from '../lib/Emu';
 import {LewisGun, OutbackSky, RedEarth, WheatField} from '../lib/setsOutback';
 import {Rabbit} from '../lib/Rabbit';
 import {HuntTent, Meadow, MeadowSky} from '../lib/setsHunt1807';
+import {ManBat} from '../lib/MoonFolk';
+import {BigMoon, GasLamp as GasLamp1835, RowHouses, SunPaper} from '../lib/setsNY1835';
 
 /* =====================================================================
  * COPERTINE (miniature) degli Short, 1080×1920, nello stile dei canali di storia animata (es. Squire Explains):
@@ -305,6 +307,49 @@ export const CoverNapoleon: React.FC = () => (
   </AbsoluteFill>
 );
 
+/* ---------------------------------------------------------------- THE GREAT MOON HOAX */
+export const CoverMoonHoax: React.FC = () => (
+  <AbsoluteFill>
+    <Svg bg="#2a2050" filter="saturate(1.2) brightness(1.08) contrast(1.06)">
+      <defs>
+        <linearGradient id="cvMhSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#1d1f4e" />
+          <stop offset="0.55" stopColor="#5a3f8a" />
+          <stop offset="0.8" stopColor="#c0607a" />
+          <stop offset="1" stopColor="#f6a35e" />
+        </linearGradient>
+      </defs>
+      <rect width={1080} height={1920} fill="url(#cvMhSky)" />
+      {Array.from({length: 60}, (_, i) => {
+        const r = rand(i * 7 + 3);
+        return <circle key={i} cx={r() * 1080} cy={r() * 1300} r={2 + r() * 3} fill="#fff6dc" opacity={0.5 + r() * 0.5} />;
+      })}
+      <BigMoon x={540} y={980} r={430} glow={1.3} />
+      {/* altri uomini-pipistrello lontani davanti alla Luna */}
+      {[[230, 760, 0.16, 0.3], [860, 700, 0.14, 0.7], [760, 1180, 0.12, 0.1]].map(([x, y, s, f], i) => (
+        <g key={i} transform={`translate(${x} ${y}) scale(${s})`}>
+          <ManBat t={1 + i} flap={f} expr="happy" fur={i === 1 ? 'gold' : 'dusk'} seed={i + 4} />
+        </g>
+      ))}
+      {/* tetti di New York in controluce */}
+      <RowHouses x0={-200} w={1500} y={1560} t={1} seed={3} s={0.8} dark={0.25} signs={false} />
+      <GasLamp1835 x={930} y={1700} t={1} h={520} />
+      {/* l'uomo-pipistrello che vola verso di noi */}
+      <g transform="translate(540 1230) scale(0.92) rotate(-6)">
+        <ManBat t={2} flap={0.05} expr="happy" seed={1} look={0} />
+      </g>
+      {/* lo strillone col giornale */}
+      <Big who="newsboy" x={250} y={2140} s={1.05} expr="excited" armR={120} armL={40} look={0.5} lookY={-0.3} />
+      <g transform="translate(420 1340) rotate(8) scale(0.62)">
+        <SunPaper w={560} h={784} illoH={300} t={1} headline="BAT-PEOPLE ON THE MOON!" sub="GREAT ASTRONOMICAL DISCOVERIES" illo={<g><rect width={504} height={300} fill="#1d1a3e" /><BigMoon x={252} y={150} r={110} glow={0.8} /><g transform="translate(252 200) scale(0.13)"><ManBat t={1} flap={0.1} expr="happy" seed={2} /></g></g>} />
+      </g>
+      <Glow id="cvMh" x={540} y={980} r={760} color="#fff1c8" o={0.25} />
+    </Svg>
+    <CoverFX top={0.6} />
+    <CoverTitle l1="NEW YORK BELIEVED" l2="MOON BAT-MEN!" />
+  </AbsoluteFill>
+);
+
 export const COVERS: {id: string; component: React.FC; w?: number; h?: number}[] = [
   {id: 'clock-dream', component: CoverClockDream},
   {id: 'walk-circles', component: CoverWalkCircles},
@@ -313,6 +358,7 @@ export const COVERS: {id: string; component: React.FC; w?: number; h?: number}[]
   {id: 'eyelash', component: CoverEyelash},
   {id: 'emu-war', component: CoverEmuWar},
   {id: 'napoleon-bunnies', component: CoverNapoleon},
+  {id: 'moon-hoax', component: CoverMoonHoax},
   // video lunghi (16:9)
   {id: 'operation-mincemeat', component: CoverMincemeat, w: 1920, h: 1080},
   {id: 'dumbest-wars', component: CoverDumbWars, w: 1920, h: 1080},

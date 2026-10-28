@@ -23,11 +23,13 @@ export type WWWho =
   | 'jenkins' | 'fandino' | 'sailorES' | 'mp1' | 'mp2' | 'mp3' | 'george2'
   | 'modenese' | 'bolognese' | 'podesta' | 'poet'
   | 'khalid' | 'hamud' | 'askari' | 'rawson'
-  | 'cutlar' | 'griffin' | 'pickett' | 'usSoldier' | 'douglas' | 'baynes' | 'marine' | 'kaiser';
+  | 'cutlar' | 'griffin' | 'pickett' | 'usSoldier' | 'douglas' | 'baynes' | 'marine' | 'kaiser'
+  // New York e Città del Capo, 1835 (Short "The Great Moon Hoax")
+  | 'herschel' | 'poe' | 'editor' | 'newsboy' | 'nyGent' | 'nyGent2' | 'nyLady' | 'nyLady2' | 'nyWorker';
 
 type Hair = 'hitler' | 'slick' | 'short' | 'wavy' | 'bald' | 'sides' | 'rolls' | 'messy' | 'forelock' | 'curly' | 'wig' | 'none';
 type Hat = 'peak' | 'admiral' | 'navy' | 'navyWhite' | 'saddle' | 'rommel' | 'beret' | 'fedora' | 'panama' | 'flat' | 'brodie' | 'stahl' | 'sailor' | 'slouch' | 'bush' | 'bicorne' | 'bicornePlume' | 'bearskin' | 'tricorne' | 'cap1807'
-  | 'turban' | 'fez' | 'kepi' | 'pickelhaube' | 'kettle' | 'shako' | 'crown';
+  | 'turban' | 'fez' | 'kepi' | 'pickelhaube' | 'kettle' | 'shako' | 'crown' | 'tophat' | 'bonnet';
 type FaceBit = 'tooth' | 'stache' | 'whiteStache' | 'handlebar' | 'thinStache' | 'beard' | 'stubble' | 'glasses' | 'roundGlasses' | 'cigar' | 'holder' | 'muttonchops' | 'goatee';
 type Collar = 'tie' | 'bow' | 'roll' | 'open' | 'wing' | 'trench' | 'peter' | 'scarf' | 'none';
 
@@ -147,6 +149,18 @@ export const SPECS: Record<WWWho, Spec> = {
   baynes: {coat: NAVY, brow: '#d9d4cc', hair: 'sides', hairColor: '#e8e4dc', hat: 'admiral', hatColor: '#1d2233', band: '#1d2233', face: ['whiteStache'], collar: 'tie', tie: '#111', epaulettes: '#e2b84a', buttons: NAVY_BTN},
   marine: {coat: ['#c63d30', '#a82e22', '#7c2018'], brow: '#3a2416', hair: 'short', hairColor: '#4a2e1a', hat: 'shako', hatColor: '#18161b', face: ['stache'], collar: 'roll', shirt: '#1d2233', belt: '#f4efe2', strap: true, buttons: {color: '#e2b84a'}},
   kaiser: {coat: ['#334064', '#283457', '#1c2540'], brow: '#e8e4dc', browW: 22, hair: 'none', hairColor: '#f4f1ea', hat: 'pickelhaube', hatColor: '#1a1a1e', face: ['muttonchops', 'whiteStache'], collar: 'roll', shirt: '#b8312a', epaulettes: '#e2b84a', buttons: {color: '#e2b84a', double: true}},
+  // 1835: John Herschel (capelli arruffati, cravattone bianco, panciotto dorato con la catenella), Edgar Allan Poe (nero,
+  // baffi, capelli mossi, cravatta nera), il direttore del Sun (papillon, panciotto, penne), lo strillone col berretto,
+  // la folla di New York: signori col cilindro, signore con la cuffia, un operaio
+  herschel: {coat: ['#5f6e52', '#4e5c43', '#3b4733'], brow: '#3a2416', browW: 20, hair: 'messy', hairColor: '#4a3020', collar: 'scarf', tie: '#fbf6ea', vest: '#d9b45a', chain: true, buttons: {color: '#c9a24a'}},
+  poe: {coat: ['#2e2c32', '#232127', '#17161a'], brow: '#17110e', browW: 22, hair: 'wavy', hairColor: '#1d1612', face: ['stache'], collar: 'scarf', tie: '#141214', vest: '#3a3036', buttons: {color: '#2a2428'}},
+  editor: {coat: ['#7a5a42', '#664834', '#4a3424'], brow: '#2a1a12', hair: 'slick', hairColor: '#2a1a12', face: ['thinStache', 'glasses'], collar: 'bow', tie: '#1d1a20', vest: '#c9a24a', pens: true, chain: true},
+  newsboy: {coat: ['#a39272', '#8c7c5e', '#6c5e44'], brow: '#6a4426', browW: 18, hair: 'messy', hairColor: '#8a5530', hat: 'flat', hatColor: '#5e5248', collar: 'open', shirt: '#efe6d0', suspenders: '#5a3820', patches: true},
+  nyGent: {coat: ['#3e4c70', '#313e5e', '#232d46'], brow: '#3a2416', hair: 'short', hairColor: '#4a2e1a', hat: 'tophat', hatColor: '#1d1b20', band: '#3a3438', face: ['muttonchops'], collar: 'scarf', tie: '#fbf6ea', vest: '#b8433a', buttons: {color: '#c9a24a'}},
+  nyGent2: {coat: ['#6a5a48', '#574838', '#403428'], brow: '#8a8580', hair: 'sides', hairColor: '#b9b2a6', hat: 'tophat', hatColor: '#4a4044', band: '#1d1a1e', face: ['roundGlasses', 'whiteStache'], collar: 'scarf', tie: '#fbf6ea', vest: '#d9c48a', chain: true},
+  nyLady: {coat: ['#b8607a', '#a24e68', '#7e3a50'], brow: '#4a2a18', browW: 14, hair: 'rolls', hairColor: '#5a3420', hat: 'bonnet', hatColor: '#f2e6c8', band: '#c0392b', collar: 'peter', shirt: '#fffaf0', lips: '#c0303a'},
+  nyLady2: {coat: ['#4f9a96', '#3f8480', '#2e6460'], brow: '#8a5a2a', browW: 14, hair: 'rolls', hairColor: '#b07a3a', hat: 'bonnet', hatColor: '#f5d77a', band: '#2f5aa8', collar: 'peter', shirt: '#fffaf0', lips: '#c0303a'},
+  nyWorker: {coat: ['#8a6a4a', '#755838', '#5a4229'], brow: '#2a1a12', browW: 20, hair: 'short', hairColor: '#2a1a12', hat: 'cap1807', hatColor: '#3a3a40', face: ['stubble'], collar: 'open', shirt: '#e8dcc0', suspenders: '#3a2a1e', patches: true},
   birdman: {coat: ['#8f7d5e', '#7b6a4c', '#61533a'], brow: '#2e2018', hair: 'wavy', hairColor: '#2e2018', face: ['roundGlasses'], collar: 'tie', tie: '#2f5d3a', lapels: '#61533a', pens: true, pockets: true},
 };
 
@@ -703,6 +717,33 @@ const HatShape: React.FC<{s: Spec; line: string; rear?: boolean}> = ({s, line, r
           <path d="M -150 -150 Q 0 -126 150 -150 L 148 -112 Q 0 -90 -148 -112 Z" fill="#f6f2ea" stroke={line} strokeWidth={6} strokeLinejoin="round" />
           {Array.from({length: 7}, (_, i) => <path key={i} d={`M ${-120 + i * 40} ${-128 + Math.abs(i - 3) * 2} l 0 12`} stroke="#141010" strokeWidth={7} strokeLinecap="round" />)}
           {!rear && <circle cx={0} cy={-176} r={20} fill="#2f5aa8" stroke={line} strokeWidth={5} />}
+        </g>
+      );
+    case 'tophat':
+      // cilindro alto del 1835, leggermente svasato in cima, con la fascia
+      return (
+        <g transform="rotate(-4)">
+          <path d="M -214 -112 Q -200 -146 -130 -142 L 130 -142 Q 200 -146 214 -112 Q 200 -96 130 -104 L -130 -104 Q -200 -96 -214 -112 Z" fill={c} stroke={line} strokeWidth={8} strokeLinejoin="round" />
+          <path d="M -124 -128 L -138 -420 Q 0 -440 138 -420 L 124 -128 Q 0 -112 -124 -128 Z" fill={c} stroke={line} strokeWidth={8} strokeLinejoin="round" />
+          <path d="M -126 -170 Q 0 -154 126 -170 L 126 -132 Q 0 -116 -126 -132 Z" fill={band} stroke={line} strokeWidth={6} strokeLinejoin="round" />
+          <ellipse cx={0} cy={-422} rx={138} ry={18} fill={c} stroke={line} strokeWidth={6} />
+          <path d="M -90 -380 Q -96 -260 -84 -190" stroke="#ffffff" strokeOpacity={0.14} strokeWidth={18} fill="none" strokeLinecap="round" />
+        </g>
+      );
+    case 'bonnet':
+      // cuffia "a tettoia" che incornicia il viso, con il nastro annodato sotto il mento
+      return (
+        <g>
+          <path d="M -214 40 C -250 -150 -130 -270 0 -272 C 130 -270 250 -150 214 40 L 168 30 C 186 -110 100 -196 0 -196 C -100 -196 -186 -110 -168 30 Z" fill={c} stroke={line} strokeWidth={8} strokeLinejoin="round" />
+          <path d="M -196 -40 C -196 -170 -100 -246 0 -248 C 100 -246 196 -170 196 -40" stroke={band} strokeWidth={12} fill="none" opacity={0.85} />
+          {!rear && (
+            <g>
+              <path d="M -170 30 Q -140 140 -30 168 M 170 30 Q 140 140 30 168" stroke={band} strokeWidth={14} fill="none" strokeLinecap="round" />
+              <path d="M -30 168 L -70 210 L -40 220 L 0 172 L 40 220 L 70 210 L 30 168 Z" fill={band} stroke={line} strokeWidth={5} strokeLinejoin="round" />
+              <circle cx={0} cy={170} r={12} fill={band} stroke={line} strokeWidth={5} />
+              <path d="M 120 -220 q 40 -30 70 0 q -30 10 -70 0" fill="#e86a7a" stroke={line} strokeWidth={5} />
+            </g>
+          )}
         </g>
       );
     case 'sailor':
