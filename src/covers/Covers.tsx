@@ -17,6 +17,7 @@ import {LewisGun, OutbackSky, RedEarth, WheatField} from '../lib/setsOutback';
 import {Rabbit} from '../lib/Rabbit';
 import {HuntTent, Meadow, MeadowSky} from '../lib/setsHunt1807';
 import {ManBat} from '../lib/MoonFolk';
+import {Stamp} from '../lib/propsWW2';
 import {BigMoon, GasLamp as GasLamp1835, RowHouses, SunPaper} from '../lib/setsNY1835';
 
 /* =====================================================================
@@ -76,11 +77,11 @@ const CoverFX: React.FC<{top?: number}> = ({top = 0.55}) => (
 );
 
 /** Personaggio grande: piedi in (x, y), scala s, rotazione attorno al busto. */
-const Big: React.FC<{who: Who; x: number; y: number; s: number; expr: Expr; look?: number; lookY?: number; tilt?: number; armL?: number; armR?: number; rot?: number; side?: number; walk?: number}> = ({
-  who, x, y, s, expr, look, lookY, tilt, armL, armR, rot = 0, side, walk,
+const Big: React.FC<{who: Who; x: number; y: number; s: number; expr: Expr; look?: number; lookY?: number; tilt?: number; armL?: number; armR?: number; rot?: number; side?: number; walk?: number; mouthOpen?: number}> = ({
+  who, x, y, s, expr, look, lookY, tilt, armL, armR, rot = 0, side, walk, mouthOpen,
 }) => (
   <g transform={`translate(${x} ${y}) scale(${s}) rotate(${rot} 0 -320)`}>
-    <Character who={who} expr={expr} look={look} lookY={lookY} tilt={tilt} armL={armL} armR={armR} side={side} walk={walk} />
+    <Character who={who} expr={expr} look={look} lookY={lookY} tilt={tilt} armL={armL} armR={armR} side={side} walk={walk} mouthOpen={mouthOpen} />
   </g>
 );
 
@@ -307,48 +308,115 @@ export const CoverNapoleon: React.FC = () => (
   </AbsoluteFill>
 );
 
-/* ---------------------------------------------------------------- THE GREAT MOON HOAX */
-export const CoverMoonHoax: React.FC = () => (
-  <AbsoluteFill>
-    <Svg bg="#2a2050" filter="saturate(1.2) brightness(1.08) contrast(1.06)">
-      <defs>
-        <linearGradient id="cvMhSky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#1d1f4e" />
-          <stop offset="0.55" stopColor="#5a3f8a" />
-          <stop offset="0.8" stopColor="#c0607a" />
-          <stop offset="1" stopColor="#f6a35e" />
-        </linearGradient>
-      </defs>
-      <rect width={1080} height={1920} fill="url(#cvMhSky)" />
-      {Array.from({length: 60}, (_, i) => {
-        const r = rand(i * 7 + 3);
-        return <circle key={i} cx={r() * 1080} cy={r() * 1300} r={2 + r() * 3} fill="#fff6dc" opacity={0.5 + r() * 0.5} />;
-      })}
-      <BigMoon x={540} y={980} r={430} glow={1.3} />
-      {/* altri uomini-pipistrello lontani davanti alla Luna */}
-      {[[230, 760, 0.16, 0.3], [860, 700, 0.14, 0.7], [760, 1180, 0.12, 0.1]].map(([x, y, s, f], i) => (
-        <g key={i} transform={`translate(${x} ${y}) scale(${s})`}>
-          <ManBat t={1 + i} flap={f} expr="happy" fur={i === 1 ? 'gold' : 'dusk'} seed={i + 4} />
+/* ---------------------------------------------------------------- THE GREAT MOON HOAX
+ * v2 (richiesta dell'utente: "più acchiappa click e bella"): l'uomo-pipistrello enorme con le ali spalancate e il ghigno
+ * furbo che guarda lo spettatore, controluce della Luna gigante coi raggi, lo strillone sconvolto col giornale e il timbro
+ * rosso "FAKE NEWS", nastro rosso sotto il titolo che dice la storia in una riga. */
+const MoonCover: React.FC<{l1: string; l2: string; ribbon: string}> = ({l1, l2, ribbon}) => {
+  const MX = 540;
+  const MY = 1000;
+  const MR = 470;
+  const r = rand(1835);
+  return (
+    <AbsoluteFill>
+      <Svg bg="#1b1440" filter="saturate(1.25) brightness(1.06) contrast(1.08)">
+        <defs>
+          <linearGradient id="cvMh2Sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#120c34" />
+            <stop offset="0.45" stopColor="#3e2a7c" />
+            <stop offset="0.72" stopColor="#b2507e" />
+            <stop offset="0.9" stopColor="#f4905a" />
+            <stop offset="1" stopColor="#ffbf6a" />
+          </linearGradient>
+          <filter id="cvMh2Rim" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur in="SourceAlpha" stdDeviation={14} result="b" />
+            <feFlood floodColor="#fff4cc" floodOpacity={0.95} />
+            <feComposite in2="b" operator="in" result="g" />
+            <feMerge>
+              <feMergeNode in="g" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <linearGradient id="cvMh2Floor" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#000" stopOpacity={0} />
+            <stop offset="1" stopColor="#0a0618" stopOpacity={0.75} />
+          </linearGradient>
+        </defs>
+        <rect width={1080} height={1920} fill="url(#cvMh2Sky)" />
+        {/* raggi di luce dalla Luna */}
+        <g transform={`translate(${MX} ${MY})`} style={{mixBlendMode: 'screen'}}>
+          {Array.from({length: 18}, (_, i) => (
+            <path key={i} d="M 0 0 L -70 -1500 L 70 -1500 Z" transform={`rotate(${i * 20 + 6})`} fill="#fff1c8" opacity={i % 2 ? 0.05 : 0.1} />
+          ))}
         </g>
-      ))}
-      {/* tetti di New York in controluce */}
-      <RowHouses x0={-200} w={1500} y={1560} t={1} seed={3} s={0.8} dark={0.25} signs={false} />
-      <GasLamp1835 x={930} y={1700} t={1} h={520} />
-      {/* l'uomo-pipistrello che vola verso di noi */}
-      <g transform="translate(540 1230) scale(0.92) rotate(-6)">
-        <ManBat t={2} flap={0.05} expr="happy" seed={1} look={0} />
-      </g>
-      {/* lo strillone col giornale */}
-      <Big who="newsboy" x={250} y={2140} s={1.05} expr="excited" armR={120} armL={40} look={0.5} lookY={-0.3} />
-      <g transform="translate(420 1340) rotate(8) scale(0.62)">
-        <SunPaper w={560} h={784} illoH={300} t={1} headline="BAT-PEOPLE ON THE MOON!" sub="GREAT ASTRONOMICAL DISCOVERIES" illo={<g><rect width={504} height={300} fill="#1d1a3e" /><BigMoon x={252} y={150} r={110} glow={0.8} /><g transform="translate(252 200) scale(0.13)"><ManBat t={1} flap={0.1} expr="happy" seed={2} /></g></g>} />
-      </g>
-      <Glow id="cvMh" x={540} y={980} r={760} color="#fff1c8" o={0.25} />
-    </Svg>
-    <CoverFX top={0.6} />
-    <CoverTitle l1="NEW YORK BELIEVED" l2="MOON BAT-MEN!" />
-  </AbsoluteFill>
-);
+        {Array.from({length: 70}, (_, i) => {
+          const x = r() * 1080;
+          const y = r() * 1500;
+          const big = r() < 0.18;
+          return big ? (
+            <path key={i} d={`M ${x} ${y - 14} L ${x + 4} ${y - 4} L ${x + 14} ${y} L ${x + 4} ${y + 4} L ${x} ${y + 14} L ${x - 4} ${y + 4} L ${x - 14} ${y} L ${x - 4} ${y - 4} Z`} fill="#fff6dc" opacity={0.9} />
+          ) : (
+            <circle key={i} cx={x} cy={y} r={2 + r() * 3} fill="#fff6dc" opacity={0.45 + r() * 0.5} />
+          );
+        })}
+        <BigMoon x={MX} y={MY} r={MR} glow={1.5} />
+        <Glow id="cvMh2G" x={MX} y={MY} r={MR * 1.9} color="#fff1c8" o={0.35} />
+        {/* altri uomini-pipistrello lontani in controluce */}
+        {[[170, 1180, 0.14, 0.3], [930, 1240, 0.13, 0.75], [880, 690, 0.1, 0.55], [200, 660, 0.09, 0.1]].map(([x, y, s, f], i) => (
+          <g key={i} transform={`translate(${x} ${y}) scale(${s}) rotate(${i % 2 ? 10 : -10})`} opacity={0.95}>
+            <ManBat t={1 + i} flap={f} expr="happy" fur={i % 2 ? 'gold' : 'dusk'} seed={i + 4} />
+          </g>
+        ))}
+        {/* tetti di New York */}
+        <RowHouses x0={-200} w={1500} y={1690} t={1} seed={3} s={0.85} dark={0.35} signs={false} />
+        <GasLamp1835 x={960} y={1820} t={1} h={560} />
+        <rect x={0} y={1500} width={1080} height={420} fill="url(#cvMh2Floor)" />
+        {/* l'uomo-pipistrello: ali spalancate, ghigno furbo, guarda lo spettatore, bordo di luce della Luna */}
+        <g transform="translate(548 1290) scale(1.12) rotate(-4)" filter="url(#cvMh2Rim)">
+          <ManBat t={2} flap={0.02} expr="grin" seed={1} look={0} lookY={0.15} blink={false} />
+        </g>
+        {/* scintille attorno */}
+        {[[130, 900, 1.2], [960, 860, 1.0], [300, 560, 0.8], [800, 1420, 0.9], [90, 1300, 0.7]].map(([x, y, s], i) => (
+          <path key={`s${i}`} d="M 0 -30 L 7 -7 L 30 0 L 7 7 L 0 30 L -7 7 L -30 0 L -7 -7 Z" transform={`translate(${x} ${y}) scale(${s})`} fill="#fffbe8" />
+        ))}
+        {/* il giornale col timbro rosso */}
+        <g transform="translate(610 1330) rotate(7) scale(0.74)">
+          <rect x={14} y={20} width={560} height={784} fill="#000" opacity={0.35} />
+          <SunPaper
+            w={560}
+            h={784}
+            illoH={300}
+            t={1}
+            headline="BAT-PEOPLE ON THE MOON!"
+            sub="GREAT ASTRONOMICAL DISCOVERIES"
+            illo={
+              <g>
+                <rect width={504} height={300} fill="#1d1a3e" />
+                <BigMoon x={252} y={150} r={110} glow={0.8} />
+                <g transform="translate(252 200) scale(0.13)"><ManBat t={1} flap={0.1} expr="happy" seed={2} /></g>
+              </g>
+            }
+          />
+          <Stamp text="FAKE NEWS" x={280} y={330} p={1} rot={-16} size={100} color="#d32a1e" />
+        </g>
+        {/* lo strillone sconvolto */}
+        <Big who="newsboy" x={235} y={2170} s={1.2} expr="surprised" mouthOpen={1} armR={128} armL={30} look={0.6} lookY={-0.6} tilt={-4} />
+      </Svg>
+      <CoverFX top={0.65} />
+      <CoverTitle l1={l1} l2={l2} />
+      {/* nastro rosso sotto il titolo: la storia in una riga */}
+      <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0}}>
+        <g transform="translate(540 528) rotate(-2)">
+          <path d="M -430 -46 L 430 -46 L 470 0 L 430 46 L -430 46 L -470 0 Z" fill="#000" opacity={0.35} transform="translate(8 10)" />
+          <path d="M -430 -46 L 430 -46 L 470 0 L 430 46 L -430 46 L -470 0 Z" fill="#d32a1e" stroke={INK} strokeWidth={8} strokeLinejoin="round" />
+          <text x={0} y={18} textAnchor="middle" fontFamily={FONT_TITLE} fontSize={ribbon.length > 24 ? 48 : 54} fill="#fff" letterSpacing={2}>{ribbon}</text>
+        </g>
+      </svg>
+    </AbsoluteFill>
+  );
+};
+export const CoverMoonHoax: React.FC = () => <MoonCover l1="BAT-MEN ON" l2="THE MOON?!" ribbon="NEW YORK BELIEVED IT · 1835" />;
+export const CoverMoonHoaxB: React.FC = () => <MoonCover l1="THE FAKE NEWS" l2="THAT FOOLED NYC" ribbon="BAT-MEN ON THE MOON · 1835" />;
 
 export const COVERS: {id: string; component: React.FC; w?: number; h?: number}[] = [
   {id: 'clock-dream', component: CoverClockDream},
@@ -359,6 +427,7 @@ export const COVERS: {id: string; component: React.FC; w?: number; h?: number}[]
   {id: 'emu-war', component: CoverEmuWar},
   {id: 'napoleon-bunnies', component: CoverNapoleon},
   {id: 'moon-hoax', component: CoverMoonHoax},
+  {id: 'moon-hoax-b', component: CoverMoonHoaxB},
   // video lunghi (16:9)
   {id: 'operation-mincemeat', component: CoverMincemeat, w: 1920, h: 1080},
   {id: 'dumbest-wars', component: CoverDumbWars, w: 1920, h: 1080},

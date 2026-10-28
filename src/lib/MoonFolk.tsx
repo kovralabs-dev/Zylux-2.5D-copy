@@ -26,7 +26,7 @@ const rad = (d: number) => (d * Math.PI) / 180;
 const pol = (o: V, len: number, deg: number): V => ({x: o.x + Math.cos(rad(deg)) * len, y: o.y + Math.sin(rad(deg)) * len});
 
 /* ---------------------------------------------------------------- OCCHI E SOPRACCIGLIA (stesso stile dei conigli) */
-export type CritterExpr = 'neutral' | 'happy' | 'surprised' | 'sly' | 'scared' | 'angry' | 'love' | 'crazy' | 'smug';
+export type CritterExpr = 'neutral' | 'happy' | 'surprised' | 'sly' | 'scared' | 'angry' | 'love' | 'crazy' | 'smug' | 'grin';
 
 const Eye: React.FC<{x: number; y: number; e: CritterExpr; blink: boolean; look: number; lookY: number; r: number; side?: number}> = ({x, y, e, blink, look, lookY, r, side = 1}) => {
   const px = x + look * r * 0.3;
@@ -65,6 +65,7 @@ const brow = (e: CritterExpr, x: number, y: number, dir: number, w: number) => {
     e === 'scared' ? `M ${x - w * dir} ${y + w * 0.2} L ${x + w * dir} ${y - w * 0.5}` :
     e === 'surprised' || e === 'crazy' ? `M ${x - w} ${y - w * 0.3} Q ${x} ${y - w * 0.9} ${x + w} ${y - w * 0.3}` :
     e === 'sly' || e === 'smug' ? `M ${x - w * dir} ${y - w * 0.1} Q ${x} ${y - w * 0.5} ${x + w * dir} ${y - w * 0.2}` :
+    e === 'grin' ? `M ${x - w * dir} ${y + w * 0.15} Q ${x - w * 0.2 * dir} ${y - w * 0.75} ${x + w * dir} ${y - w * 0.55}` :
     null;
   return d ? <path d={d} stroke={OUT} strokeWidth={w * 0.5} strokeLinecap="round" fill="none" /> : null;
 };
@@ -211,7 +212,13 @@ export const ManBat: React.FC<ManBatProps> = ({t, flap, open = 0, expr = 'happy'
           {/* nasino a foglia */}
           <path d="M -16 22 Q 0 8 16 22 Q 10 36 0 34 Q -10 36 -16 22 Z" fill={fur.c} stroke={OUT} strokeWidth={5} strokeLinejoin="round" />
           {/* bocca */}
-          {mouthO > 0.08 ? (
+          {expr === 'grin' ? (
+            <g>
+              <path d="M -48 44 Q 0 52 48 44 Q 44 104 0 108 Q -44 104 -48 44 Z" fill="#5a1d1a" stroke={OUT} strokeWidth={7} strokeLinejoin="round" />
+              <path d="M -20 92 Q 0 78 20 92 Q 14 106 0 106 Q -14 106 -20 92 Z" fill="#ff7f86" />
+              <path d="M -34 46 l 7 18 l 7 -16 M 20 47 l 7 16 l 7 -18" fill="#fff" stroke={OUT} strokeWidth={3} strokeLinejoin="round" />
+            </g>
+          ) : mouthO > 0.08 ? (
             <g>
               <ellipse cx={0} cy={60} rx={22} ry={8 + mouthO * 18} fill="#5a1d1a" stroke={OUT} strokeWidth={6} />
               <path d="M -10 52 l 4 10 l 4 -10 M 6 52 l 4 10 l 4 -10" fill="#fff" stroke={OUT} strokeWidth={2} />
