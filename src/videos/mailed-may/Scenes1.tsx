@@ -1,8 +1,8 @@
 import React from 'react';
-import {OUT} from '../../lib/Character';
+import {Expr, OUT} from '../../lib/Character';
 import {FONT_HAND, FONT_PRINT, FONT_TYPE} from '../../lib/fonts';
 import {Cam, camAt, clamp, mix, ramp} from '../../lib/kit';
-import {HANDS_HIPS, HOLD_R, poseAt, wobble} from '../../lib/pose';
+import {Ease, HANDS_HIPS, HOLD_R, ease, poseAt, wobble} from '../../lib/pose';
 import {HangLamp} from '../../lib/propsWW2';
 import {CoinPurse} from '../../lib/setsHunt1807';
 import {OilLamp} from '../../lib/setsNY1835';
@@ -83,6 +83,10 @@ export const OpenScene: React.FC<{t: number}> = ({t}) => {
   const ck = {...OP.clerk, hip: 0, squat: clerkBody.squat};
   const arm = reach(ck, -1, hand.x, hand.y, 1);
   const after = t > EV.slam;
+  const clerkProps = {
+    who: 'clerk1914' as const, expr: (after ? 'happy' : 'sly') as Expr, x: OP.clerk.x, y: OP.clerk.y, s: OP.clerk.s, t, seed: 4,
+    pose: {...clerkBody, armR: 10, elbowR: -40}, armL: arm.arm, elbowL: arm.elbow, handL: <HandStamp s={0.95} />, shadow: false,
+  };
   // May: braccia un po' aperte, sobbalza al colpo e poi ride; trecce e cartellino seguono in ritardo
   const may = poseAt(t, [
     [-1.2, {armL: 18, armR: 20, elbowL: 24, elbowR: 26, squat: 0, tilt: -3}],
@@ -114,7 +118,7 @@ export const OpenScene: React.FC<{t: number}> = ({t}) => {
           depth: 1,
           node: (
             <g>
-              <Actor who="clerk1914" expr={after ? 'happy' : 'sly'} x={OP.clerk.x} y={OP.clerk.y} s={OP.clerk.s} t={t} seed={4} pose={{...clerkBody, armR: 10, elbowR: -40}} armL={arm.arm} elbowL={arm.elbow} handL={<HandStamp s={0.95} />} shadow={false} />
+              <Actor {...clerkProps} part="torso" />
               <Counter x0={-400} w={1900} top={OP.top} grille={false} bell={900} />
               {/* tampone e pacchi sul bancone */}
               <g transform={`translate(760 ${OP.top})`}>
@@ -128,6 +132,10 @@ export const OpenScene: React.FC<{t: number}> = ({t}) => {
               <ParcelScale x={OP.mayX} y={OP.top} s={OP_SCALE} lbs={48.5 + wobble(t, EV.slam, 1.5, 3, 5)} plate={plate} dialSide={-1} />
               <Actor who="may" kid expr={t > EV.slam - 0.02 && t < EV.slam + 0.3 ? 'surprised' : t > EV.slam ? 'happy' : 'excited'} x={OP.mayX} y={MAY_Y + plate * OP_SCALE} s={1.05} t={t} seed={1} pose={may} look={after ? 0.3 : 0.6} lookY={after ? 0 : -0.2}
                 sq={wob(t, EV.slam, 0.5, 3.5, 7)} hairSway={wobble(t, EV.slam, 14, 2, 3)} onBody={<MayCoat stamps={5} swing={swing} />} shadow={false} />
+              {/* le braccia dell'impiegato DAVANTI a May (il timbro arriva sul cartellino) ma DIETRO la sua testa (il timbro
+                  alzato non gli passa davanti alla faccia): busto → bancone → May → braccia → testa */}
+              <Actor {...clerkProps} part="arms" />
+              <Actor {...clerkProps} part="head" />
               {/* lampo d'inchiostro sul cartellino al colpo */}
               {t > EV.slam && t < EV.slam + 0.25 && <circle cx={TAG.x} cy={TAG.y} r={40 + (t - EV.slam) * 300} fill="none" stroke="#fff6d0" strokeWidth={10} opacity={1 - (t - EV.slam) / 0.25} />}
             </g>
@@ -337,30 +345,47 @@ export const TripScene: React.FC<{t: number}> = ({t}) => {
 
 /* ---------------------------------------------------------------- 5 · IL REGOLAMENTO (cucina di sera) */
 const TABLE_TOP = 1290;
-const BOOKC = {x: 520, y: 1190};
-const flipU = (t: number, at: number) => clamp((t - at) / 0.38);
+const BOOK_W = 560;
+const BOOK_H = 340;
+const BOOK_SX = 0.82;
+const BOOK_SY = 0.62;
+/** Il libro è APPOGGIATO sul tavolo (il bordo basso sul piano). */
+const BOOKC = {x: 520, y: TABLE_TOP - (BOOK_H / 2) * BOOK_SY + 8};
+const FLIP = 0.42;
+const flipU = (t: number, at: number) => clamp((t - at) / FLIP);
+/** Angolo basso della pagina che gira (nel mondo): la mano lo tiene per tutta la girata. */
+const pageCorner = (u: number) => ({
+  x: BOOKC.x + Math.cos(ease('io', u) * Math.PI) * (BOOK_W / 2 - 14) * BOOK_SX,
+  y: BOOKC.y + (BOOK_H / 2 - 30) * BOOK_SY - Math.sin(u * Math.PI) * 34,
+});
 
 export const RulesScene: React.FC<{t: number}> = ({t}) => {
-  // papà regge il libro aperto con la sinistra (che attraversa il corpo) e con la destra gira le pagine: la mano va sul
-  // bordo della pagina destra, la solleva ad arco e la posa a sinistra, tre volte. La mamma si sporge e indica.
+  // Strati: corpi dei genitori → tavolo → libro → braccia. Così le mani stanno SOPRA il libro e i corpi DIETRO il tavolo.
+  // Papà: la sinistra tiene aperta la pagina di sinistra; la destra va all'angolo della pagina di destra, lo prende e lo
+  // accompagna lungo tutta la girata (la mano segue il bordo della pagina), poi torna a destra. Tre pagine.
   const dadPos = {x: 330, y: 1540, s: 1.02};
-  const grip = {x: BOOKC.x - 170, y: BOOKC.y + 70};
-  const holdL = reach(dadPos, -1, grip.x, grip.y);
-  const keys: [number, {x: number; y: number}, 'io' | 'out' | 'in'][] = [[S.rules - 0.3, {x: BOOKC.x + 110, y: BOOKC.y + 40}, 'io']];
-  EV.pages.forEach((at) => {
-    keys.push([at - 0.12, {x: BOOKC.x + 190, y: BOOKC.y + 10}, 'io']);
-    keys.push([at + 0.16, {x: BOOKC.x + 10, y: BOOKC.y - 150}, 'out']);
-    keys.push([at + 0.38, {x: BOOKC.x - 160, y: BOOKC.y + 10}, 'in']);
-    keys.push([at + 0.62, {x: BOOKC.x + 110, y: BOOKC.y + 40}, 'io']);
-  });
-  const hand = pathAt(t, keys);
-  const arm = reach(dadPos, 1, hand.x, hand.y);
-  const flip = EV.pages.reduce((v, at) => (t >= at && t < at + 0.38 ? flipU(t, at) : v), 0);
   const momPos = {x: 830, y: 1540, s: 1.0};
+  const rest = {x: BOOKC.x + 150, y: BOOKC.y + 60};
+  const keys: [number, {x: number; y: number}, Ease][] = [[S.rules - 0.3, rest, 'io']];
+  EV.pages.forEach((at) => {
+    keys.push([at - 0.24, pageCorner(0), 'io']);
+    keys.push([at, pageCorner(0), 'hold']);
+    keys.push([at + FLIP, pageCorner(1), 'hold']);
+    keys.push([at + FLIP + 0.3, rest, 'io']);
+  });
+  const flipping = EV.pages.find((at) => t >= at && t < at + FLIP);
+  const hand = flipping !== undefined ? pageCorner(flipU(t, flipping)) : pathAt(t, keys);
+  const armR = reach(dadPos, 1, hand.x, hand.y, -1); // gomito verso il corpo: niente "ala di pollo" sopra il libro
+  const left = {x: BOOKC.x - 190 + (flipping !== undefined && flipU(t, flipping) > 0.75 ? -14 : 0), y: BOOKC.y + 62};
+  const armL = reach(dadPos, -1, left.x, left.y);
+  const flip = flipping !== undefined ? flipU(t, flipping) : 0;
+  const pages = EV.pages.filter((p) => t >= p + FLIP).length;
   const momBody = poseAt(t, [[S.rules, {lean: -4, tilt: -6}], [C.parcel - 0.2, {lean: -9, tilt: -10}, 'io'], [S.limit, {lean: -6, tilt: -4}, 'io']]);
-  const pt = pathAt(t, [[S.rules, {x: 760, y: 1290}], [C.parcel - 0.25, {x: 760, y: 1290}], [C.parcel, {x: BOOKC.x + 90, y: BOOKC.y - 30}, 'back'], [C.rules1 + 0.4, {x: BOOKC.x + 100, y: BOOKC.y - 20}, 'io']]);
-  const momArm = reach({...momPos, hip: 0}, -1, pt.x, pt.y);
-  const pages = EV.pages.filter((p) => t > p + 0.2).length;
+  const pt = pathAt(t, [[S.rules, {x: 900, y: TABLE_TOP - 8}], [C.parcel - 0.3, {x: 900, y: TABLE_TOP - 8}], [C.parcel, {x: BOOKC.x + 90, y: BOOKC.y - 10}, 'back'], [C.rules1 + 0.4, {x: BOOKC.x + 100, y: BOOKC.y}, 'io']]);
+  const momL = reach(momPos, -1, pt.x, pt.y);
+  const momR = reach(momPos, 1, 960, TABLE_TOP - 6);
+  const dad = {who: 'dad1914' as const, expr: (t > C.rules1 ? 'sly' : 'neutral') as Expr, ...dadPos, t, seed: 5, lookY: 0.7, look: 0.7, pose: {lean: 3, tilt: 6}, armR: armR.arm, elbowR: armR.elbow, armL: armL.arm, elbowL: armL.elbow};
+  const mom = {who: 'mom1914' as const, expr: (t > C.parcel ? 'sly' : 'neutral') as Expr, ...momPos, t, seed: 2, lookY: 0.6, look: -0.7, pose: momBody, armL: momL.arm, elbowL: momL.elbow, armR: momR.arm, elbowR: momR.elbow};
   return (
     <Shot2D
       id="rules"
@@ -383,14 +408,14 @@ export const RulesScene: React.FC<{t: number}> = ({t}) => {
           node: (
             <g>
               <OilLamp x={540} y={560} t={t} drop={700} s={1.1} />
+              <Actor {...dad} part="body" />
+              <Actor {...mom} part="body" />
               <Table x={540} top={TABLE_TOP} w={1000} h={300} />
-              <Actor who="dad1914" expr={t > C.rules1 ? 'sly' : 'neutral'} x={dadPos.x} y={dadPos.y} s={dadPos.s} t={t} seed={5} lookY={0.7} look={0.7} pose={{lean: 3, tilt: 6}} armR={arm.arm} elbowR={arm.elbow} armL={holdL.arm} elbowL={holdL.elbow}
-                handL={
-                  <g transform={`translate(${170 / dadPos.s} ${-70 / dadPos.s}) scale(0.78 0.72)`}>
-                    <RuleBook w={560} h={340} flip={flip} seed={pages + 1} />
-                  </g>
-                } />
-              <Actor who="mom1914" expr={t > C.parcel ? 'sly' : 'neutral'} x={momPos.x} y={momPos.y} s={momPos.s} t={t} seed={2} lookY={0.6} look={-0.7} pose={momBody} armL={momArm.arm} elbowL={momArm.elbow} armR={30} elbowR={-80} />
+              <g transform={`translate(${BOOKC.x} ${BOOKC.y}) scale(${BOOK_SX} ${BOOK_SY})`}>
+                <RuleBook w={BOOK_W} h={BOOK_H} flip={flip} seed={pages + 1} />
+              </g>
+              <Actor {...dad} part="arms" shadow={false} />
+              <Actor {...mom} part="arms" shadow={false} />
             </g>
           ),
         },

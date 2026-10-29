@@ -544,7 +544,15 @@ export const FarmHouse: React.FC<{x: number; y: number; s?: number; wall?: strin
     {[-1, 1].map((sd) => (
       <g key={sd} transform={`translate(${sd * 140} -190)`}>
         <rect x={-50} y={-50} width={100} height={100} fill="#f8d878" stroke={OUT} strokeWidth={8} />
-        {sd === 1 && window}
+        {sd === 1 && window && (
+          <g>
+            {/* chi sta alla finestra è DENTRO la casa: si vede solo nel vano */}
+            <clipPath id={`fhWin${Math.round(x)}`}>
+              <rect x={-46} y={-46} width={92} height={92} />
+            </clipPath>
+            <g clipPath={`url(#fhWin${Math.round(x)})`}>{window}</g>
+          </g>
+        )}
         <path d="M 0 -50 L 0 50 M -50 0 L 50 0" stroke="#efe6d0" strokeWidth={8} />
         <rect x={-50} y={-50} width={100} height={100} fill="none" stroke={OUT} strokeWidth={8} />
       </g>
@@ -554,8 +562,8 @@ export const FarmHouse: React.FC<{x: number; y: number; s?: number; wall?: strin
 
 /** Portico della casa della nonna, da vicino: parete, porta che si apre (open 0..1), gradini, vaso di gerani. */
 export const Porch: React.FC<{x: number; floor: number; open?: number; t: number; inside?: React.ReactNode}> = ({x, floor, open = 0, t, inside}) => {
-  const dw = 260;
-  const dh = 560;
+  const dw = 330;
+  const dh = 800;
   const ang = open * 78;
   return (
     <g>
@@ -564,11 +572,19 @@ export const Porch: React.FC<{x: number; floor: number; open?: number; t: number
       {/* porta: dentro è caldo (luce della casa) */}
       <rect x={x - dw / 2} y={floor - dh} width={dw} height={dh} fill="#3a2414" />
       <rect x={x - dw / 2} y={floor - dh} width={dw} height={dh} fill="#f6c96a" opacity={0.85 * open} />
-      {inside && <g opacity={clamp(open * 2)}>{inside}</g>}
+      {inside && (
+        <g opacity={clamp(open * 2)}>
+          {/* chi è in casa si vede solo nel vano della porta (mai attraverso il muro) */}
+          <clipPath id={`porchIn${Math.round(x)}`}>
+            <rect x={x - dw / 2} y={floor - dh} width={dw} height={dh + 4} />
+          </clipPath>
+          <g clipPath={`url(#porchIn${Math.round(x)})`}>{inside}</g>
+        </g>
+      )}
       <g transform={`translate(${x - dw / 2} ${floor - dh}) scale(${Math.cos((ang * Math.PI) / 180)} 1)`}>
         <rect x={0} y={0} width={dw} height={dh} fill="#7a3a26" stroke={OUT} strokeWidth={9} />
-        <rect x={34} y={40} width={dw - 68} height={200} rx={8} fill="#8a4a32" stroke="#4a2010" strokeWidth={6} />
-        <rect x={34} y={290} width={dw - 68} height={220} rx={8} fill="#8a4a32" stroke="#4a2010" strokeWidth={6} />
+        <rect x={34} y={50} width={dw - 68} height={dh * 0.4} rx={8} fill="#8a4a32" stroke="#4a2010" strokeWidth={6} />
+        <rect x={34} y={dh * 0.5} width={dw - 68} height={dh * 0.42} rx={8} fill="#8a4a32" stroke="#4a2010" strokeWidth={6} />
         <circle cx={dw - 40} cy={dh / 2 + 20} r={12} fill="#e2b84a" stroke={OUT} strokeWidth={4} />
         <path d={`M ${dw / 2 - 30} 120 L ${dw / 2 + 30} 120`} stroke="#e2b84a" strokeWidth={8} />
       </g>

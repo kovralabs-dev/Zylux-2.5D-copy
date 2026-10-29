@@ -1,5 +1,5 @@
 import React from 'react';
-import {OUT} from '../../lib/Character';
+import {Expr, OUT} from '../../lib/Character';
 import {FONT_HAND, FONT_STAMP} from '../../lib/fonts';
 import {camAt, clamp, ramp} from '../../lib/kit';
 import {HOLD_L, Key, poseAt, wobble} from '../../lib/pose';
@@ -104,6 +104,17 @@ export const StampsScene: React.FC<{t: number}> = ({t}) => {
   });
   const may = poseAt(t, mayKeys);
   const coins = clamp((t - EV.coins) / 0.5);
+  const dadProps = {
+    who: 'dad1914' as const, expr: (licking ? 'surprised' : hitNow ? 'excited' : 'happy') as Expr, x: ST.dad.x, y: ST.dad.y, s: ST.dad.s, t, seed: 5,
+    pose: {...HOLD_L, lean: 3, tilt: 5}, look: 0.7, mouthOpen: licking ? 0.5 : undefined, armR: arm.arm, elbowR: arm.elbow,
+    handR: t > EV.licks[0] - 0.2 && !hitNow && n < 5 ? <PostageStamp w={60} h={72} s={0.8} value="2¢" /> : undefined,
+    handL: (
+      <g transform="translate(26 -20) rotate(-10)">
+        <rect x={-70} y={-50} width={140} height={110} fill="#fbf4e2" stroke={OUT} strokeWidth={5} />
+        {Array.from({length: 6}, (_, i) => <rect key={i} x={-60 + (i % 3) * 42} y={-40 + Math.floor(i / 3) * 50} width={36} height={42} fill={i < 5 - n ? '#b8433a' : '#fbf4e2'} stroke="#e0d4b8" strokeWidth={2} />)}
+      </g>
+    ),
+  };
   return (
     <Shot2D
       id="stamps"
@@ -123,23 +134,24 @@ export const StampsScene: React.FC<{t: number}> = ({t}) => {
                 <rect x={-150} y={0} width={300} height={40} rx={8} fill="#8a5a34" stroke={OUT} strokeWidth={8} />
                 {[-110, 110].map((x) => <rect key={x} x={x - 16} y={36} width={32} height={180} fill="#6a4426" stroke={OUT} strokeWidth={7} />)}
               </g>
-              <Actor who="dad1914" expr={licking ? 'surprised' : hitNow ? 'excited' : 'happy'} x={ST.dad.x} y={ST.dad.y} s={ST.dad.s} t={t} seed={5} pose={{...HOLD_L, lean: 3, tilt: 5}} look={0.7}
-                mouthOpen={licking ? 0.5 : undefined} armR={arm.arm} elbowR={arm.elbow}
-                handR={t > EV.licks[0] - 0.2 && !hitNow && n < 5 ? <PostageStamp w={60} h={72} s={0.8} value="2¢" /> : undefined}
-                handL={<g transform="translate(26 -20) rotate(-10)"><rect x={-70} y={-50} width={140} height={110} fill="#fbf4e2" stroke={OUT} strokeWidth={5} />{Array.from({length: 6}, (_, i) => <rect key={i} x={-60 + (i % 3) * 42} y={-40 + Math.floor(i / 3) * 50} width={36} height={42} fill={i < 5 - n ? '#b8433a' : '#fbf4e2'} stroke="#e0d4b8" strokeWidth={2} />)}</g>} />
+              {/* papà dietro, May, poi le braccia di papà DAVANTI: il francobollo arriva sul cappotto, non dietro May */}
+              <Actor {...dadProps} part="body" />
               <Actor who="may" kid expr={hitNow ? 'excited' : 'happy'} x={ST.may.x} y={ST.may.y} s={ST.may.s} t={t} seed={1} pose={may} look={-0.5} onBody={<MayCoat stamps={stamps} tag={false} />} hairSway={wobble(t, last, 10, 2.2, 3)} />
-              <Actor who="mom1914" expr="happy" x={ST.mom.x} y={ST.mom.y} s={ST.mom.s} t={t} seed={2} pose={{armL: 34, elbowL: -78, armR: 30, elbowR: -70, tilt: -4}} look={-0.6} lookY={0.4} />
-              {/* le monete dei 53 centesimi sulla mano della mamma (piattino) */}
-              <g transform={`translate(${ST.mom.x - 70} ${ST.mom.y - 300})`}>
-                <ellipse cx={0} cy={0} rx={80} ry={20} fill="#efe6d0" stroke={OUT} strokeWidth={6} />
-                {[0, 1, 2, 3, 4].map((i) => (coins > i / 5 ? <Coin key={i} x={-44 + i * 22} y={-6 - (i % 2) * 8} r={16} silver={i < 3} tilt={0.5} /> : null))}
-                {coins > 0.9 && (
-                  <g transform={`translate(0 -76) scale(${spring(t, EV.coins + 0.45, 0.3, 2.4)})`}>
-                    <rect x={-66} y={-36} width={132} height={60} rx={10} fill="#fffaf0" stroke={OUT} strokeWidth={6} />
-                    <text x={0} y={10} textAnchor="middle" fontFamily={FONT_HAND} fontSize={44} fill={INK}>53¢</text>
+              <Actor {...dadProps} part="arms" shadow={false} />
+              {/* la mamma tiene il piattino con le monete dei 53 centesimi (oggetto nella mano, si muove con lei) */}
+              <Actor who="mom1914" expr="happy" x={ST.mom.x} y={ST.mom.y} s={ST.mom.s} t={t} seed={2} pose={{armL: 34, elbowL: -78, armR: 30, elbowR: -70, tilt: -4}} look={-0.6} lookY={0.4}
+                handL={
+                  <g transform="translate(-10 -6)">
+                    <ellipse cx={0} cy={0} rx={80} ry={20} fill="#efe6d0" stroke={OUT} strokeWidth={6} />
+                    {[0, 1, 2, 3, 4].map((i) => (coins > i / 5 ? <Coin key={i} x={-44 + i * 22} y={-6 - (i % 2) * 8} r={16} silver={i < 3} tilt={0.5} /> : null))}
+                    {coins > 0.9 && (
+                      <g transform={`translate(0 -76) scale(${spring(t, EV.coins + 0.45, 0.3, 2.4)})`}>
+                        <rect x={-66} y={-36} width={132} height={60} rx={10} fill="#fffaf0" stroke={OUT} strokeWidth={6} />
+                        <text x={0} y={10} textAnchor="middle" fontFamily={FONT_HAND} fontSize={44} fill={INK}>53¢</text>
+                      </g>
+                    )}
                   </g>
-                )}
-              </g>
+                } />
             </g>
           ),
         },
@@ -155,9 +167,16 @@ export const BetterScene: React.FC<{t: number}> = ({t}) => {
   // l'impiegato si sporge, alza il sopracciglio e solleva il modulo accanto alla faccia (anticipazione verso il basso,
   // poi su con un piccolo oltrepasso): "e non è finita"
   const ck = {x: 500, y: 1640, s: 1.3};
-  const up = pathAt(t, [[S.better - 0.2, {x: 760, y: 1250}], [C.better - 0.35, {x: 780, y: 1300}, 'io'], [C.better - 0.05, {x: 830, y: 930}, 'back'], [S.paperwork + 0.3, {x: 832, y: 940}, 'io']]);
+  // la mano parte appoggiata sul bancone (mai sotto il piano), si abbassa un attimo (anticipazione) e sale col modulo
+  const up = pathAt(t, [[S.better - 0.2, {x: 720, y: 1172}], [C.better - 0.35, {x: 740, y: 1178}, 'io'], [C.better - 0.05, {x: 830, y: 930}, 'back'], [S.paperwork + 0.3, {x: 832, y: 940}, 'io']]);
+  const restL = reach(ck, -1, ck.x - 170, 1176);
   const arm = reach(ck, 1, up.x, up.y);
   const body = poseAt(t, [[S.better - 0.2, {lean: 6, tilt: 6, squat: 0}], [C.better - 0.1, {lean: -4, tilt: -10, squat: 0.12}, 'back'], [S.paperwork + 0.3, {lean: -3, tilt: -8, squat: 0.1}, 'io']]);
+  const clerk = {
+    who: 'clerk1914' as const, expr: (t > C.better - 0.15 ? 'sly' : 'smug') as Expr, x: ck.x, y: ck.y, s: ck.s, t, seed: 4, pose: body,
+    armL: restL.arm, elbowL: restL.elbow, armR: arm.arm, elbowR: arm.elbow, look: 0.5, shadow: false,
+    handR: <g transform="translate(0 -150) rotate(6) scale(0.34)"><ParcelForm w={760} h={760} rows={ROWS.map(([label, value], i) => ({label, value, p: i < 4 ? 1 : 0}))} /></g>,
+  };
   return (
     <Shot2D
       id="better"
@@ -179,9 +198,11 @@ export const BetterScene: React.FC<{t: number}> = ({t}) => {
           depth: 1,
           node: (
             <g>
-              <Actor who="clerk1914" expr={t > C.better - 0.15 ? 'sly' : 'smug'} x={ck.x} y={ck.y} s={ck.s} t={t} seed={4} pose={{...body, armL: 40, elbowL: -100}} armR={arm.arm} elbowR={arm.elbow} look={0.5} shadow={false}
-                handR={<g transform="translate(0 -150) rotate(6) scale(0.34)"><ParcelForm w={760} h={760} rows={ROWS.map(([label, value], i) => ({label, value, p: i < 4 ? 1 : 0}))} /></g>} />
+              {/* busto dietro il bancone → bancone → braccia (il modulo alzato sta DAVANTI al bancone) → testa */}
+              <Actor {...clerk} part="torso" />
               <Counter x0={-400} w={1900} top={1180} />
+              <Actor {...clerk} part="arms" />
+              <Actor {...clerk} part="head" />
             </g>
           ),
         },
@@ -268,8 +289,9 @@ export const ChicksScene: React.FC<{t: number}> = ({t}) => {
               {/* May seduta nella cassa dei pulcini (si vede dal busto in su) */}
               <Actor who="may" kid expr={peep ? 'excited' : 'happy'} x={540} y={crateY + 40} s={1.1} t={t} seed={1} pose={may} mouthOpen={peep ? 0.7 : undefined} look={Math.sin(t * 1.4) * 0.6}
                 onBody={<MayCoat stamps={5} swing={wob(t, C.chick, 10, 2.5, 3)} tagText={['PARCEL POST', 'CONTENTS:', tagPop > 0.1 ? 'BABY CHICK' : '']} />} hairSway={wobble(t, C.chick, 14, 2, 3)} shadow={false} />
-              <Chick x={540 + 60} y={crateY - 545 + (peep ? -10 : 0)} s={0.55} t={t} seed={9} dir={-1} peep={peep ? 1 : undefined} />
               <Crate x={540} y={crateY + 40} w={760} h={330} label="LIVE BABY CHICKS" label2="HANDLE WITH CARE" />
+              {/* un pulcino seduto sul bordo della cassa (davanti, sopra il bordo) */}
+              <Chick x={760} y={crateY + 40 - 330 + 6} s={0.6} t={t} seed={9} dir={-1} peep={peep ? 1 : undefined} />
               {chicks.map(([x, y, s, d], i) => <Chick key={i} x={x} y={y} s={s} t={t} seed={i + 1} dir={d} />)}
               {/* il timbro rosso BABY CHICK sul fianco della cassa */}
               {t > C.chick && (

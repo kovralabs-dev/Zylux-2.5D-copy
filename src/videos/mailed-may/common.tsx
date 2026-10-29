@@ -26,7 +26,7 @@ export const Actor: React.FC<ActorProps> = ({who, expr, x, y, s = 1, t, pose = {
   const k = rest.kid ? 0.72 : 1;
   return (
     <g>
-      {shadow && <Shadow x={x + (p.hip ?? 0) * s * k * 0.3} y={y + 6} w={150 * s * k * (1 + Math.min(0, dy) / -900)} o={0.4} />}
+      {shadow && (!rest.part || rest.part === 'all' || rest.part === 'body' || rest.part === 'torso') && <Shadow x={x + (p.hip ?? 0) * s * k * 0.3} y={y + 6} w={150 * s * k * (1 + Math.min(0, dy) / -900)} o={0.4} />}
       <g transform={`translate(${x} ${y + dy}) scale(${s * (1 + sq * 0.14)} ${s * (1 - sq * 0.14)}) rotate(${rot} 0 -320)`}>
         <Character who={who} expr={expr} blink={blink ?? blinkAt(t, seed)} walk={walk} {...p} {...rest} />
       </g>
@@ -77,6 +77,15 @@ export const pathAt = (t: number, keys: [number, {x: number; y: number}, Ease?][
   }
   return keys[keys.length - 1][1];
 };
+
+/** Lo stesso attore disegnato a strati: corpo dietro l'oggetto, braccia (e oggetti in mano) davanti. */
+export const Layered: React.FC<ActorProps & {between: React.ReactNode}> = ({between, ...p}) => (
+  <g>
+    <Actor {...p} part="body" />
+    {between}
+    <Actor {...p} part="arms" shadow={false} />
+  </g>
+);
 
 /** Bocca che "parla" (personaggi che dicono qualcosa in scena, non la voce narrante). */
 export const chatter = (t: number, a: number, b: number, rate = 9) => (t > a && t < b ? Math.abs(Math.sin(t * rate)) * 0.8 + 0.1 : 0);

@@ -190,6 +190,10 @@ export const DoorScene: React.FC<{t: number}> = ({t}) => {
     [EV.hug, {...HUG, squat: 0.55, tilt: 8}, 'io'],
     [EV.hug + 0.8, {...HUG, squat: 0.5, tilt: -6}, 'io'],
   ]);
+  const gmaProps = {
+    who: 'grandma1914' as const, expr: (hugging ? 'happy' : 'excited') as Expr, x: DOOR_X + 10, y: floor, s: 0.9, t, seed: 6, pose: gma,
+    mouthOpen: t > EV.door + 0.1 && t < EV.hug - 0.1 ? 0.6 : undefined, shadow: false,
+  };
   const co = poseAt(t, [[S.door, {armR: 10, elbowR: 10}], [C.door + 0.25, {armR: 150, elbowR: -100, tilt: 6}, 'back'], [S.others, {armR: 140, elbowR: -96}, 'io']]);
   const coWalk = t < S.door + 0.5;
   return (
@@ -205,10 +209,12 @@ export const DoorScene: React.FC<{t: number}> = ({t}) => {
           node: (
             <g>
               <Porch x={DOOR_X} floor={floor} open={open} t={t}
-                inside={<Actor who="grandma1914" expr={hugging ? 'happy' : 'excited'} x={DOOR_X + 10} y={floor} s={1.0} t={t} seed={6} pose={gma} mouthOpen={t > EV.door + 0.1 && t < EV.hug - 0.1 ? 0.6 : undefined} shadow={false} />} />
+                inside={<Actor {...gmaProps} part="body" />} />
               <Actor who="cousin1914" expr="happy" x={coWalk ? mix(60, 200, clamp((t - S.door) / 0.5)) : 200} y={floor + 30} s={1.0} t={t} seed={8} pose={co} look={0.6} walk={coWalk ? (t - S.door) * 9 : undefined} side={coWalk ? 1 : undefined} />
               <Actor who="may" kid back expr="happy" x={mayX} y={mayPos.y} s={mayPos.s} t={t} seed={1} pose={may} armR={knocking ? kn.arm : undefined} elbowR={knocking ? kn.elbow : undefined}
                 walk={t < S.door + 0.45 ? (t - S.door) * 11 : undefined} hairSway={wobble(t, EV.hug, 12, 2, 3)} />
+              {/* le braccia della nonna escono dalla porta e abbracciano May (solo a porta aperta: mai attraverso la porta chiusa) */}
+              {open > 0.7 && <Actor {...gmaProps} part="arms" />}
             </g>
           ),
         },
@@ -277,6 +283,12 @@ export const BanScene: React.FC<{t: number}> = ({t}) => {
   const pmPos = {x: 470, y: 1500, s: 1.08};
   const key = {x: 760 + (typing ? Math.sin(t * 31) * 40 : 0), y: 1040 + (typing ? Math.abs(Math.sin(t * 40)) * 14 : 0)};
   const type = reach(pmPos, 1, key.x, key.y);
+  const restR = reach(pmPos, 1, 640, 1146);
+  const restL = reach(pmPos, -1, 360, 1146);
+  const pmProps = {
+    who: 'postmaster1914' as const, expr: (t > EV.typing ? 'angry' : 'annoyed') as Expr, x: pmPos.x, y: pmPos.y, s: pmPos.s, t, seed: 11, pose: pm,
+    armR: typing ? type.arm : restR.arm, elbowR: typing ? type.elbow : restR.elbow, armL: restL.arm, elbowL: restL.elbow, look: 0.5, lookY: 0.6, shadow: false,
+  };
   // gli stamp del notice: il timbro a mano scende e colpisce
   const stampP = (i: number) => clamp((t - (EV.bans[i] - 0.12)) / 0.12);
   const sx = [540, 520, 560];
@@ -312,10 +324,12 @@ export const BanScene: React.FC<{t: number}> = ({t}) => {
                 <path d="M -40 40 L 40 40 M 0 0 L 0 80" stroke="#1d2a5a" strokeWidth={8} />
               </g>
               <HangLamp x={400} y={120} cord={400} floorY={1150} spread={700} t={t} id="bnLamp" shade="#2f3a5a" />
-              <Actor who="postmaster1914" expr={t > EV.typing ? 'angry' : 'annoyed'} x={pmPos.x} y={pmPos.y} s={pmPos.s} t={t} seed={11} pose={pm} armR={typing ? type.arm : undefined} elbowR={typing ? type.elbow : undefined} look={0.5} lookY={0.6} shadow={false} />
+              {/* strati: corpo dietro la scrivania → scrivania → macchina da scrivere → braccia (le mani sui tasti e sul piano) */}
+              <Actor {...pmProps} part="body" />
               <rect x={-500} y={1150} width={2100} height={60} fill="#7a4a26" stroke={OUT} strokeWidth={9} />
               <rect x={-500} y={1206} width={2100} height={300} fill="#5a3418" stroke={OUT} strokeWidth={8} />
               <Typewriter x={840} y={1072} s={0.64} t={t} typing={typing} carriage={clamp((t - EV.typing) / 0.6)} />
+              <Actor {...pmProps} part="arms" />
               {/* sotto: il piano della scrivania con l'avviso (la camera scende qui) */}
               <rect x={-500} y={1500} width={2100} height={2000} fill="#6a4026" />
               <WoodGrain x={-500} y={1500} w={2100} h={2000} base="#7a4a2a" dark="#5a3418" seed={22} />

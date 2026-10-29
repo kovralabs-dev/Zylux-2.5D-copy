@@ -76,6 +76,9 @@ export type CharProps = {
   gripL?: number; // 0 l'oggetto resta dritto, 1 ruota con l'avambraccio
   gripR?: number;
   hairSway?: number; // gradi in più per trecce e code (movimento secondario: in ritardo rispetto alla testa)
+  /** Disegno a strati: 'body' = tutto tranne le braccia, 'arms' = solo braccia e oggetti in mano. Serve quando un oggetto
+   *  sta davanti al corpo ma dietro le mani (tavolo, libro, bancone): corpo → oggetto → braccia, senza compenetrazioni. */
+  part?: 'all' | 'body' | 'arms' | 'torso' | 'head'; // torso = gambe e busto senza testa, head = solo la testa
 };
 const KID_K = 0.72 / 0.92; // bambino: il corpo è scalato 0.72, la testa 0.92 (spostamenti della testa riportati al corpo)
 const UPPER = 112; // braccio
@@ -259,8 +262,11 @@ const ROBES: Record<string, [string, string, string]> = {judge: ['#b02a2a', '#8e
 export const Character: React.FC<CharProps> = ({
   who, expr, look: look0, lookY = 0, tilt = 0, armL = 0, armR = 0, legSwing = 0, blink = false, xray = false, eyeGlow = 0, electrodes = false, bodyless = false, walk, mouthOpen, back = false, side, pale = 0,
   elbowL, elbowR, kneeL = 0, kneeR = 0, footL = 0, footR = 0, squat = 0, hip = 0, lean = 0, kid = false,
-  onBody, handL, handR, gripL = 0, gripR = 0, hairSway = 0,
+  onBody, handL, handR, gripL = 0, gripR = 0, hairSway = 0, part = 'all',
 }) => {
+  const showBody = part === 'all' || part === 'body' || part === 'torso'; // gambe e busto
+  const showHead = part === 'all' || part === 'body' || part === 'head';
+  const showArms = part === 'all' || part === 'arms';
   const ww = isWW(who) ? who : null;
   const sk = skinStops(ww ? SPECS[ww] : null, pale);
   const sv = side && !back ? Math.sign(side) : 0; // vista di profilo
@@ -459,7 +465,7 @@ export const Character: React.FC<CharProps> = ({
 
       {!bodyless && (
         <g transform={kid ? 'scale(0.72)' : undefined}>
-          {sv ? (
+          {showBody && (sv ? (
             <>
               {sideArm(Math.PI, true)}
               {sideLeg(Math.PI, true)}
@@ -470,8 +476,9 @@ export const Character: React.FC<CharProps> = ({
               {leg(-1)}
               {leg(1)}
             </>
-          )}
+          ))}
           <g transform={`translate(${hip} ${drop}) rotate(${lean} 0 -186)`}>
+          {showBody && (
           <g transform={`translate(0 ${bounce})${sv ? ` translate(${sv * 6} 0) scale(0.84 1)` : ''}`}>
           {who === 'angel' && !xray && (
             <g>
@@ -552,19 +559,21 @@ export const Character: React.FC<CharProps> = ({
             </g>
           )}
           </g>
-          {sv ? (
+          )}
+          {showArms && (sv ? (
             sideArm(0, false)
           ) : (
             <>
               {arm(-1, armL, elbowL)}
               {arm(1, armR, elbowR)}
             </>
-          )}
+          ))}
           </g>
         </g>
       )}
 
       {/* TESTA */}
+      {showHead && (
       <g transform={kid ? `translate(0 88) scale(0.92) translate(${hip * KID_K} ${drop * KID_K}) rotate(${lean} 0 -241)` : `translate(${hip} ${drop}) rotate(${lean} 0 -186)`}>
       {back ? (
         <g transform={`translate(0 ${bounce}) rotate(${tilt} 0 ${NECK_Y})`}>
@@ -765,6 +774,7 @@ export const Character: React.FC<CharProps> = ({
       </g>
       )}
       </g>
+      )}
     </g>
   );
 };
