@@ -425,7 +425,7 @@ const MAY_STAMPS: [number, number, number, string, string][] = [
 ];
 const MailedCover: React.FC<{l1: string; l2: string; ribbon: string}> = ({l1, l2, ribbon}) => {
   const CX = 540;
-  const CY = 980;
+  const CY = 1060;
   return (
     <AbsoluteFill>
       <Svg bg="#2a1d16" filter="saturate(1.25) brightness(1.06) contrast(1.08)">
@@ -464,11 +464,11 @@ const MailedCover: React.FC<{l1: string; l2: string; ribbon: string}> = ({l1, l2
         ))}
         {/* MAY, enorme, nel sacco della posta, sorriso a bocca aperta, guarda lo spettatore */}
         <g filter="url(#cvMmRim)">
-          <MailSack x={CX} y={2050} s={1.5} open={0.9}
+          <MailSack x={CX} y={2400} s={1.5} open={0.9}
             peek={
               <g transform={`scale(${1 / 1.5})`}>
-                <g transform="translate(0 -560) scale(2.25)">
-                  <Character who="may" kid expr="excited" mouthOpen={0.85} look={0} lookY={0.1} armL={118} armR={124} elbowL={24} elbowR={30} tilt={-5} blink={false}
+                <g transform="translate(0 -600) scale(2.05)">
+                  <Character who="may" kid expr="excited" mouthOpen={0.85} look={0} lookY={0.1} armL={62} armR={66} elbowL={78} elbowR={82} tilt={-5} blink={false}
                     onBody={
                       <g>
                         {MAY_STAMPS.map(([x, y, r, c, v], i) => <PostageStamp key={i} x={x} y={y} rot={r} color={c} value={v} w={62} h={74} />)}
@@ -480,6 +480,8 @@ const MailedCover: React.FC<{l1: string; l2: string; ribbon: string}> = ({l1, l2
             } />
         </g>
         <rect x={0} y={1500} width={1080} height={420} fill="url(#cvMmFloor)" />
+        {/* la scritta a stampino sul sacco (più in alto di quella del disegno, che qui finirebbe fuori quadro) */}
+        <text x={CX + 20} y={1700} textAnchor="middle" fontFamily={FONT_TITLE} fontSize={120} fill="#3a4a7a" opacity={0.92} transform="rotate(-3 560 1660)">U.S. MAIL</text>
         {/* scintille */}
         {[[130, 960, 1.2], [960, 900, 1.0], [300, 640, 0.8], [820, 610, 0.9], [90, 1360, 0.7], [1000, 1330, 0.8]].map(([x, y, sc], i) => (
           <path key={`s${i}`} d="M 0 -30 L 7 -7 L 30 0 L 7 7 L 0 30 L -7 7 L -30 0 L -7 -7 Z" transform={`translate(${x} ${y}) scale(${sc})`} fill="#fffbe8" />
