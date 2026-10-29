@@ -71,7 +71,13 @@ for h in plan["hits"]:
     rec_tr = name.startswith(("wh_", "tr_", "rise", "ew_dust", "ew_wheat", "ew_feathers", "nb_flag", "nb_hat", "nb_burrow", "nb_ink", "nb_cage_slam", "nb_magic"))
     rec_imp = name.startswith(("boom", "hit_", "braam", "stinger", "k_punch", "k_soft"))
     cat = "sfx_transizioni" if name in TRANS or rec_tr else "sfx_impatti" if name in IMPACT or rec_imp else "sfx_oggetti"
-    put(stems[cat], cache[h["src"]], max(0.0, h["at"]), h["vol"])
+    x = cache[h["src"]]
+    if h.get("dur"):  # effetto accorciato (Sequence con durationInFrames nel Soundtrack) con dissolvenza finale
+        n = int(round(h["dur"] * FPS)) * SR // FPS
+        x = x[:n].copy()
+        fd = int(min(0.3, h["dur"] / 3) * SR)
+        x[len(x) - fd:] *= np.linspace(1, 0, fd)[:, None][-len(x[len(x) - fd:]):]
+    put(stems[cat], x, max(0.0, h["at"]), h["vol"])
 for b in plan["beds"]:
     stems["ambiente"] += loop_bed(b["src"], b["a"], b["b"], b["level"], b["fade"])
 

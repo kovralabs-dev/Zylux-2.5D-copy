@@ -25,9 +25,11 @@ export type WWWho =
   | 'khalid' | 'hamud' | 'askari' | 'rawson'
   | 'cutlar' | 'griffin' | 'pickett' | 'usSoldier' | 'douglas' | 'baynes' | 'marine' | 'kaiser'
   // New York e Città del Capo, 1835 (Short "The Great Moon Hoax")
-  | 'herschel' | 'poe' | 'editor' | 'newsboy' | 'nyGent' | 'nyGent2' | 'nyLady' | 'nyLady2' | 'nyWorker';
+  | 'herschel' | 'poe' | 'editor' | 'newsboy' | 'nyGent' | 'nyGent2' | 'nyLady' | 'nyLady2' | 'nyWorker'
+  // Idaho, 1914 (Short "Mailed May")
+  | 'may' | 'mom1914' | 'dad1914' | 'clerk1914' | 'cousin1914' | 'grandma1914' | 'grandpa1914' | 'postmaster1914' | 'boy1914' | 'girl1914';
 
-type Hair = 'hitler' | 'slick' | 'short' | 'wavy' | 'bald' | 'sides' | 'rolls' | 'messy' | 'forelock' | 'curly' | 'wig' | 'none';
+type Hair = 'hitler' | 'slick' | 'short' | 'wavy' | 'bald' | 'sides' | 'rolls' | 'messy' | 'forelock' | 'curly' | 'wig' | 'pigtails' | 'bun' | 'none';
 type Hat = 'peak' | 'admiral' | 'navy' | 'navyWhite' | 'saddle' | 'rommel' | 'beret' | 'fedora' | 'panama' | 'flat' | 'brodie' | 'stahl' | 'sailor' | 'slouch' | 'bush' | 'bicorne' | 'bicornePlume' | 'bearskin' | 'tricorne' | 'cap1807'
   | 'turban' | 'fez' | 'kepi' | 'pickelhaube' | 'kettle' | 'shako' | 'crown' | 'tophat' | 'bonnet';
 type FaceBit = 'tooth' | 'stache' | 'whiteStache' | 'handlebar' | 'thinStache' | 'beard' | 'stubble' | 'glasses' | 'roundGlasses' | 'cigar' | 'holder' | 'muttonchops' | 'goatee';
@@ -67,6 +69,7 @@ export type Spec = {
   vest?: string; // panciotto visibile tra i risvolti
   sash?: string; // fascia in vita
   braid?: string; // ricami dorati sul petto
+  ribbon?: string; // nastri delle trecce
 };
 
 const NAVY: [string, string, string] = ['#2f3d60', '#243252', '#18233a'];
@@ -162,6 +165,18 @@ export const SPECS: Record<WWWho, Spec> = {
   nyLady2: {coat: ['#4f9a96', '#3f8480', '#2e6460'], brow: '#8a5a2a', browW: 14, hair: 'rolls', hairColor: '#b07a3a', hat: 'bonnet', hatColor: '#f5d77a', band: '#2f5aa8', collar: 'peter', shirt: '#fffaf0', lips: '#c0303a'},
   nyWorker: {coat: ['#8a6a4a', '#755838', '#5a4229'], brow: '#2a1a12', browW: 20, hair: 'short', hairColor: '#2a1a12', hat: 'cap1807', hatColor: '#3a3a40', face: ['stubble'], collar: 'open', shirt: '#e8dcc0', suspenders: '#3a2a1e', patches: true},
   birdman: {coat: ['#8f7d5e', '#7b6a4c', '#61533a'], brow: '#2e2018', hair: 'wavy', hairColor: '#2e2018', face: ['roundGlasses'], collar: 'tie', tie: '#2f5d3a', lapels: '#61533a', pens: true, pockets: true},
+  // Idaho, 1914: May (bambina, usa kid), i genitori, l'impiegato postale, il cugino Leonard (postino del treno), i nonni,
+  // il direttore delle Poste severo, un altro bambino spedito
+  may: {coat: ['#de4b3c', '#c63c2f', '#982b22'], brow: '#6a3a1e', browW: 16, hair: 'pigtails', hairColor: '#b8742e', ribbon: '#f5c842', collar: 'peter', shirt: '#fffaf0', buttons: {color: '#f6e7c4', double: true}},
+  mom1914: {coat: ['#6688b4', '#52739f', '#3c5a80'], brow: '#4a2a18', browW: 14, hair: 'bun', hairColor: '#5a3420', collar: 'peter', shirt: '#fffaf0', lips: '#b83a3a', buttons: {color: '#fffaf0'}},
+  dad1914: {coat: ['#d9c9a4', '#c4b38a', '#a3926a'], brow: '#3a2416', browW: 20, hair: 'short', hairColor: '#4a2e1a', hat: 'fedora', hatColor: '#6a5440', band: '#2a1e14', face: ['stache'], collar: 'open', shirt: '#e8dcc0', suspenders: '#5a3820', skin: 'tan'},
+  clerk1914: {coat: ['#76808e', '#646d7a', '#4c535e'], brow: '#2a1a12', hair: 'slick', hairColor: '#2a1a12', hat: 'peak', hatColor: '#2b3348', band: '#2b3348', face: ['thinStache', 'roundGlasses'], collar: 'tie', tie: '#1d2233', vest: '#3a3f4a', buttons: {color: '#c9a24a'}, pens: true},
+  cousin1914: {coat: ['#40527a', '#334468', '#25314c'], brow: '#6a4426', hair: 'short', hairColor: '#8a5530', hat: 'peak', hatColor: '#1f2740', band: '#c9a24a', collar: 'tie', tie: '#8a2a2a', buttons: {color: '#c9a24a'}, pockets: true},
+  grandma1914: {coat: ['#a888b6', '#9273a2', '#745a82'], brow: '#9a948a', browW: 14, hair: 'bun', hairColor: '#dedad2', face: ['roundGlasses'], collar: 'peter', shirt: '#fffaf0', buttons: {color: '#fffaf0'}},
+  grandpa1914: {coat: ['#76654f', '#62533f', '#4a3e2f'], brow: '#d9d4cc', browW: 20, hair: 'sides', hairColor: '#e8e4dc', face: ['whiteStache'], collar: 'open', shirt: '#efe6d0', vest: '#9a7a4a', chain: true},
+  postmaster1914: {coat: ['#34323a', '#28262d', '#1b1a1f'], brow: '#c9c4ba', browW: 24, hair: 'sides', hairColor: '#cfcac0', face: ['whiteStache', 'glasses'], collar: 'wing', tie: '#1a1a1a', vest: '#4a4048', chain: true, buttons: {color: '#2a2428'}},
+  girl1914: {coat: ['#4fa39a', '#3f8a82', '#2e6a64'], brow: '#4a2a18', browW: 15, hair: 'pigtails', hairColor: '#4a2a18', ribbon: '#f07aa0', collar: 'peter', shirt: '#fffaf0', buttons: {color: '#fffaf0'}},
+  boy1914: {coat: ['#6f9460', '#5b7f4d', '#46623a'], brow: '#7a5a2a', browW: 16, hair: 'messy', hairColor: '#c9a050', hat: 'flat', hatColor: '#6a5a48', collar: 'open', shirt: '#efe6d0', suspenders: '#5a3820'},
 };
 
 export const WW_WHO = Object.keys(SPECS) as WWWho[];
@@ -457,6 +472,23 @@ const HairFront: React.FC<{s: Spec; line: string}> = ({s, line}) => {
           {wigRolls(c, line)}
         </g>
       );
+    case 'pigtails':
+      return (
+        <g>
+          <path d="M -163 -20 C -172 -150 -76 -182 0 -180 C 76 -182 172 -150 163 -20 C 150 -86 104 -112 16 -118 L 0 -166 L -16 -118 C -104 -112 -150 -86 -163 -20 Z" fill={c} stroke={line} strokeWidth={9} strokeLinejoin="round" />
+          <path d="M -40 -168 Q -70 -150 -96 -120 M 40 -168 Q 70 -150 96 -120" stroke="#ffffff" strokeOpacity={0.22} strokeWidth={7} fill="none" strokeLinecap="round" />
+          {[-1, 1].map((sd) => <circle key={sd} cx={sd * 158} cy={-34} r={26} fill={s.ribbon ?? '#f5c842'} stroke={line} strokeWidth={7} />)}
+        </g>
+      );
+    case 'bun':
+      return (
+        <g>
+          <circle cx={0} cy={-196} r={56} fill={c} stroke={line} strokeWidth={9} />
+          <path d="M -26 -222 Q 0 -238 24 -220" stroke="#ffffff" strokeOpacity={0.22} strokeWidth={7} fill="none" strokeLinecap="round" />
+          <path d="M -165 -6 C -178 -146 -80 -178 0 -176 C 80 -178 178 -146 165 -6 C 150 -86 96 -118 0 -112 C -96 -118 -150 -86 -165 -6 Z" fill={c} stroke={line} strokeWidth={9} strokeLinejoin="round" />
+          <path d="M -90 -150 Q -40 -128 0 -112 M 90 -150 Q 40 -128 0 -112" stroke="#000000" strokeOpacity={0.12} strokeWidth={6} fill="none" strokeLinecap="round" />
+        </g>
+      );
     case 'messy':
       return <path d="M -166 0 C -176 -120 -120 -160 -60 -150 L -40 -170 L -10 -150 L 30 -176 L 50 -150 L 100 -160 C 150 -130 176 -80 166 0 C 150 -60 120 -100 60 -100 C 0 -90 -100 -100 -166 0 Z" fill={c} stroke={line} strokeWidth={8} strokeLinejoin="round" />;
     default:
@@ -465,8 +497,25 @@ const HairFront: React.FC<{s: Spec; line: string}> = ({s, line}) => {
 };
 
 /** Capelli che stanno dietro la testa (boccoli di Pam che scendono sulle spalle). */
-export const WWHairBack: React.FC<{who: WWWho; line: string}> = ({who, line}) => {
+/** Trecce con il nastro (May): quattro maglie che scendono di lato e un ciuffo finale. sway = gradi di oscillazione. */
+export const Braids: React.FC<{c: string; ribbon: string; line: string; sway?: number}> = ({c, ribbon, line, sway = 0}) => (
+  <g>
+    {[-1, 1].map((sd) => (
+      <g key={sd} transform={`rotate(${sway} ${sd * 150} -40)`}>
+        {[0, 1, 2, 3].map((i) => (
+          <ellipse key={i} cx={sd * (166 + i * 9)} cy={-6 + i * 40} rx={28 - i * 2} ry={30} fill={c} stroke={line} strokeWidth={7} transform={`rotate(${-sd * 12} ${sd * (166 + i * 9)} ${-6 + i * 40})`} />
+        ))}
+        <path d={`M ${sd * 186} 140 L ${sd * 176} 196 L ${sd * 196} 180 L ${sd * 212} 198 L ${sd * 208} 140 Z`} fill={c} stroke={line} strokeWidth={6} strokeLinejoin="round" />
+        <path d={`M ${sd * 196} 136 L ${sd * 160} 116 L ${sd * 164} 156 Z M ${sd * 196} 136 L ${sd * 232} 116 L ${sd * 228} 156 Z`} fill={ribbon} stroke={line} strokeWidth={6} strokeLinejoin="round" />
+        <circle cx={sd * 196} cy={136} r={10} fill={ribbon} stroke={line} strokeWidth={5} />
+      </g>
+    ))}
+  </g>
+);
+
+export const WWHairBack: React.FC<{who: WWWho; line: string; sway?: number}> = ({who, line, sway = 0}) => {
   const s = SPECS[who];
+  if (s.hair === 'pigtails') return <Braids c={s.hairColor ?? '#b8742e'} ribbon={s.ribbon ?? '#f5c842'} line={line} sway={sway} />;
   if (s.hair !== 'rolls') return null;
   return <path d="M -176 -20 C -200 120 -170 210 -110 236 C -70 250 -40 214 -60 160 L 60 160 C 40 214 70 250 110 236 C 170 210 200 120 176 -20 Z" fill={s.hairColor} stroke={line} strokeWidth={9} strokeLinejoin="round" />;
 };
@@ -782,6 +831,8 @@ export const WWRear: React.FC<{who: WWWho; line: string; skin: string}> = ({who,
       <circle r={165} fill={bald ? skin : s.hairColor ?? '#2a1a12'} stroke={line} strokeWidth={10} />
       {bald && <path d="M -166 10 C -160 80 -100 130 0 132 C 100 130 160 80 166 10 C 150 60 100 90 0 92 C -100 90 -150 60 -166 10 Z" fill={s.hairColor} stroke={line} strokeWidth={6} />}
       {s.hair === 'rolls' && <path d="M -176 -20 C -200 120 -170 210 -110 236 C -60 250 60 250 110 236 C 170 210 200 120 176 -20 Z" fill={s.hairColor} stroke={line} strokeWidth={9} strokeLinejoin="round" />}
+      {s.hair === 'pigtails' && <Braids c={s.hairColor ?? '#b8742e'} ribbon={s.ribbon ?? '#f5c842'} line={line} />}
+      {s.hair === 'bun' && <circle cx={0} cy={-150} r={58} fill={s.hairColor} stroke={line} strokeWidth={9} />}
       {s.hair === 'wig' && (
         <g>
           {wigRolls(s.hairColor ?? '#efebe3', line)}

@@ -106,6 +106,8 @@ def save(name, x, loud_db, max_sec=None, fo=0.03):
     base = name.rsplit('_', 1)[0] if name.rsplit('_', 1)[-1].isdigit() and name not in LP else name
     if base in LP:
         x = sosfilt(butter(4, LP[base], 'lowpass', fs=SR, output='sos'), x, axis=0)
+    if base in EXTRA_HP:
+        x = sosfilt(butter(2, EXTRA_HP[base], 'highpass', fs=SR, output='sos'), x, axis=0)
     x = trim(x)
     if max_sec and len(x) > max_sec * SR:
         x = x[: int(max_sec * SR)]
@@ -176,11 +178,21 @@ ONE = {
     'clock_tick': (-21, 1.0), 'clock_loop': (-22, 3.7), 'clock_trailer': (-18, 8),
     # NON usare: k_creak (cigolio a 2,3 kHz), wh_pang (fischio a 2,9 kHz)
     'uw_motion': (-21, 6),
+    # Short "Mailed May" (1914): treno a vapore, pulcini, ufficio postale, comici
+    'steam_ride': (-20, 8), 'steam_whistle': (-19, 2.6), 'chicks': (-21, 2.6), 'chicks_b': (-21, 1.4), 'xylo_tiptoe': (-21, 3.3),
+    'xylo_gliss': (-20, 1.4), 'coins_count': (-21, 3.0), 'coins_drop': (-20, 1.0), 'coins_jingle': (-22, 1.6), 'knock': (-19, 1.4),
+    'kiss': (-23, 0.5), 'box_impact': (-19, 0.7), 'box_slide': (-21, 2.0), 'book_page': (-21, 1.0), 'quill_write': (-23, 2.4),
+    'pen_write': (-23, 1.3),
 }
+# file sorgente diverso dal nome, inizio (s) dentro il file e passa-alto extra (Hz) per alcuni effetti
+SRC = {'chicks_b': 'chicks'}
+START = {'steam_whistle': 2.0, 'chicks': 7.0, 'chicks_b': 1.7}
+EXTRA_HP = {'knock': 140, 'box_impact': 120}
 SERIES = {  # file con più suoni: (loudness, durata max per evento, soglia)
     'briefcase': (-20, 1.6, -30), 'pap_seq': (-21, 1.4, -28), 'pap_shuffle': (-21, 1.6, -26), 'chain_wood': (-20, 1.6, -26),
     'cam_old': (-19, 1.0, -26), 'cam_advance': (-20, 1.2, -26), 'typewriter': (-21, 1.5, -24), 'hatch': (-18, 2.4, -26),
     'splash_dive': (-17, 4, -26),
+    'goofy_spring': (-20, 2.4, -30), 'toy_pop': (-20, 0.6, -26), 'slide_whistle': (-20, 2.4, -30), 'hole_punch': (-20, 0.8, -26),
 }
 KENNEY = {  # nome: (schema file, loudness)
     'k_cardslide': ('card-slide-*.ogg', -21), 'k_bookflip': ('bookFlip*.ogg', -21), 'k_cloth': ('cloth*.ogg', -22),
@@ -196,7 +208,10 @@ if __name__ == '__main__':
     for f in glob.glob(os.path.join(OUT, '*.wav')):
         os.remove(f)
     for name, (db, mx) in ONE.items():
-        d = save(name, load(S(name)), db, mx)
+        x = load(S(SRC.get(name, name)))
+        if name in START:
+            x = x[int(START[name] * SR):]
+        d = save(name, x, db, mx)
         if d:
             print(f'{name:16s} {d:5.2f} s')
     d = save('rise2s', load(S('rise2'))[: int(3.6 * SR)], -19, 3.6, fo=0.25)

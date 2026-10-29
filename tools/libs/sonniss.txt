@@ -81,3 +81,23 @@ clock_loop | 2023 | InspectorJ - Essentials 02 Clocks/CLOCKTick_InsJ_Clock-12_Ti
 clock_trailer | 2019 | Federico Soler Fernández - Effective Trailer Clocks/Clock 023.wav
 hatch | 2019 | Pole Position - Tiger II/tiger_ii_t29_var_sfx_hatch_close_slam_and_open_tracking_MKH60.wav
 sub_creak | 2016 | Alexander Kopeikin - Black Metal/metal, heavy creaks, shipwreck, submarine deformation under pressure 07.wav
+# Short "Mailed May" (1914): treno a vapore, pulcini, ufficio postale, porta della nonna, effetti comici
+steam_ride | 2019 | Airborne Sound - Steam Train/Train,Steam,4-6-4,Royal Hudson,H1e Class,No 2860,Ride,Engine,Rail Clatter,Rhythmic,Constant,Sizzle,Loop.wav
+steam_whistle | 2019 | Airborne Sound - Steam Train/Train,Steam,4-6-4,Royal Hudson,H1e Class,No 2860,Whistle,Engine POV,Tired - While moving.wav
+chicks | 2024 | Mechanical Wave - Farm Animals/BIRDFowl_Chick Squawks-02_MWSFX_FA.wav
+goofy_spring | 2015 | Coll Anderson - Slapstick Comedy/EFX INT Goofy Spring Bounces 04.wav
+xylo_tiptoe | 2015 | Coll Anderson - Slapstick Comedy/EFX INT Xylophone Tip toe 05.wav
+slide_whistle | 2015 | Coll Anderson - Slapstick Comedy/EFX INT Airborne Rising and Falling 02.wav
+toy_pop | 2016 | Mechanical Wave - Toys/Pop Toy_TS 02.wav
+xylo_gliss | 2016 | Mechanical Wave - Toys/Xylophone Toy Stick Gliss Up_TS 05.wav
+coins_count | 2017 | Hzandbits - Money/Money,Coins,Hand,Count,x4.wav
+coins_drop | 2017 | Hzandbits - Money/Money,Coins,Drop In Cash Register.wav
+coins_jingle | 2018 | Effectsworks - COINAGE/Coins_Hand_Jingle_Movement_Takes_6.wav
+knock | 2020 | 344 Audio - Practical Doors/Knocking On Heavy Door 1.wav
+kiss | 2017 | Eiravaein Sound - Mouthy/Mouthy,suck,kiss,inhale,quick,chirp,single,alt.wav
+hole_punch | 2020 | Nikko Barrera-Amaya - Office hits/Lyd_SFX_1_Hole Punch_1.wav
+box_impact | 2024 | Mechanical Wave - Cardboard and Paper/OBJPack_Big Cardboard Box Impact_ 02_MWSFX_CDAP.wav
+box_slide | 2024 | Mechanical Wave - Cardboard and Paper/OBJPack_Big Cardboard Box Slide_ 04_MWSFX_CDAP.wav
+book_page | 2024 | Mechanical Wave - Cardboard and Paper/PAPRHndl_Large Book Squeak Page Turn_ 01_MWSFX_CDAP.wav
+quill_write | 2017 | SoundBits - Handwriting Sound Effects/Handwriting_Quill_012.wav
+pen_write | 2017 | SoundBits - Handwriting Sound Effects/Handwriting_FountainPen_023.wav

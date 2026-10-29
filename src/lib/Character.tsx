@@ -59,7 +59,27 @@ export type CharProps = {
   back?: boolean; // visto di spalle (per orbite e camminate "in avanti")
   side?: number; // vista di 3/4-profilo per camminare di lato: 1 verso destra, -1 verso sinistra (con walk = ciclo del passo vero)
   pale?: number; // 0..1 pelle pallida (il corpo di Major Martin)
+  /* --- rig v2 (Short "Mailed May"): braccia e gambe a due segmenti, peso del corpo --- */
+  elbowL?: number; // gradi: + l'avambraccio ruota verso l'esterno/l'alto (saluto), − verso il corpo (mano sul fianco)
+  elbowR?: number;
+  kneeL?: number; // gradi in più di piegamento del ginocchio (verso l'esterno, vista di fronte)
+  kneeR?: number;
+  footL?: number; // px: piede sollevato da terra
+  footR?: number;
+  squat?: number; // 0..1: il bacino scende e le ginocchia si piegano (anticipazione di un salto, peso)
+  hip?: number; // px: spostamento del peso a destra/sinistra (i piedi restano fermi)
+  lean?: number; // gradi: busto e testa che si inclinano attorno al bacino
+  kid?: boolean; // proporzioni da bambino: corpo e gambe più corti, testa più grande in proporzione
+  onBody?: React.ReactNode; // disegno sul busto (francobolli, cartellino): segue peso, inclinazione e rimbalzo
+  handL?: React.ReactNode; // oggetto in mano (origine = mano, "giù" = lungo l'avambraccio se grip = 1)
+  handR?: React.ReactNode;
+  gripL?: number; // 0 l'oggetto resta dritto, 1 ruota con l'avambraccio
+  gripR?: number;
+  hairSway?: number; // gradi in più per trecce e code (movimento secondario: in ritardo rispetto alla testa)
 };
+const KID_K = 0.72 / 0.92; // bambino: il corpo è scalato 0.72, la testa 0.92 (spostamenti della testa riportati al corpo)
+const UPPER = 112; // braccio
+const FORE = 108; // avambraccio
 
 /* ---------------------------------------------------------------- CICLO DEL PASSO (vista di profilo)
  * Pose chiave: contatto (fase 0 e π, corpo in basso), appoggio, passaggio (π/2 e 3π/2, corpo in alto), spinta.
@@ -238,6 +258,8 @@ const ROBES: Record<string, [string, string, string]> = {judge: ['#b02a2a', '#8e
 
 export const Character: React.FC<CharProps> = ({
   who, expr, look: look0, lookY = 0, tilt = 0, armL = 0, armR = 0, legSwing = 0, blink = false, xray = false, eyeGlow = 0, electrodes = false, bodyless = false, walk, mouthOpen, back = false, side, pale = 0,
+  elbowL, elbowR, kneeL = 0, kneeR = 0, footL = 0, footR = 0, squat = 0, hip = 0, lean = 0, kid = false,
+  onBody, handL, handR, gripL = 0, gripR = 0, hairSway = 0,
 }) => {
   const ww = isWW(who) ? who : null;
   const sk = skinStops(ww ? SPECS[ww] : null, pale);
@@ -305,31 +327,69 @@ export const Character: React.FC<CharProps> = ({
     return <path key={off} d={`M ${sx} ${sy} Q ${mx} ${my} ${ex} ${ey}`} stroke={far ? (xray ? line : '#5a3426') : line} strokeWidth={11} strokeLinecap="round" fill="none" />;
   };
 
-  // braccia: dalla spalla, angolo dal riposo (18° verso l'esterno), leggera curva
-  const arm = (side: number, extra: number) => {
+  // braccia (rig v2): spalla → gomito → mano. L'angolo del braccio è misurato dalla verticale verso l'esterno (16° a riposo);
+  // il gomito ruota l'avambraccio (+ verso l'esterno/l'alto, − verso il corpo). Camminando le braccia oscillano in
+  // opposizione alle gambe e il gomito si piega di più quando il braccio va avanti. Tratto morbido che passa per il gomito.
+  const drop = squat * 70;
+  const arm = (side: number, extra: number, elbow0?: number) => {
     const sx = side * 98;
     const sy = -418 + bounce;
-    const a = ang(16 + extra + side * swingA);
-    const L = 215;
-    const ex = sx + side * Math.sin(a) * L;
-    const ey = sy + Math.cos(a) * L;
-    const mx = (sx + ex) / 2 + side * 14 * Math.cos(a);
-    const my = (sy + ey) / 2 - 10 * Math.sin(a);
+    const a = 16 + extra + side * swingA;
+    const elbow = elbow0 ?? (walking && !sv ? 10 + 16 * Math.max(0, Math.sin(ph) * side) : 8);
+    const ex = sx + side * Math.sin(ang(a)) * UPPER;
+    const ey = sy + Math.cos(ang(a)) * UPPER;
+    const a2 = a + elbow;
+    const hx = ex + side * Math.sin(ang(a2)) * FORE;
+    const hy = ey + Math.cos(ang(a2)) * FORE;
+    const mx = 2 * ex - (sx + hx) / 2;
+    const my = 2 * ey - (sy + hy) / 2;
+    // quando il gomito è quasi dritto il controllo coincide col gomito: si torna alla leggera curva di prima
+    const cx = Math.abs(elbow) < 10 ? (sx + hx) / 2 + side * 14 * Math.cos(ang(a)) : (mx + ex) / 2;
+    const cy = Math.abs(elbow) < 10 ? (sy + hy) / 2 - 10 * Math.sin(ang(a)) : (my + ey) / 2;
     return (
       <g>
-        <path d={`M ${sx} ${sy} Q ${mx} ${my} ${ex} ${ey}`} stroke={line} strokeWidth={11} strokeLinecap="round" fill="none" />
-        {ww && SPECS[ww].armband && !xray && (back ? side < 0 : side > 0) && <Armband sx={sx} sy={sy} mx={mx} my={my} ex={ex} ey={ey} line={line} />}
+        <path d={`M ${sx} ${sy} Q ${cx} ${cy} ${hx} ${hy}`} stroke={line} strokeWidth={11} strokeLinecap="round" fill="none" />
+        {(side < 0 ? handL : handR) && <g transform={`translate(${hx} ${hy}) rotate(${-side * a2 * (side < 0 ? gripL : gripR)})`}>{side < 0 ? handL : handR}</g>}
+        {ww && SPECS[ww].armband && !xray && (back ? side < 0 : side > 0) && <Armband sx={sx} sy={sy} mx={cx} my={cy} ex={hx} ey={hy} line={line} />}
       </g>
     );
   };
+  // gambe (rig v2): anca → ginocchio → piede con cinematica inversa; il ginocchio si piega verso l'esterno.
+  // Il bacino segue squat/hip (peso del corpo) mentre i piedi restano piantati; camminando il piede si stacca e il
+  // ginocchio si piega di più nel passaggio. Un piedino corto verso l'esterno dà appoggio.
   const leg = (side: number) => {
     const sw = legSwing * side;
-    if (walking) {
-      // passo: il piede si alza a turno, il ginocchio si piega verso l'esterno
-      const lift = Math.max(0, Math.sin(ph + (side > 0 ? Math.PI : 0))) * 52;
-      return <path d={`M ${side * 42} ${-186 + bounce} Q ${side * (58 + lift * 0.5)} ${-90 - lift * 0.6} ${side * 46} ${-lift}`} stroke={line} strokeWidth={11} strokeLinecap="round" fill="none" />;
+    const lift = walking ? Math.max(0, Math.sin(ph + (side > 0 ? Math.PI : 0))) * 46 : side > 0 ? footR : footL;
+    const kneeX = (side > 0 ? kneeR : kneeL) + (walking ? lift * 0.5 : 0);
+    const hx = side * 42 + hip;
+    const hy = -186 + bounce + drop;
+    const fx = side * 48 + sw;
+    const fy = -lift;
+    let dx = fx - hx;
+    let dy = fy - hy;
+    let d = Math.hypot(dx, dy);
+    const maxD = THIGH + SHIN - 1;
+    if (d > maxD) {
+      dx *= maxD / d;
+      dy *= maxD / d;
+      d = maxD;
     }
-    return <path d={`M ${side * 42} -186 Q ${side * 46 + sw * 0.5} -90 ${side * 48 + sw} 0`} stroke={line} strokeWidth={11} strokeLinecap="round" fill="none" />;
+    const h = Math.sqrt(Math.max(0, THIGH * THIGH - (d / 2) * (d / 2))) * 0.85 + kneeX * 0.9;
+    const nx = -dy / d;
+    const ny = dx / d;
+    const sgn = nx * side >= 0 ? 1 : -1;
+    const kx = hx + dx / 2 + nx * h * sgn;
+    const ky = hy + dy / 2 + ny * h * sgn;
+    const ex = hx + dx;
+    const ey = hy + dy;
+    const cx = 2 * kx - (hx + ex) / 2;
+    const cy = 2 * ky - (hy + ey) / 2;
+    return (
+      <g key={side}>
+        <path d={`M ${hx} ${hy} Q ${(cx + kx) / 2} ${(cy + ky) / 2} ${ex} ${ey}`} stroke={line} strokeWidth={11} strokeLinecap="round" fill="none" />
+        <path d={`M ${ex - side * 4} ${ey} L ${ex + side * 22} ${ey + 1}`} stroke={line} strokeWidth={14} strokeLinecap="round" fill="none" />
+      </g>
+    );
   };
   const bean = 'M -92 -452 C -134 -446 -132 -320 -121 -244 C -115 -198 -108 -178 -62 -174 L 62 -174 C 108 -178 115 -198 121 -244 C 132 -320 134 -446 92 -452 Z';
 
@@ -398,7 +458,7 @@ export const Character: React.FC<CharProps> = ({
       </defs>
 
       {!bodyless && (
-        <g>
+        <g transform={kid ? 'scale(0.72)' : undefined}>
           {sv ? (
             <>
               {sideArm(Math.PI, true)}
@@ -411,6 +471,7 @@ export const Character: React.FC<CharProps> = ({
               {leg(1)}
             </>
           )}
+          <g transform={`translate(${hip} ${drop}) rotate(${lean} 0 -186)`}>
           <g transform={`translate(0 ${bounce})${sv ? ` translate(${sv * 6} 0) scale(0.84 1)` : ''}`}>
           {who === 'angel' && !xray && (
             <g>
@@ -480,6 +541,7 @@ export const Character: React.FC<CharProps> = ({
           )}
           {who === 'worsley' && !xray && <path d="M -46 -452 L 0 -392 L 46 -452" fill="none" stroke="#e9eef5" strokeWidth={10} strokeLinejoin="round" />}
           {ww && !xray && <WWBody who={ww} line={line} back={back} uid={uid} bean={bean} />}
+          {!back && !xray && onBody}
           {xray && (
             <g>
               {/* scheletro stilizzato: colonna con impulso nervoso giallo */}
@@ -494,14 +556,16 @@ export const Character: React.FC<CharProps> = ({
             sideArm(0, false)
           ) : (
             <>
-              {arm(-1, armL)}
-              {arm(1, armR)}
+              {arm(-1, armL, elbowL)}
+              {arm(1, armR, elbowR)}
             </>
           )}
+          </g>
         </g>
       )}
 
       {/* TESTA */}
+      <g transform={kid ? `translate(0 88) scale(0.92) translate(${hip * KID_K} ${drop * KID_K}) rotate(${lean} 0 -241)` : `translate(${hip} ${drop}) rotate(${lean} 0 -186)`}>
       {back ? (
         <g transform={`translate(0 ${bounce}) rotate(${tilt} 0 ${NECK_Y})`}>
           <g transform={`translate(0 ${HEAD_Y})`}>
@@ -529,7 +593,7 @@ export const Character: React.FC<CharProps> = ({
       <g transform={`translate(0 ${bounce}) rotate(${tilt} 0 ${NECK_Y})`}>
         <g transform={`translate(0 ${HEAD_Y})`}>
           {who === 'worsley' && <path d={worsleyHair} fill={hairFill} stroke={line} strokeWidth={10} strokeLinejoin="round" />}
-          {ww && !xray && <WWHairBack who={ww} line={line} />}
+          {ww && !xray && <WWHairBack who={ww} line={line} sway={-tilt * 0.6 + hairSway + (walking ? Math.sin(ph) * 7 : 0)} />}
           {who === 'gaia' && (
             <g>
               <path d={gaiaTail} fill={hairFill} stroke={line} strokeWidth={10} strokeLinejoin="round" transform={`rotate(${walking ? Math.sin(ph * 2) * 6 : 0} 110 -130)`} />
@@ -700,6 +764,7 @@ export const Character: React.FC<CharProps> = ({
         </g>
       </g>
       )}
+      </g>
     </g>
   );
 };

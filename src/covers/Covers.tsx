@@ -19,6 +19,7 @@ import {HuntTent, Meadow, MeadowSky} from '../lib/setsHunt1807';
 import {ManBat} from '../lib/MoonFolk';
 import {Stamp} from '../lib/propsWW2';
 import {BigMoon, GasLamp as GasLamp1835, RowHouses, SunPaper} from '../lib/setsNY1835';
+import {MailSack, ParcelForm, PostOfficeWall, PostageStamp, ShipTag} from '../lib/setsIdaho1914';
 
 /* =====================================================================
  * COPERTINE (miniature) degli Short, 1080×1920, nello stile dei canali di storia animata (es. Squire Explains):
@@ -418,6 +419,94 @@ const MoonCover: React.FC<{l1: string; l2: string; ribbon: string}> = ({l1, l2, 
 export const CoverMoonHoax: React.FC = () => <MoonCover l1="BAT-MEN ON" l2="THE MOON?!" ribbon="NEW YORK BELIEVED IT · 1835" />;
 export const CoverMoonHoaxB: React.FC = () => <MoonCover l1="THE FAKE NEWS" l2="THAT FOOLED NYC" ribbon="BAT-MEN ON THE MOON · 1835" />;
 
+/* ---------------------------------------------------------------- "Mailed May" (Idaho, 1914) */
+const MAY_STAMPS: [number, number, number, string, string][] = [
+  [-62, -398, -8, '#3f7a4a', '1¢'], [-56, -300, 5, '#b8433a', '2¢'], [60, -236, -4, '#3a5a9a', '10¢'], [-10, -228, 7, '#3f7a4a', '1¢'], [60, -330, -6, '#b8433a', '2¢'],
+];
+const MailedCover: React.FC<{l1: string; l2: string; ribbon: string}> = ({l1, l2, ribbon}) => {
+  const CX = 540;
+  const CY = 980;
+  return (
+    <AbsoluteFill>
+      <Svg bg="#2a1d16" filter="saturate(1.25) brightness(1.06) contrast(1.08)">
+        <defs>
+          <radialGradient id="cvMmHalo" cx={CX} cy={CY} r={900} gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor="#fff2c0" stopOpacity={0.95} />
+            <stop offset="0.35" stopColor="#ffc860" stopOpacity={0.55} />
+            <stop offset="1" stopColor="#ff9a3a" stopOpacity={0} />
+          </radialGradient>
+          <filter id="cvMmRim" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur in="SourceAlpha" stdDeviation={14} result="b" />
+            <feFlood floodColor="#fff4cc" floodOpacity={0.95} />
+            <feComposite in2="b" operator="in" result="g" />
+            <feMerge>
+              <feMergeNode in="g" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <linearGradient id="cvMmFloor" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#000" stopOpacity={0} />
+            <stop offset="1" stopColor="#140a06" stopOpacity={0.7} />
+          </linearGradient>
+        </defs>
+        <g transform="translate(-60 -240) scale(1.12)">
+          <PostOfficeWall t={1} caseX={560} floor={1700} />
+        </g>
+        <rect width={1080} height={1920} fill="#1a0e08" opacity={0.35} />
+        {/* alone e raggi caldi dietro May */}
+        <g transform={`translate(${CX} ${CY})`} style={{mixBlendMode: 'screen'}}>
+          {Array.from({length: 20}, (_, i) => <path key={i} d="M 0 0 L -80 -1600 L 80 -1600 Z" transform={`rotate(${i * 18 + 4})`} fill="#fff1c8" opacity={i % 2 ? 0.06 : 0.13} />)}
+        </g>
+        <circle cx={CX} cy={CY} r={900} fill="url(#cvMmHalo)" />
+        {/* lettere e francobolli che volano */}
+        {[[120, 760, -20, '#b8433a'], [950, 700, 16, '#3f7a4a'], [170, 1180, 12, '#3a5a9a'], [960, 1120, -14, '#b8433a']].map(([x, y, r, c], i) => (
+          <PostageStamp key={i} x={x as number} y={y as number} rot={r as number} color={c as string} value={['2¢', '1¢', '10¢', '2¢'][i]} w={96} h={116} />
+        ))}
+        {/* MAY, enorme, nel sacco della posta, sorriso a bocca aperta, guarda lo spettatore */}
+        <g filter="url(#cvMmRim)">
+          <MailSack x={CX} y={2050} s={1.5} open={0.9}
+            peek={
+              <g transform={`scale(${1 / 1.5})`}>
+                <g transform="translate(0 -560) scale(2.25)">
+                  <Character who="may" kid expr="excited" mouthOpen={0.85} look={0} lookY={0.1} armL={118} armR={124} elbowL={24} elbowR={30} tilt={-5} blink={false}
+                    onBody={
+                      <g>
+                        {MAY_STAMPS.map(([x, y, r, c, v], i) => <PostageStamp key={i} x={x} y={y} rot={r} color={c} value={v} w={62} h={74} />)}
+                        <g transform="translate(66 -420)"><ShipTag lines={['PARCEL POST', 'TO GRANDMA', 'LEWISTON, IDA.']} w={150} h={104} s={0.9} string={22} /></g>
+                      </g>
+                    } />
+                </g>
+              </g>
+            } />
+        </g>
+        <rect x={0} y={1500} width={1080} height={420} fill="url(#cvMmFloor)" />
+        {/* scintille */}
+        {[[130, 960, 1.2], [960, 900, 1.0], [300, 640, 0.8], [820, 610, 0.9], [90, 1360, 0.7], [1000, 1330, 0.8]].map(([x, y, sc], i) => (
+          <path key={`s${i}`} d="M 0 -30 L 7 -7 L 30 0 L 7 7 L 0 30 L -7 7 L -30 0 L -7 -7 Z" transform={`translate(${x} ${y}) scale(${sc})`} fill="#fffbe8" />
+        ))}
+        {/* la prova: il modulo con il timbro rosso */}
+        <g transform="translate(830 1460) rotate(8) scale(0.42)">
+          <ParcelForm w={760} h={760} rows={[{label: 'WEIGHT:', value: '48½ lbs.', p: 1}, {label: 'POSTAGE:', value: '53¢', p: 1}, {label: 'CONTENTS:', value: 'BABY CHICK', p: 1}]} />
+          <Stamp text="MAILED!" x={0} y={40} p={1} rot={-14} size={150} color="#d32a1e" />
+        </g>
+        {/* l'impiegato delle Poste sconvolto */}
+        <Big who="clerk1914" x={210} y={2150} s={1.15} expr="surprised" mouthOpen={1} armL={40} armR={120} look={0.6} lookY={-0.4} tilt={6} />
+      </Svg>
+      <CoverFX top={0.65} />
+      <CoverTitle l1={l1} l2={l2} />
+      <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0}}>
+        <g transform="translate(540 528) rotate(-2)">
+          <path d="M -430 -46 L 430 -46 L 470 0 L 430 46 L -430 46 L -470 0 Z" fill="#000" opacity={0.35} transform="translate(8 10)" />
+          <path d="M -430 -46 L 430 -46 L 470 0 L 430 46 L -430 46 L -470 0 Z" fill="#d32a1e" stroke={INK} strokeWidth={8} strokeLinejoin="round" />
+          <text x={0} y={18} textAnchor="middle" fontFamily={FONT_TITLE} fontSize={ribbon.length > 24 ? 48 : 54} fill="#fff" letterSpacing={2}>{ribbon}</text>
+        </g>
+      </svg>
+    </AbsoluteFill>
+  );
+};
+export const CoverMailedMay: React.FC = () => <MailedCover l1="THEY MAILED" l2="THEIR KID?!" ribbon="53¢ IN STAMPS · IDAHO 1914" />;
+export const CoverMailedMayB: React.FC = () => <MailedCover l1="MAILED TO" l2="GRANDMA FOR 53¢" ribbon="TRUE STORY · IDAHO 1914" />;
+
 export const COVERS: {id: string; component: React.FC; w?: number; h?: number}[] = [
   {id: 'clock-dream', component: CoverClockDream},
   {id: 'walk-circles', component: CoverWalkCircles},
@@ -428,6 +517,8 @@ export const COVERS: {id: string; component: React.FC; w?: number; h?: number}[]
   {id: 'napoleon-bunnies', component: CoverNapoleon},
   {id: 'moon-hoax', component: CoverMoonHoax},
   {id: 'moon-hoax-b', component: CoverMoonHoaxB},
+  {id: 'mailed-may', component: CoverMailedMay},
+  {id: 'mailed-may-b', component: CoverMailedMayB},
   // video lunghi (16:9)
   {id: 'operation-mincemeat', component: CoverMincemeat, w: 1920, h: 1080},
   {id: 'dumbest-wars', component: CoverDumbWars, w: 1920, h: 1080},
