@@ -1,0 +1,44 @@
+{
+  "woodsteps": {
+    "page": "https://freesound.org/people/NachtmahrTV/sounds/553225/",
+    "preview": "https://cdn.freesound.org/previews/553/553225_5620304-hq.mp3",
+    "license": "CC0 1.0",
+    "bytes": 575959
+  },
+  "leaves": {
+    "page": "https://freesound.org/people/giddster/sounds/437356/",
+    "preview": "https://cdn.freesound.org/previews/437/437356_1738686-hq.mp3",
+    "license": "CC0 1.0",
+    "bytes": 188256
+  },
+  "splash": {
+    "page": "https://freesound.org/people/qubodup/sounds/442773/",
+    "preview": "https://cdn.freesound.org/previews/442/442773_71257-hq.mp3",
+    "license": "CC0 1.0",
+    "bytes": 52560
+  },
+  "drop": {
+    "page": "https://freesound.org/s/410335/",
+    "preview": "https://cdn.freesound.org/previews/410/410335_7963426-hq.mp3",
+    "license": "CC0 1.0",
+    "bytes": 27239
+  },
+  "rope": {
+    "page": "https://freesound.org/people/vestibule-door/sounds/664929/",
+    "preview": "https://cdn.freesound.org/previews/664/664929_14100561-hq.mp3",
+    "license": "CC0 1.0",
+    "bytes": 132541
+  },
+  "paper": {
+    "page": "https://freesound.org/people/dalexgray/sounds/711853/",
+    "preview": "https://cdn.freesound.org/previews/711/711853_365075-hq.mp3",
+    "license": "CC0 1.0",
+    "bytes": 54526
+  },
+  "snip": {
+    "page": "https://freesound.org/people/zepurple/sounds/540266/",
+    "preview": "https://cdn.freesound.org/previews/540/540266_11242864-hq.mp3",
+    "license": "CC0 1.0",
+    "bytes": 27744
+  }
+}

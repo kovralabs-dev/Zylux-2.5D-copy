@@ -1,12 +1,12 @@
 # Island Ship - Abraham Crijnssen
 Storia scelta da Grik il 30/10/2026. Short di prova originale secondo il manuale Zylux.
-ID previsto: `island-ship`.
+ID video: `island-ship`.
 Titolo proposto: They Turned a Warship Into an Island.
 Script v1: `src/videos/island-ship/script.txt` (123 parole).
 Obiettivo indicativo: circa 50 secondi; la durata definitiva segue il WAV di Grik, senza accelerazioni arbitrarie.
 
 ## Stato
-Script pronto. Prossimo materiale necessario: voce di Grik (normalmente Algenib).
+Video prodotto sul WAV di Grik: 52,270 s. MP4 H.264/AAC, copertina e pacchetto CapCut con video muto e tracce separate completati. Sorgenti e ricetta in `src/videos/island-ship/README.md`. Master AAC misurato: -14,08 LUFS, -1,50 dBTP. Il WAV originale è conservato identico. Nessuna approvazione estetica dell'utente ancora ricevuta; ascolto diretto non disponibile in questa sessione.
 Le altre idee sono salvate in `docs/IDEE_STORIE.md`; Great Moon Hoax è già realizzato e non va riproposto.
 
 ## Scheda fatti
@@ -26,7 +26,7 @@ Le altre idee sono salvate in `docs/IDEE_STORIE.md`; Great Moon Hoax è già rea
 - “Going undercover. Literally.” è il gioco di parole conclusivo.
 - Loop: “And that's how…” + “These sailors turned their warship… into an island.” forma una frase completa.
 
-## Beat visivi da sviluppare dopo la voce
+## Beat visivi realizzati sulla voce
 1. Hook: mostrare il contrasto nave/isola già nel primo fotogramma, con un'azione che lo rivela.
 2. Contesto Java 1942 e destinazione Australia; non inventare un sorvolo giapponese specifico sulla nave.
 3. Difese limitate: dettaglio utile del mezzo, senza inventare un combattimento durante la fuga.
@@ -55,3 +55,4 @@ Le altre idee sono salvate in `docs/IDEE_STORIE.md`; Great Moon Hoax è già rea
 - https://www.marinemuseum.nl/nl/abraham-crijnssen/
 - https://www.marinemuseum.nl/en/ships/
 - https://seapower.navy.gov.au/history/units/hmas-abraham-crijnssen
+

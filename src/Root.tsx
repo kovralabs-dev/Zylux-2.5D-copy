@@ -1,5 +1,6 @@
 import React from 'react';
 import {Composition} from 'remotion';
+import {IslandShip, IslandCover} from './videos/island-ship/IslandShip';
 import {MikeHeadless} from './videos/mike-headless/MikeHeadless';
 import {CoverMike} from './videos/mike-headless/Cover';
 import {DURATION_IN_FRAMES as MIKE_FRAMES} from './videos/mike-headless/timeline';
@@ -25,6 +26,8 @@ import {DURATION_IN_FRAMES as CLOCK_DREAM_FRAMES} from './videos/clock-dream/tim
 /* Ogni Short è una composition 1080×1920 a 30 fps con id = nome della cartella in src/videos/. */
 export const RemotionRoot: React.FC = () => (
   <>
+    <Composition id="island-ship" component={IslandShip} durationInFrames={1569} fps={30} width={1080} height={1920}/>
+    <Composition id="cover-island-ship" component={IslandCover} durationInFrames={1} fps={30} width={1080} height={1920}/>
     <Composition id="mike-headless" component={MikeHeadless} durationInFrames={MIKE_FRAMES} fps={30} width={1080} height={1920}/>
     <Composition id="cover-mike-headless" component={CoverMike} durationInFrames={1} fps={30} width={1080} height={1920}/>
     <Composition id="clock-dream" component={ClockDream} durationInFrames={CLOCK_DREAM_FRAMES} fps={30} width={1080} height={1920} />
@@ -47,4 +50,5 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="ww2-sheet" component={WW2Sheet} durationInFrames={3} fps={30} width={1920} height={1080} />
   </>
 );
+
 

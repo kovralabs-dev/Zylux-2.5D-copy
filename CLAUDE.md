@@ -163,3 +163,11 @@ Video giudicato buono nel complesso e tenuto così, ma:
 - **Master audio:** `tools/remux.sh` usa `tools/master_audio.py` (guadagno → limitatore con sovracampionamento 4x → AAC 320k), che ripete finché il file FINALE è a -14 LUFS ±0,2 con picco reale ≤ -1 dBTP misurato dopo la codifica. Il vecchio loudnorm in un solo passaggio dava picchi fino a +0,1 dBTP dopo l'AAC.
 - Livelli degli effetti di riferimento (stems.py, con la voce a ~ -18/-19 LUFS): transizioni ~ -25, oggetti ~ -25/-26, impatti ~ -28 LUFS; musica ~10 dB sotto la voce.
 
+
+
+## Island Ship (30/10/2026) — prodotto, in attesa di feedback
+
+Short originale di 52,270 s: Abraham Crijnssen travestita da isola, scimmia a bordo, fogliame rinnovato, arrivo in Australia. Titolo: **They Turned a Warship Into an Island**. La voce di Grik è conservata byte-per-byte; 15 inquadrature con disegni originali SVG, mesh della nave proiettata, marinai con IK e appoggio del passo, rami, carrucola, scimmia e passaggio notte/giorno. Il taglio 40,9 s conserva il gesto e introduce la scimmia dietro il cespuglio; finale raccordato all'apertura. Moduli in `src/videos/island-ship`, composition `island-ship`, copertina `cover-island-ship`.
+
+Il render effettivo usa Sharp e FFmpeg: il server Remotion non è partito in questo ambiente per un errore EPERM nell'enumerazione delle interfacce di rete. Runtime Sharp isolato in `tools/island-runtime`; entry Remotion e tipi nuovi verificati. Musica originale e foley CC0 registrato, niente ambiente continuo. MP4, JPG e ZIP con stem completati; AAC -14,08 LUFS / -1,50 dBTP. **Questo non certifica che la musica piaccia: ascolto diretto indisponibile, giudizio di Grik ancora atteso.** Non segnare il video come approvato. Ricetta, fonti e limiti in `src/videos/island-ship/README.md`; strumenti `tools/island_*` e `tools/render_island_ship.mjs`. Le tre idee future restano in `docs/IDEE_STORIE.md`, Great Moon Hoax è già fatta.
+

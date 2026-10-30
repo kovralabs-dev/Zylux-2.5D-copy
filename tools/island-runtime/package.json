@@ -1,0 +1,7 @@
+{
+  "name": "zylux-island-render-runtime",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Isolated native SVG rasterizer for Island Ship; does not replace repository dependencies",
+  "dependencies": {"sharp": "0.34.5"}
+}
