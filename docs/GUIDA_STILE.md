@@ -166,20 +166,21 @@ Idee da cui partire:
 
 ## Flusso di produzione
 
-Dieci passaggi, nell'ordine. La voce si registra prima delle immagini: è lei che decide quanto dura ogni scena.
+**Aggiornato (30/10/2026):** i video del canale si fanno interamente in codice (Remotion + SVG + Python), senza
+generatori di immagini o video IA. Il manuale passo per passo, con i controlli obbligatori e le lezioni dai feedback, è
+in **`docs/COME_FARE_I_VIDEO.md`**. In breve:
 
-1. **Copione** (circa 140 parole, 35–45 secondi). Schema: hook paradossale, istruzioni concrete, "here's the weird part", obiezione, personaggio storico, spiegazione con un termine tecnico, gioco di parole finale, frase che si aggancia all'inizio.
-2. **Voce.** Registrala tu o usa una voce IA (per esempio ElevenLabs): ritmo veloce, circa 3,5 parole al secondo, senza pause. Esporta in WAV.
-3. **Lista scene.** Una riga per frase (15–20 righe). Per ogni riga scrivi: personaggio + espressione, luogo, metafora visiva, movimento di camera, transizione in uscita. Usa la tabella "Il video smontato" come modello.
-4. **Immagine d'apertura.** Generala per prima: è anche l'ultimo fotogramma del loop.
-5. **Immagini chiave.** Una per scena, sempre con l'immagine di riferimento del personaggio caricata e lo stesso prompt di stile. Strumenti adatti: Midjourney, ChatGPT immagini, Flux, Ideogram o altri con riferimento personaggio.
-6. **Varianti.** Con la modifica immagine crea le versioni della stessa inquadratura: altre espressioni, versione a raggi X, versione blu "notte". La composizione deve restare identica, così i cambi sembrano animazione.
-7. **Animazione.** Ogni immagine diventa una clip di 5 secondi con uno strumento image-to-video (Kling, Runway, Veo, Hailuo o simili). Prompt di movimento brevi e semplici. Per match cut, zoom nella pupilla e morph usa la funzione immagine iniziale + finale.
-8. **Montaggio.** Metti la voce sulla timeline, taglia ogni clip sulla frase (di solito 1,5–3 s), aggiungi push-in e transizioni secondo il catalogo.
-9. **Sottotitoli, effetti sonori e musica** (sezione Montaggio, sottotitoli e audio).
-10. **Pubblicazione.** Titolo curioso e breve ("Your Brain's Secret Idea Zone"), poi fissa in alto un commento divertente di uno spettatore per far partire la discussione.
+1. **Script** (100–150 parole, regole del canale in `CLAUDE.md`: prima frase assurda già in corso, una novità ogni
+   5–7 s, gioco di parole finale + loop) e **titolo YouTube** con `#animatedhistory`.
+2. **Voce** dell'utente (Gemini TTS, Algenib) → `transcribe.py` → tempi di ogni parola.
+3. **Storyboard**: una inquadratura per frase, ognuna con una gag visiva e un gesto chiaro.
+4. **Cue ed eventi** in `cues.ts` (ogni animazione e ogni suono agganciati a una parola).
+5. **Scenografie e personaggi** 2.5D (rig v2, pose a chiavi, mani che raggiungono gli oggetti).
+6. **Controlli dei fotogrammi** ogni 0,5 s di tutto il video: compenetrazioni, visi sopra i sottotitoli, niente tagli.
+7. **Audio**: musica sintetizzata nuova ~10 dB sotto la voce, un effetto per ogni gesto e ogni transizione.
+8. **Render, master −14 LUFS, pacchetto CapCut, copertina A/B**, controllo sul file MP4 finale, consegna e commit.
 
-Per stare dentro i costi delle piattaforme IA: anima solo le scene che lo richiedono. Una dissolvenza tra due immagini ferme con un push-in in montaggio è spesso indistinguibile da una clip animata.
+Le sezioni "Prompt pronti" qui sotto restano solo come riferimento dello stile visivo originale.
 
 ## Prompt pronti
 
@@ -250,7 +251,7 @@ Le impostazioni dei sottotitoli sono misurate sul video; quelle audio sono consi
 | Sottotitoli: posizione | Centrati, poco sotto la metà dello schermo (circa al 60% dell'altezza), sopra l'interfaccia di YouTube |
 | Scritte in scena | Parole tecniche (es. HYPNAGOGIA) in maiuscolo, inserite come insegna o etichetta nel mondo, non come sottotitolo |
 | Voce | Volume di riferimento –6 dB, leggera compressione, nessuna pausa tra le frasi |
-| Musica | Sottofondo leggero e misterioso, circa 20 dB sotto la voce |
+| Musica | Sintetizzata, nuova per ogni video, circa 10 dB sotto la voce (a 20 dB l'utente la sente troppo bassa) |
 | Effetti sonori | Whoosh su ogni transizione, "ding" o luccichio sugli oggetti, impatto metallico e scossone sui risvegli, bolle nelle scene sott'acqua |
 | Loop | Ultima clip che finisce sull'immagine d'apertura; niente schermata finale, niente "iscriviti" a voce |
 
@@ -263,6 +264,7 @@ Le impostazioni dei sottotitoli sono misurate sul video; quelle audio sono consi
 - [ ] C'è almeno una metafora visiva "speciale" (raggi X, diagramma, bacheca, ascensore…)
 - [ ] Sottotitoli corretti a mano, nessuna parola sotto l'interfaccia di YouTube
 - [ ] L'ultimo fotogramma è uguale al primo e l'ultima frase si aggancia alla prima
-- [ ] Effetti sonori su ogni transizione, musica 20 dB sotto la voce
-- [ ] Durata tra 35 e 45 secondi
+- [ ] Effetti sonori su ogni transizione e su ogni gesto, musica ~10 dB sotto la voce, nessun suono "tipo esplosione"
+- [ ] Nessuno attraversa oggetti o altri personaggi (fotogrammi ogni 0,5 s controllati, anche sull'MP4 finale)
+- [ ] Durata 35–55 secondi (conta la retention)
 - [ ] Commento divertente fissato in alto dopo la pubblicazione
