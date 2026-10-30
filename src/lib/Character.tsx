@@ -8,7 +8,7 @@ import {Armband, SPECS, WWBody, WWFace, WWHairBack, WWHead, WWRear, WWWho, isWW,
  * Niente mani, nasi o orecchie. Origine = punto tra i piedi (0,0), y verso l'alto negativo.
  * ===================================================================== */
 
-export type Expr = 'neutral' | 'sleepy' | 'surprised' | 'sly' | 'happy' | 'annoyed' | 'excited' | 'worried' | 'asleep' | 'rem' | 'angry' | 'sad' | 'smug';
+export type Expr = 'neutral' | 'sleepy' | 'surprised' | 'sly' | 'happy' | 'annoyed' | 'excited' | 'worried' | 'asleep' | 'rem' | 'angry' | 'sad' | 'smug' | 'hold' | 'dreamy' | 'eek';
 export type Who = 'max' | 'worsley' | 'gaia' | 'darwin' | 'nora' | 'neuro' | 'judge' | 'lawyer' | 'bishop' | 'villager' | 'regent' | 'regent2' | 'secretary' | 'noble' | 'angel' | 'emperor' | WWWho;
 
 export const OUT = '#3a2216';
@@ -20,7 +20,7 @@ const NECK_Y = -440;
 
 type Brow = {dy: number; tilt: number; arch: number};
 type EyeKind = 'dot' | 'O' | 'half' | 'happy' | 'closed';
-type Face = {browL: Brow; browR: Brow; eye: EyeKind; lid?: number; mouth: string; mouthFill?: boolean; teeth?: boolean; sweat?: boolean};
+type Face = {browL: Brow; browR: Brow; eye: EyeKind; lid?: number; mouth: string; mouthFill?: boolean; teeth?: boolean; sweat?: boolean; puff?: boolean};
 
 const B = (dy: number, tilt = 0, arch = 7): Brow => ({dy, tilt, arch});
 
@@ -38,6 +38,12 @@ const FACES: Record<Expr, Face> = {
   angry: {browL: B(12, 30, 0), browR: B(12, 30, 0), eye: 'dot', mouth: 'M -42 2 Q 0 -8 42 2 Q 34 46 0 50 Q -34 46 -42 2 Z', mouthFill: true, teeth: true},
   sad: {browL: B(-8, -22, 3), browR: B(-8, -22, 3), eye: 'dot', mouth: 'M -26 12 Q 0 -6 26 12'},
   smug: {browL: B(-18, -4, 9), browR: B(-6, 8, 5), eye: 'half', lid: 0.3, mouth: 'M -34 0 Q 0 22 34 -6'},
+  // trattiene il fiato: occhi strizzati, guance gonfie, bocca a fessura (Mailed May: la pesata)
+  hold: {browL: B(-22, -10, 9), browR: B(-22, -10, 9), eye: 'closed', mouth: 'M -14 6 Q 0 2 14 6', puff: true},
+  // sognante/commossa: occhi chiusi a mezzaluna, sorriso dolce
+  dreamy: {browL: B(-16, -10, 8), browR: B(-16, -10, 8), eye: 'happy', mouth: 'M -26 0 Q 0 22 26 0'},
+  // sobbalzo: occhi strizzati, sopracciglia su, smorfia a denti stretti
+  eek: {browL: B(-24, -16, 8), browR: B(-24, -16, 8), eye: 'closed', mouth: 'M -46 -4 Q 0 -10 46 -4 Q 40 26 0 28 Q -40 26 -46 -4 Z', mouthFill: true, teeth: true},
 };
 
 export type CharProps = {
@@ -79,6 +85,8 @@ export type CharProps = {
   /** Disegno a strati: 'body' = tutto tranne le braccia, 'arms' = solo braccia e oggetti in mano. Serve quando un oggetto
    *  sta davanti al corpo ma dietro le mani (tavolo, libro, bancone): corpo → oggetto → braccia, senza compenetrazioni. */
   part?: 'all' | 'body' | 'arms' | 'torso' | 'head'; // torso = gambe e busto senza testa, head = solo la testa
+  onHead?: React.ReactNode; // oggetto sulla testa (coordinate della testa: centro 0,0, raggio 165): segue inclinazione e rimbalzo
+  blush?: number; // 0..1 guance più rosse (emozione, freddo)
 };
 const KID_K = 0.72 / 0.92; // bambino: il corpo è scalato 0.72, la testa 0.92 (spostamenti della testa riportati al corpo)
 const UPPER = 112; // braccio
@@ -262,7 +270,7 @@ const ROBES: Record<string, [string, string, string]> = {judge: ['#b02a2a', '#8e
 export const Character: React.FC<CharProps> = ({
   who, expr, look: look0, lookY = 0, tilt = 0, armL = 0, armR = 0, legSwing = 0, blink = false, xray = false, eyeGlow = 0, electrodes = false, bodyless = false, walk, mouthOpen, back = false, side, pale = 0,
   elbowL, elbowR, kneeL = 0, kneeR = 0, footL = 0, footR = 0, squat = 0, hip = 0, lean = 0, kid = false,
-  onBody, handL, handR, gripL = 0, gripR = 0, hairSway = 0, part = 'all',
+  onBody, handL, handR, gripL = 0, gripR = 0, hairSway = 0, part = 'all', onHead, blush = 0,
 }) => {
   const showBody = part === 'all' || part === 'body' || part === 'torso'; // gambe e busto
   const showHead = part === 'all' || part === 'body' || part === 'head';
@@ -715,10 +723,21 @@ export const Character: React.FC<CharProps> = ({
           {ww && !xray && <WWHead who={ww} line={line} />}
           <g transform={`translate(${sv * 44} 0)`}>
           {/* guance */}
-          {!xray && pale < 0.5 && (
-            <g opacity={0.28}>
-              <circle cx={-98} cy={52} r={24} fill="#ff8c8c" />
-              <circle cx={98} cy={52} r={24} fill="#ff8c8c" />
+          {!xray && f.puff && (
+            <g>
+              {[-1, 1].map((sd) => (
+                <g key={sd}>
+                  <circle cx={sd * 104} cy={58} r={46} fill={`url(#skin${uid})`} stroke={line} strokeWidth={7} />
+                  <circle cx={sd * 104} cy={60} r={30} fill="#ff8c8c" opacity={0.45} />
+                  <path d={`M ${sd * 88} 34 q ${sd * 14} -8 ${sd * 26} 2`} stroke="#ffffff" strokeOpacity={0.5} strokeWidth={6} fill="none" strokeLinecap="round" />
+                </g>
+              ))}
+            </g>
+          )}
+          {!xray && pale < 0.5 && !f.puff && (
+            <g opacity={0.28 + blush * 0.45}>
+              <circle cx={-98} cy={52} r={24 + blush * 8} fill="#ff8c8c" />
+              <circle cx={98} cy={52} r={24 + blush * 8} fill="#ff8c8c" />
             </g>
           )}
           <BrowPath b={f.browL} side={-1} color={browColor} w={lk.browW} />
@@ -770,6 +789,7 @@ export const Character: React.FC<CharProps> = ({
               ))}
             </g>
           )}
+          {onHead}
         </g>
       </g>
       )}

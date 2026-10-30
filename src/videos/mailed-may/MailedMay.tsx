@@ -1,26 +1,24 @@
 import React from 'react';
 import {AbsoluteFill, getInputProps, staticFile, useCurrentFrame} from 'remotion';
 import '../../lib/fonts';
-import {OUT} from '../../lib/Character';
-import {FONT_STAMP} from '../../lib/fonts';
 import {clamp, mix, rand, ramp, useT} from '../../lib/kit';
-import {Locomotive, MailCar, ShipTag, SteamPuffs} from '../../lib/setsIdaho1914';
+import {Loco, RailCar, SteamPlume} from '../../lib/winter1914/outdoor';
+import {Postmark3} from '../../lib/winter1914/paper';
 import {Captions} from './Captions';
 import {PUNCHES, S, SHAKES, TOTAL} from './cues';
-import {LimitScene, OpenScene, RulesScene, TicketScene, TripScene, WeighScene, YearScene} from './Scenes1';
-import {BetterScene, ChicksScene, NothingScene, PaperworkScene, StampsScene} from './Scenes2';
-import {BanScene, CousinScene, DoorScene, MailcarScene, OthersScene, SpecialScene, TrainScene} from './Scenes3';
+import {MapScene, MayScene, OpenScene, TicketScene, YearScene} from './ShotsA';
+import {LimitScene, LookScene, NothingScene, RulesScene, WeighScene} from './ShotsB';
+import {BetterScene, ChicksScene, CoatScene, FormScene, PaperworkScene, StampsScene} from './ShotsC';
+import {CousinScene, DoorScene, MailcarScene, TrainScene} from './ShotsD';
+import {BanScene, PapersScene, SpecialScene, SpellScene} from './ShotsE';
 import {Soundtrack} from './Soundtrack';
 import {EDIT, InType} from './transitions';
 
 /* =====================================================================
- * SHORT "MAILED MAY" (1080×1920, 30 fps) – Idaho, 1914: i genitori spediscono la figlia per posta dai nonni.
- * Base 2.5D; richiesta dell'utente per questo video: braccia e gambe animate meglio → rig v2 (gomiti, ginocchia,
- * piedi, peso, inclinazione), pose a chiave con anticipazione e assestamento (lib/pose.ts), cinematica inversa del
- * braccio (la mano raggiunge timbri, francobolli, pagine, la porta), movimento secondario (gomiti, testa, trecce).
- * Transizioni nuove nate dagli oggetti dello script: la cartolina che si gira (postcard), la busta che si chiude e
- * si riapre (envelope), il timbro postale sullo schermo (stamp), la locomotiva che passa davanti alla camera (train),
- * il cartellino di May che dondola davanti alla camera (tag, il loop).
+ * SHORT "MAILED MAY" v3 (1080×1920, 30 fps) – Idaho, 19 febbraio 1914: i genitori spediscono la figlia per posta.
+ * Rifatto da zero dopo il feedback dell'utente: inverno (neve, luci calde nelle finestre), 25 inquadrature con una
+ * gag visiva ciascuna, primi piani con espressioni forti, una sola luce calda per scena con cono e polvere,
+ * strati corretti (nessuno attraversa gli oggetti). Transizioni nuove: neve, lampada, timbro, treno, giornale, zoom.
  * Loop: l'ultima inquadratura è l'apertura con t − durata, quindi l'ultimo fotogramma coincide col primo.
  * ===================================================================== */
 
@@ -28,21 +26,26 @@ const RENDER: Record<keyof typeof S, (t: number) => React.ReactNode> = {
   open: (t) => <OpenScene t={t} />,
   ticket: (t) => <TicketScene t={t} />,
   year: (t) => <YearScene t={t} />,
-  trip: (t) => <TripScene t={t} />,
+  may: (t) => <MayScene t={t} />,
+  map: (t) => <MapScene t={t} />,
   rules: (t) => <RulesScene t={t} />,
   limit: (t) => <LimitScene t={t} />,
   weigh: (t) => <WeighScene t={t} />,
   nothing: (t) => <NothingScene t={t} />,
+  look: (t) => <LookScene t={t} />,
   stamps: (t) => <StampsScene t={t} />,
+  coat: (t) => <CoatScene t={t} />,
   better: (t) => <BetterScene t={t} />,
   paperwork: (t) => <PaperworkScene t={t} />,
+  form: (t) => <FormScene t={t} />,
   chicks: (t) => <ChicksScene t={t} />,
   train: (t) => <TrainScene t={t} />,
   mailcar: (t) => <MailcarScene t={t} />,
   cousin: (t) => <CousinScene t={t} />,
   door: (t) => <DoorScene t={t} />,
-  others: (t) => <OthersScene t={t} />,
+  papers: (t) => <PapersScene t={t} />,
   ban: (t) => <BanScene t={t} />,
+  spell: (t) => <SpellScene t={t} />,
   special: (t) => <SpecialScene t={t} />,
   loop: (t) => <OpenScene t={t - TOTAL} />,
 };
@@ -52,40 +55,30 @@ export const SEGS: Seg[] = EDIT.map((e) => ({start: S[e.key], render: RENDER[e.k
 
 const Layer: React.FC<{children: React.ReactNode; style?: React.CSSProperties}> = ({children, style}) => <AbsoluteFill style={style}>{children}</AbsoluteFill>;
 
-/** Il retro di una busta (transizione "envelope"): carta, pieghe in diagonale, lembo (flap 1 aperto → 0 chiuso), francobollo. */
-const EnvelopeBack: React.FC<{y: number; flap: number}> = ({y, flap}) => (
-  <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
-    <g transform={`translate(0 ${y})`}>
-      <rect x={-20} y={0} width={1120} height={1940} fill="#efe1bd" stroke={OUT} strokeWidth={12} />
-      <path d="M -20 1940 L 540 1000 L 1100 1940" stroke="#c9b48a" strokeWidth={8} fill="none" />
-      <path d="M -20 0 L 540 900 L 1100 0" stroke="#d9c49a" strokeWidth={6} fill="none" opacity={0.6} />
-      <g transform={`translate(0 0) scale(1 ${mix(-0.55, 1, 1 - flap)})`}>
-        <path d="M -20 0 L 540 980 L 1100 0 Z" fill="#e6d4a8" stroke={OUT} strokeWidth={12} strokeLinejoin="round" />
-      </g>
-      <g transform="translate(860 1500) rotate(4)">
-        <rect x={-80} y={-96} width={160} height={192} fill="#fbf4e2" stroke={OUT} strokeWidth={6} />
-        <rect x={-66} y={-82} width={132} height={164} fill="#b8433a" />
-        <text x={0} y={60} textAnchor="middle" fontFamily={FONT_STAMP} fontSize={40} fill="#fbf4e2">2¢</text>
-      </g>
-      <text x={300} y={1420} textAnchor="middle" fontFamily={FONT_STAMP} fontSize={54} fill="#3a4a7a" opacity={0.8}>PARCEL POST</text>
-    </g>
-  </svg>
-);
-
-/** Timbro postale gigante (transizione "stamp"): cerchio con la data e le onde. k 0..1 = arrivo, o = opacità. */
-const Postmark: React.FC<{k: number; o: number; text?: string}> = ({k, o, text = 'GRANGEVILLE · IDA.'}) => (
-  <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
-    <g transform={`translate(520 900) rotate(-12) scale(${1 + (1 - k) * 1.6})`} opacity={o * (0.3 + 0.7 * k)}>
-      <circle r={330} fill="none" stroke="#1d2a5a" strokeWidth={26} />
-      <circle r={250} fill="none" stroke="#1d2a5a" strokeWidth={12} />
-      <text y={-120} textAnchor="middle" fontFamily={FONT_STAMP} fontSize={58} fill="#1d2a5a">{text}</text>
-      <text y={40} textAnchor="middle" fontFamily={FONT_STAMP} fontSize={110} fill="#1d2a5a">FEB 19</text>
-      <text y={170} textAnchor="middle" fontFamily={FONT_STAMP} fontSize={90} fill="#1d2a5a">1914</text>
-      {[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M 360 ${-160 + i * 80} q 90 -40 180 0 t 180 0 t 180 0`} stroke="#1d2a5a" strokeWidth={22} fill="none" />)}
-      {[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M -1100 ${-160 + i * 80} q 90 -40 180 0 t 180 0 t 180 0 t 180 0`} stroke="#1d2a5a" strokeWidth={22} fill="none" />)}
-    </g>
-  </svg>
-);
+/** Folata di neve (transizione "snow"): nebbia bianca e fiocchi grandi spinti dal vento. k 0..1 (picco a 0.5). */
+const SnowGust: React.FC<{k: number; t: number}> = ({k, t}) => {
+  const r = rand(17);
+  const fog = Math.sin(clamp(k) * Math.PI);
+  return (
+    <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
+      <defs>
+        <linearGradient id="gustFog" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stopColor="#f4f7ff" stopOpacity={0.2} />
+          <stop offset="0.5" stopColor="#ffffff" stopOpacity={1} />
+          <stop offset="1" stopColor="#e6ecff" stopOpacity={0.4} />
+        </linearGradient>
+      </defs>
+      <rect x={mix(-1400, 200, k)} y={0} width={2200} height={1920} fill="url(#gustFog)" opacity={fog * 0.92} />
+      {Array.from({length: 120}, (_, i) => {
+        const y = r() * 1920;
+        const sp = 0.6 + r() * 0.8;
+        const x = mix(-300, 1500, clamp(k * 1.4 * sp - r() * 0.4));
+        const s = 2 + r() * 9;
+        return <ellipse key={i} cx={x} cy={y + Math.sin(t * 3 + i) * 20} rx={s * 2.2} ry={s} fill="#ffffff" opacity={fog * (0.5 + r() * 0.5)} />;
+      })}
+    </svg>
+  );
+};
 
 const Edit: React.FC<{t: number}> = ({t}) => {
   let k = 0;
@@ -108,13 +101,6 @@ const Edit: React.FC<{t: number}> = ({t}) => {
   switch (type) {
     case 'dissolve':
       return <>{[A, B({opacity: q})]}</>;
-    case 'flash':
-      return (
-        <>
-          {q < 0.5 ? A : B()}
-          <AbsoluteFill style={{background: '#fff4dc', opacity: Math.sin(q * Math.PI) * 0.95}} />
-        </>
-      );
     case 'whip':
     case 'whipUp': {
       const ax = type === 'whip' ? 'X' : 'Y';
@@ -126,74 +112,74 @@ const Edit: React.FC<{t: number}> = ({t}) => {
         </>
       );
     }
-    case 'postcard': {
-      // l'inquadratura è una cartolina: si gira su se stessa (asse verticale) e dietro c'è la scena nuova
-      const ang = q * 180;
-      const sc = 1 - Math.sin(q * Math.PI) * 0.18;
-      const front = ang < 90;
-      return (
-        <>
-          <AbsoluteFill style={{background: '#3a2414'}} />
-          <Layer key={front ? `a${tr.prevK}` : `b${tr.prevK}`} style={{transform: `perspective(2400px) rotateY(${front ? ang : ang - 180}deg) scale(${sc})`, boxShadow: '0 40px 90px rgba(0,0,0,0.6)', outline: `${Math.sin(q * Math.PI) * 30}px solid #f4e6c4`}}>
-            {front ? a.render(t) : b.render(t)}
-          </Layer>
-        </>
-      );
-    }
-    case 'envelope': {
-      // la busta sale dal basso e copre la scena, il lembo si chiude; poi la busta scende e scopre la scena nuova
-      const up = ramp(ql, 0, 0.4, 'power3.out');
-      const close = ramp(ql, 0.38, 0.5, 'power2.in');
-      const down = ramp(ql, 0.6, 1, 'power3.in');
-      const y = ql < 0.6 ? mix(1960, -10, up) : mix(-10, 1990, down);
+    case 'snow':
       return (
         <>
           {ql < 0.5 ? A : B()}
-          <EnvelopeBack y={y} flap={ql < 0.5 ? 1 - close : 0} />
+          <SnowGust k={ql} t={t} />
+        </>
+      );
+    case 'lamp': {
+      // la scena vecchia si spegne nel buio; poi la lampada si accende e la luce si allarga sulla scena nuova
+      const dark = ramp(ql, 0, 0.45, 'power2.in');
+      const open = ramp(ql, 0.5, 1, 'power2.out');
+      return (
+        <>
+          {ql < 0.5 ? A : B({clipPath: `circle(${mix(40, 1500, open)}px at 540px 760px)`})}
+          <AbsoluteFill style={{background: '#000', opacity: ql < 0.5 ? dark : 0, pointerEvents: 'none'}} />
+          {ql >= 0.5 && <AbsoluteFill style={{background: `radial-gradient(circle at 540px 760px, rgba(255,214,140,${0.55 * (1 - open)}) 0px, rgba(0,0,0,0) ${mix(60, 1500, open)}px)`, mixBlendMode: 'screen'}} />}
         </>
       );
     }
     case 'stamp': {
-      // il timbro postale si stampa sullo schermo: taglio sotto l'inchiostro, che poi sbiadisce
       const kk = ramp(ql, 0, 0.42, 'power3.in');
       const o = 1 - ramp(ql, 0.6, 1);
       return (
         <>
           {ql < 0.45 ? A : B()}
-          <Postmark k={kk} o={o} />
+          <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
+            <g transform="translate(500 860) rotate(-12)" opacity={o}>
+              <Postmark3 p={kk} city="GRANGEVILLE · IDA." />
+            </g>
+          </svg>
         </>
       );
     }
     case 'train': {
-      // la locomotiva (e il vagone postale) passa davanti alla camera da sinistra a destra tra gli sbuffi di vapore
-      const x = mix(-1500, 2600, ramp(ql, 0, 1, 'power1.inOut'));
+      const x = mix(-1500, 2700, ramp(ql, 0, 1, 'power1.inOut'));
       return (
         <>
           {ql < 0.5 ? A : B()}
           <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
             <g style={{filter: 'blur(3px)'}}>
-              <SteamPuffs x={x + 120} y={500} t={t} speed={1.6} s={2.4} n={10} />
-              <MailCar x={x - 2300} y={1900} t={t} speed={2} s={2.6} />
-              <Locomotive x={x} y={1900} t={t} speed={2} s={2.6} />
+              <SteamPlume x={x + 160} y={480} t={t} s={2.2} n={12} />
+              <RailCar x={x - 2340} y={1960} t={t} speed={2} s={2.6} />
+              <Loco x={x} y={1960} t={t} speed={2} s={2.6} />
             </g>
           </svg>
         </>
       );
     }
-    case 'tag': {
-      // il cartellino di May dondola davanti alla camera (pendolo) e lo copre per un attimo
-      const sw = mix(-70, 60, ramp(ql, 0, 1, 'power1.inOut'));
+    case 'spin': {
+      const sc = mix(0.05, 1, ramp(ql, 0, 1, 'power2.out'));
+      const rot = mix(-1080, 0, ramp(ql, 0, 1, 'power3.out'));
       return (
         <>
-          {ql < 0.5 ? A : B()}
-          <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
-            <g transform={`translate(540 -500) rotate(${sw})`}>
-              <line x1={0} y1={0} x2={0} y2={700} stroke="#d9cfb4" strokeWidth={16} />
-              <g transform="translate(0 700) scale(6.4)">
-                <ShipTag lines={['PARCEL POST', 'TO GRANDMA', 'LEWISTON, IDA.']} w={150} h={104} string={0} />
-              </g>
-            </g>
-          </svg>
+          {A}
+          <AbsoluteFill style={{background: '#000', opacity: 0.45 * ql}} />
+          <Layer key={`b${tr.prevK}`} style={{transform: `scale(${sc}) rotate(${rot}deg)`, boxShadow: '0 30px 80px rgba(0,0,0,0.6)', filter: `blur(${(1 - ql) * 5}px)`}}>
+            {b.render(t)}
+          </Layer>
+        </>
+      );
+    }
+    case 'zoom': {
+      const za = mix(1, 3.6, ramp(ql, 0, 0.7, 'power2.in'));
+      const zb = mix(0.55, 1, ramp(ql, 0.35, 1, 'power2.out'));
+      return (
+        <>
+          <Layer key={`a${tr.prevK}`} style={{transform: `scale(${za})`, transformOrigin: '50% 44%', filter: `blur(${Math.sin(ql * Math.PI) * 6}px)`}}>{a.render(t)}</Layer>
+          {B({opacity: ramp(ql, 0.35, 0.8), transform: `scale(${zb})`, transformOrigin: '50% 44%'})}
         </>
       );
     }
@@ -221,12 +207,6 @@ const usePunch = (t: number) => {
   return {transform: `translate(${dx}px, ${dy}px) scale(${scale})`};
 };
 
-/** Fotogramma d'impatto (2 fotogrammi ad alto contrasto) sui colpi forti. */
-const impactFilter = (t: number) => {
-  for (const at of SHAKES) if (t >= at && t < at + 0.067) return 'contrast(1.9) saturate(0.4) brightness(1.2)';
-  return undefined;
-};
-
 /** Pellicola: grana leggera, vignettatura, micro-flicker. */
 const FilmFX: React.FC = () => {
   const frame = useCurrentFrame();
@@ -236,9 +216,9 @@ const FilmFX: React.FC = () => {
   const flick = (r() - 0.5) * 0.03;
   return (
     <AbsoluteFill style={{pointerEvents: 'none'}}>
-      <AbsoluteFill style={{backgroundImage: `url(${staticFile('assets/fx/grain.png')})`, backgroundPosition: `${ox}px ${oy}px`, mixBlendMode: 'overlay', opacity: 0.18}} />
+      <AbsoluteFill style={{backgroundImage: `url(${staticFile('assets/fx/grain.png')})`, backgroundPosition: `${ox}px ${oy}px`, mixBlendMode: 'overlay', opacity: 0.16}} />
       <AbsoluteFill style={{background: `rgba(255,220,170,${Math.max(0, flick)})`}} />
-      <AbsoluteFill style={{background: 'radial-gradient(ellipse 80% 64% at 50% 44%, transparent 58%, rgba(20,8,10,0.55) 100%)'}} />
+      <AbsoluteFill style={{background: 'radial-gradient(ellipse 82% 66% at 50% 44%, transparent 58%, rgba(14,8,20,0.5) 100%)'}} />
     </AbsoluteFill>
   );
 };
@@ -248,7 +228,7 @@ export const MailedMay: React.FC = () => {
   const punch = usePunch(t);
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      <AbsoluteFill style={{...punch, transformOrigin: '50% 42%', filter: impactFilter(t)}}>
+      <AbsoluteFill style={{...punch, transformOrigin: '50% 42%'}}>
         <Edit t={t} />
       </AbsoluteFill>
       <FilmFX />
@@ -257,4 +237,3 @@ export const MailedMay: React.FC = () => {
     </AbsoluteFill>
   );
 };
-

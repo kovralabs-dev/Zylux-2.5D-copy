@@ -174,7 +174,7 @@ export const SPECS: Record<WWWho, Spec> = {
   cousin1914: {coat: ['#40527a', '#334468', '#25314c'], brow: '#6a4426', hair: 'short', hairColor: '#8a5530', hat: 'peak', hatColor: '#1f2740', band: '#c9a24a', collar: 'tie', tie: '#8a2a2a', buttons: {color: '#c9a24a'}, pockets: true},
   grandma1914: {coat: ['#a888b6', '#9273a2', '#745a82'], brow: '#9a948a', browW: 14, hair: 'bun', hairColor: '#dedad2', face: ['roundGlasses'], collar: 'peter', shirt: '#fffaf0', buttons: {color: '#fffaf0'}},
   grandpa1914: {coat: ['#76654f', '#62533f', '#4a3e2f'], brow: '#d9d4cc', browW: 20, hair: 'sides', hairColor: '#e8e4dc', face: ['whiteStache'], collar: 'open', shirt: '#efe6d0', vest: '#9a7a4a', chain: true},
-  postmaster1914: {coat: ['#34323a', '#28262d', '#1b1a1f'], brow: '#c9c4ba', browW: 24, hair: 'sides', hairColor: '#cfcac0', face: ['whiteStache', 'glasses'], collar: 'wing', tie: '#1a1a1a', vest: '#4a4048', chain: true, buttons: {color: '#2a2428'}},
+  postmaster1914: {coat: ['#34323a', '#28262d', '#1b1a1f'], brow: '#c9c4ba', browW: 24, hair: 'sides', hairColor: '#cfcac0', face: ['whiteStache'], collar: 'wing', tie: '#1a1a1a', vest: '#4a4048', chain: true, buttons: {color: '#2a2428'}},
   girl1914: {coat: ['#4fa39a', '#3f8a82', '#2e6a64'], brow: '#4a2a18', browW: 15, hair: 'pigtails', hairColor: '#4a2a18', ribbon: '#f07aa0', collar: 'peter', shirt: '#fffaf0', buttons: {color: '#fffaf0'}},
   boy1914: {coat: ['#6f9460', '#5b7f4d', '#46623a'], brow: '#7a5a2a', browW: 16, hair: 'messy', hairColor: '#c9a050', hat: 'flat', hatColor: '#6a5a48', collar: 'open', shirt: '#efe6d0', suspenders: '#5a3820'},
 };

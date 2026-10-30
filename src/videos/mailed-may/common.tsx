@@ -17,37 +17,68 @@ const D = Math.PI / 180;
 
 export type ActorProps = Omit<CharProps, 'who' | 'expr'> & {
   who: Who; expr: Expr; x: number; y: number; s?: number; t: number; pose?: Pose; seed?: number; breathe?: number; shadow?: boolean; sq?: number; dy?: number; rot?: number;
+  /** controluce: alone colorato attorno alla sagoma (stacca il personaggio dallo sfondo nelle scene buie). rimId unico. */
+  rim?: string; rimId?: string; rimO?: number;
 };
 
 /** Personaggio nel mondo: piedi in (x, y), scala s. pose = posa a chiave (poseAt), breathe = quanto respira da fermo
  *  (si somma alla posa: mai statue), sq = schiacciamento (+ basso e largo), dy = salto. */
-export const Actor: React.FC<ActorProps> = ({who, expr, x, y, s = 1, t, pose = {}, seed = 3, breathe = 1, shadow = true, sq = 0, dy = 0, rot = 0, blink, walk, ...rest}) => {
+export const Actor: React.FC<ActorProps> = ({who, expr, x, y, s = 1, t, pose = {}, seed = 3, breathe = 1, shadow = true, sq = 0, dy = 0, rot = 0, blink, walk, rim, rimId, rimO = 0.85, ...rest}) => {
   const p = walk === undefined && breathe > 0 ? addPose(pose, idle(t, seed, breathe)) : pose;
   const k = rest.kid ? 0.72 : 1;
+  const body = <Character who={who} expr={expr} blink={blink ?? blinkAt(t, seed)} walk={walk} {...p} {...rest} />;
   return (
     <g>
       {shadow && (!rest.part || rest.part === 'all' || rest.part === 'body' || rest.part === 'torso') && <Shadow x={x + (p.hip ?? 0) * s * k * 0.3} y={y + 6} w={150 * s * k * (1 + Math.min(0, dy) / -900)} o={0.4} />}
       <g transform={`translate(${x} ${y + dy}) scale(${s * (1 + sq * 0.14)} ${s * (1 - sq * 0.14)}) rotate(${rot} 0 -320)`}>
-        <Character who={who} expr={expr} blink={blink ?? blinkAt(t, seed)} walk={walk} {...p} {...rest} />
+        {rim && rimId ? (
+          <g>
+            <defs>
+              <filter id={rimId} x="-25%" y="-25%" width="150%" height="150%">
+                <feMorphology in="SourceAlpha" operator="dilate" radius={5} result="d" />
+                <feGaussianBlur in="d" stdDeviation={9} result="b" />
+                <feFlood floodColor={rim} floodOpacity={rimO} />
+                <feComposite in2="b" operator="in" result="g" />
+                <feMerge>
+                  <feMergeNode in="g" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+            <g filter={`url(#${rimId})`}>{body}</g>
+          </g>
+        ) : (
+          body
+        )}
       </g>
     </g>
   );
 };
 
-/** Spalla di un attore nel mondo (side −1 = sinistra dello schermo, +1 = destra). */
-export const shoulder = (a: {x: number; y: number; s?: number; kid?: boolean; hip?: number; squat?: number}, side: number) => {
+/** Spalla di un attore nel mondo (side −1 = sinistra dello schermo, +1 = destra). Tiene conto di peso (hip), piegamento
+ *  (squat) e inclinazione del busto (lean, attorno al bacino) come fa Character. */
+export const shoulder = (a: {x: number; y: number; s?: number; kid?: boolean; hip?: number; squat?: number; lean?: number}, side: number) => {
   const k = (a.s ?? 1) * (a.kid ? 0.72 : 1);
-  return {x: a.x + k * (side * 98 + (a.hip ?? 0)), y: a.y + k * (-418 + (a.squat ?? 0) * 70)};
+  const L = ((a.lean ?? 0) * Math.PI) / 180;
+  const vx = side * 98;
+  const vy = -418 + 186;
+  const rx = vx * Math.cos(L) - vy * Math.sin(L);
+  const ry = vx * Math.sin(L) + vy * Math.cos(L) - 186;
+  return {x: a.x + k * (rx + (a.hip ?? 0)), y: a.y + k * (ry + (a.squat ?? 0) * 70)};
 };
 
 /** Cinematica inversa del braccio: arm/elbow (gradi, come armL/elbowL) perché la mano arrivi in (tx, ty) nel mondo.
  *  bend 1 = gomito verso l'esterno/il basso (naturale), −1 = gomito verso l'alto. Se il punto è troppo lontano il braccio
  *  si distende verso di lui. */
-export const reach = (a: {x: number; y: number; s?: number; kid?: boolean; hip?: number; squat?: number}, side: number, tx: number, ty: number, bend = 1) => {
+export const reach = (a: {x: number; y: number; s?: number; kid?: boolean; hip?: number; squat?: number; lean?: number}, side: number, tx: number, ty: number, bend = 1) => {
   const k = (a.s ?? 1) * (a.kid ? 0.72 : 1);
   const sh = shoulder(a, side);
-  const dx = (tx - sh.x) / k;
-  const dy = (ty - sh.y) / k;
+  // nel sistema del busto (ruotato di lean): le braccia di Character sono misurate rispetto al busto
+  const L = (-(a.lean ?? 0) * Math.PI) / 180;
+  const wx = (tx - sh.x) / k;
+  const wy = (ty - sh.y) / k;
+  const dx = wx * Math.cos(L) - wy * Math.sin(L);
+  const dy = wx * Math.sin(L) + wy * Math.cos(L);
   const d = Math.min(UPPER + FORE - 1, Math.max(Math.abs(UPPER - FORE) + 20, Math.hypot(dx, dy)));
   const line = Math.atan2(side * dx, dy) / D;
   const al = Math.acos(Math.min(1, Math.max(-1, (UPPER * UPPER + d * d - FORE * FORE) / (2 * UPPER * d)))) / D;

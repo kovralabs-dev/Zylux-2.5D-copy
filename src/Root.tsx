@@ -16,7 +16,6 @@ import {Eyelash} from './videos/eyelash/Eyelash';
 import {EmuSheet} from './videos/emu-war/EmuSheet';
 import {BunnyCast, BunnySheet} from './videos/napoleon-bunnies/BunnySheet';
 import {MoonSheet} from './videos/moon-hoax/MoonSheet';
-import {MaySheet} from './videos/mailed-may/MaySheet';
 import {MailedMay} from './videos/mailed-may/MailedMay';
 import {DURATION_IN_FRAMES as MAILED_MAY_FRAMES} from './videos/mailed-may/timeline';
 import {MoonHoax} from './videos/moon-hoax/MoonHoax';
@@ -48,7 +47,6 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="moon-hoax" component={MoonHoax} durationInFrames={MOON_HOAX_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="moon-sheet" component={MoonSheet} durationInFrames={60} fps={30} width={1080} height={1920} />
     <Composition id="mailed-may" component={MailedMay} durationInFrames={MAILED_MAY_FRAMES} fps={30} width={1080} height={1920} />
-    <Composition id="may-sheet" component={MaySheet} durationInFrames={60} fps={30} width={1080} height={1920} />
     <Composition id="napoleon-bunnies" component={NapoleonBunnies} durationInFrames={BUNNIES_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="dumbest-wars" component={DumbWars} durationInFrames={DUMB_WARS_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="operation-mincemeat" component={Mincemeat} durationInFrames={MINCEMEAT_FRAMES} fps={30} width={1920} height={1080} />
