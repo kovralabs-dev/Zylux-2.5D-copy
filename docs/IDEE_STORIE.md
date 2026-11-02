@@ -5,7 +5,7 @@ Aggiorna lo stato quando un'idea viene usata.
 
 | # | Storia | Hook | Visivo | Stato |
 |---|---|---|---|---|
-| 1 | **La peste del ballo** (Strasburgo, 1518): una donna inizia a ballare per strada, altre persone si uniscono nei giorni seguenti; le autorità pensano che la cura sia ballare di più, costruiscono un palco e assumono musicisti | "In 1518, doctors prescribed… more dancing." | folla che balla in 3D, musicisti, palco | libera |
+| 1 | **La peste del ballo** (Strasburgo, 1518): una donna inizia a ballare per strada, altre persone si uniscono nei giorni seguenti; le autorità pensano che la cura sia ballare di più, costruiscono un palco e assumono musicisti | "A woman in the street of Strasbourg starts dancing, and she refuses to stop." | folla che balla in 3D, musicisti, palco | script proposto (in attesa della voce) |
 | 2 | **I 10 giorni spariti** (1582): con il calendario gregoriano, dopo il 4 ottobre viene il 15 | "In 1582, ten days just… vanished." | pagine di calendario che volano via, orologi | libera |
 | 3 | **La Grande Guerra degli Emù** (Australia, 1932): soldati con mitragliatrici contro gli emù che devastano i campi; vincono gli emù | "In 1932, an army declared war on birds… and lost." | emù a zig-zag, camion, soldati confusi | fatta (`emu-war`) |
 | 4 | **La defenestrazione di Praga** (1618): tre uomini gettati da una finestra del castello a ~21 m sopravvivono (angeli secondo i cattolici, letame secondo i protestanti); parte la Guerra dei Trent'anni; il segretario Fabricius riceve il titolo "von Hohenfall" | "Three men were thrown out of a castle window… and survived." | castello, caduta in 3D, mucchio di letame | fatta (`window-fall`) |
