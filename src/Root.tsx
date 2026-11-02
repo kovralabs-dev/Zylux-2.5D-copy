@@ -17,6 +17,9 @@ import {EmuSheet} from './videos/emu-war/EmuSheet';
 import {BunnyCast, BunnySheet} from './videos/napoleon-bunnies/BunnySheet';
 import {MoonSheet} from './videos/moon-hoax/MoonSheet';
 import {MailedMay} from './videos/mailed-may/MailedMay';
+import {SpaceSheet} from './lib/space/SpaceSheet';
+import {SpaceHelmet} from './videos/space-helmet/SpaceHelmet';
+import {DURATION_IN_FRAMES as SPACE_HELMET_FRAMES} from './videos/space-helmet/timeline';
 import {DURATION_IN_FRAMES as MAILED_MAY_FRAMES} from './videos/mailed-may/timeline';
 import {MoonHoax} from './videos/moon-hoax/MoonHoax';
 import {DURATION_IN_FRAMES as MOON_HOAX_FRAMES} from './videos/moon-hoax/timeline';
@@ -46,6 +49,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="emu-war" component={EmuWar} durationInFrames={EMU_WAR_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="moon-hoax" component={MoonHoax} durationInFrames={MOON_HOAX_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="moon-sheet" component={MoonSheet} durationInFrames={60} fps={30} width={1080} height={1920} />
+    <Composition id="space-helmet" component={SpaceHelmet} durationInFrames={SPACE_HELMET_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="mailed-may" component={MailedMay} durationInFrames={MAILED_MAY_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="napoleon-bunnies" component={NapoleonBunnies} durationInFrames={BUNNIES_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="dumbest-wars" component={DumbWars} durationInFrames={DUMB_WARS_FRAMES} fps={30} width={1920} height={1080} />
@@ -65,6 +69,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="bunny-sheet" component={BunnySheet} durationInFrames={60} fps={30} width={1080} height={1920} />
     <Composition id="bunny-cast" component={BunnyCast} durationInFrames={60} fps={30} width={1080} height={1920} />
     <Composition id="dw-cast" component={DWCast} durationInFrames={3} fps={30} width={1920} height={1080} />
+    <Composition id="space-sheet" component={SpaceSheet} durationInFrames={6} fps={30} width={1080} height={1920} />
     <Composition id="ww2-sheet" component={WW2Sheet} durationInFrames={3} fps={30} width={1920} height={1080} />
   </>
 );

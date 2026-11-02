@@ -27,7 +27,9 @@ export type WWWho =
   // New York e Città del Capo, 1835 (Short "The Great Moon Hoax")
   | 'herschel' | 'poe' | 'editor' | 'newsboy' | 'nyGent' | 'nyGent2' | 'nyLady' | 'nyLady2' | 'nyWorker'
   // Idaho, 1914 (Short "Mailed May")
-  | 'may' | 'mom1914' | 'dad1914' | 'clerk1914' | 'cousin1914' | 'grandma1914' | 'grandpa1914' | 'postmaster1914' | 'boy1914' | 'girl1914';
+  | 'may' | 'mom1914' | 'dad1914' | 'clerk1914' | 'cousin1914' | 'grandma1914' | 'grandpa1914' | 'postmaster1914' | 'boy1914' | 'girl1914'
+  // la stazione spaziale (Short "Space Helmet")
+  | 'astro' | 'astro2' | 'crewA' | 'crewB' | 'capcom';
 
 type Hair = 'hitler' | 'slick' | 'short' | 'wavy' | 'bald' | 'sides' | 'rolls' | 'messy' | 'forelock' | 'curly' | 'wig' | 'pigtails' | 'bun' | 'none';
 type Hat = 'peak' | 'admiral' | 'navy' | 'navyWhite' | 'saddle' | 'rommel' | 'beret' | 'fedora' | 'panama' | 'flat' | 'brodie' | 'stahl' | 'sailor' | 'slouch' | 'bush' | 'bicorne' | 'bicornePlume' | 'bearskin' | 'tricorne' | 'cap1807'
@@ -176,6 +178,11 @@ export const SPECS: Record<WWWho, Spec> = {
   grandpa1914: {coat: ['#76654f', '#62533f', '#4a3e2f'], brow: '#d9d4cc', browW: 20, hair: 'sides', hairColor: '#e8e4dc', face: ['whiteStache'], collar: 'open', shirt: '#efe6d0', vest: '#9a7a4a', chain: true},
   postmaster1914: {coat: ['#34323a', '#28262d', '#1b1a1f'], brow: '#c9c4ba', browW: 24, hair: 'sides', hairColor: '#cfcac0', face: ['whiteStache'], collar: 'wing', tie: '#1a1a1a', vest: '#4a4048', chain: true, buttons: {color: '#2a2428'}},
   girl1914: {coat: ['#4fa39a', '#3f8a82', '#2e6a64'], brow: '#4a2a18', browW: 15, hair: 'pigtails', hairColor: '#4a2a18', ribbon: '#f07aa0', collar: 'peter', shirt: '#fffaf0', buttons: {color: '#fffaf0'}},
+  astro: {coat: ['#3d4f78', '#2f3f63', '#22304d'], brow: '#2a1a12', browW: 20, hair: 'short', hairColor: '#2a1a12', collar: 'open', shirt: '#3d4f78'},
+  astro2: {coat: ['#3d4f78', '#2f3f63', '#22304d'], brow: '#6a4a2a', browW: 18, hair: 'bald', hairColor: '#6a4a2a', collar: 'open', shirt: '#3d4f78'},
+  crewA: {coat: ['#5a7fa8', '#4a6d94', '#38557a'], brow: '#8a6a3a', browW: 14, hair: 'bun', hairColor: '#d9b56a', collar: 'open', shirt: '#5a7fa8', lips: '#c0605a'},
+  crewB: {coat: ['#3f6a52', '#33583f', '#264430'], brow: '#8a8a8a', browW: 18, hair: 'sides', hairColor: '#a8a8a8', face: ['whiteStache'], collar: 'open', shirt: '#3f6a52'},
+  capcom: {coat: ['#f4f4f0', '#e6e6e0', '#cfcfc8'], brow: '#4a2a18', browW: 18, hair: 'wavy', hairColor: '#5a3a22', face: ['glasses'], collar: 'tie', tie: '#2a3a6a', shirt: '#ffffff', pens: true},
   boy1914: {coat: ['#6f9460', '#5b7f4d', '#46623a'], brow: '#7a5a2a', browW: 16, hair: 'messy', hairColor: '#c9a050', hat: 'flat', hatColor: '#6a5a48', collar: 'open', shirt: '#efe6d0', suspenders: '#5a3820'},
 };
 

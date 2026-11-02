@@ -23,6 +23,9 @@ import {Chick3, HandStamp3, Stamp1914} from '../lib/winter1914/indoor';
 import {Snowfall, WINTER, WinterSky} from '../lib/winter1914/outdoor';
 import {FORM_H, FORM_W, ParcelForm3} from '../lib/winter1914/paper';
 import {MayCoat} from '../videos/mailed-may/ShotsA';
+import {Astronaut, WaterBall} from '../lib/space/Astronaut';
+import {Earth, Stars} from '../lib/space/sky';
+import {Headset} from '../lib/space/rooms';
 
 /* =====================================================================
  * COPERTINE (miniature) degli Short, 1080×1920, nello stile dei canali di storia animata (es. Squire Explains):
@@ -517,6 +520,68 @@ const MailedCover: React.FC<{l1: string; l2: string; ribbon: string}> = ({l1, l2
 export const CoverMailedMay: React.FC = () => <MailedCover l1="THEY MAILED" l2="A KID?!" ribbon="53¢ IN STAMPS · IDAHO 1914" />;
 export const CoverMailedMayB: React.FC = () => <MailedCover l1="SHIPPED AS A" l2="BABY CHICK?!" ribbon="TRUE STORY · IDAHO 1914" />;
 
+/* ---------------------------------------------------------------- SPACE HELMET */
+const SpaceCover: React.FC<{l1: string; l2: string; ribbon: string}> = ({l1, l2, ribbon}) => {
+  const CX = 540;
+  const HY = 1000; // centro del casco
+  const AS = 1.9;
+  return (
+    <AbsoluteFill>
+      <Svg bg="#03050b" filter="saturate(1.25) brightness(1.06) contrast(1.08)">
+        <defs>
+          <radialGradient id="cvShHalo" cx={CX} cy={HY} r={760} gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor="#d8f6ff" stopOpacity={0.95} />
+            <stop offset="0.4" stopColor="#5fd0ff" stopOpacity={0.5} />
+            <stop offset="1" stopColor="#1a6aff" stopOpacity={0} />
+          </radialGradient>
+        </defs>
+        <Stars seed={21} n={260} area={[0, 0, 1080, 1920]} t={1} />
+        <Earth id="cvShE" cx={540} cy={3300} r={2050} t={4} spread={30} />
+        {/* alone e raggi dietro il casco */}
+        <g transform={`translate(${CX} ${HY})`} style={{mixBlendMode: 'screen'}}>
+          {Array.from({length: 22}, (_, i) => <path key={i} d="M 0 0 L -70 -1500 L 70 -1500 Z" transform={`rotate(${i * (360 / 22) + 3})`} fill="#e6f8ff" opacity={i % 2 ? 0.06 : 0.14} />)}
+        </g>
+        <circle cx={CX} cy={HY} r={760} fill="url(#cvShHalo)" />
+        {/* gocce che galleggiano fuori dal casco (anche verso di noi) */}
+        {[[150, 760, 46], [935, 700, 38], [110, 1180, 30], [985, 1150, 54], [880, 1500, 26]].map(([x, y, r], i) => (
+          <WaterBall key={i} x={x} y={y} r={r} t={1.3 + i} seed={i + 30} />
+        ))}
+        <Astronaut x={CX} y={HY} s={AS} t={1.2} expr="surprised" mouthOpen={0.9} look={0} lookY={0.05} water={{a: 1, over: 0.55, t: 1.2, drops: 7}} lights={1} armL={60} elbowL={-80} armR={60} elbowR={-80} gloveL="open" gloveR="open" />
+        {[[200, 960, 1.2], [880, 930, 1.0], [300, 640, 0.8], [780, 610, 0.9]].map(([x, y, sc], i) => (
+          <path key={`s${i}`} d="M 0 -30 L 7 -7 L 30 0 L 7 7 L 0 30 L -7 7 L -30 0 L -7 -7 Z" transform={`translate(${x} ${y}) scale(${sc})`} fill="#fffbe8" />
+        ))}
+        {/* la prova in basso a destra: la lista dell'uscita con il timbro rosso */}
+        <g transform="translate(830 1560) rotate(8)">
+          <rect x={-150} y={-120} width={300} height={250} rx={12} fill="#000" opacity={0.35} transform="translate(10 12)" />
+          <rect x={-150} y={-120} width={300} height={250} rx={12} fill="#f6f1e2" stroke={OUT} strokeWidth={8} />
+          <rect x={-60} y={-138} width={120} height={36} rx={8} fill="#8c96a6" stroke={OUT} strokeWidth={6} />
+          <text x={0} y={-62} textAnchor="middle" fontFamily={FONT_TITLE} fontSize={40} fill="#2f5aa8">EVA</text>
+          {[-30, 0, 30, 60].map((yy) => <rect key={yy} x={-110} y={yy} width={220} height={10} rx={5} fill="#c9c2ae" />)}
+          <g transform="translate(0 30) rotate(-18)">
+            <rect x={-150} y={-46} width={300} height={92} rx={12} fill="none" stroke="#d32a1e" strokeWidth={12} />
+            <text x={0} y={26} textAnchor="middle" fontFamily={FONT_TITLE} fontSize={70} fill="#d32a1e">ABORTED</text>
+          </g>
+        </g>
+        {/* il controllore sconvolto in basso a sinistra, con la cuffia */}
+        <g transform="translate(170 2010) scale(0.85)">
+          <Character who="capcom" expr="surprised" mouthOpen={1} look={0.7} lookY={-0.6} tilt={10} armL={120} elbowL={30} armR={20} onHead={<Headset />} />
+        </g>
+      </Svg>
+      <CoverFX top={0.65} />
+      <CoverTitle l1={l1} l2={l2} />
+      <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0}}>
+        <g transform="translate(540 528) rotate(-2)">
+          <path d="M -430 -46 L 430 -46 L 470 0 L 430 46 L -430 46 L -470 0 Z" fill="#000" opacity={0.35} transform="translate(8 10)" />
+          <path d="M -430 -46 L 430 -46 L 470 0 L 430 46 L -430 46 L -470 0 Z" fill="#d32a1e" stroke={INK} strokeWidth={8} strokeLinejoin="round" />
+          <text x={0} y={18} textAnchor="middle" fontFamily={FONT_TITLE} fontSize={ribbon.length > 24 ? 46 : 54} fill="#fff" letterSpacing={2}>{ribbon}</text>
+        </g>
+      </svg>
+    </AbsoluteFill>
+  );
+};
+export const CoverSpaceHelmet: React.FC = () => <SpaceCover l1="DROWNING" l2="IN SPACE?!" ribbon="TRUE STORY · SPACEWALK" />;
+export const CoverSpaceHelmetB: React.FC = () => <SpaceCover l1="WATER IN" l2="HIS HELMET!" ribbon="HE ALMOST DROWNED IN SPACE" />;
+
 export const COVERS: {id: string; component: React.FC; w?: number; h?: number}[] = [
   {id: 'clock-dream', component: CoverClockDream},
   {id: 'walk-circles', component: CoverWalkCircles},
@@ -529,6 +594,8 @@ export const COVERS: {id: string; component: React.FC; w?: number; h?: number}[]
   {id: 'moon-hoax-b', component: CoverMoonHoaxB},
   {id: 'mailed-may', component: CoverMailedMay},
   {id: 'mailed-may-b', component: CoverMailedMayB},
+  {id: 'space-helmet', component: CoverSpaceHelmet},
+  {id: 'space-helmet-b', component: CoverSpaceHelmetB},
   // video lunghi (16:9)
   {id: 'operation-mincemeat', component: CoverMincemeat, w: 1920, h: 1080},
   {id: 'dumbest-wars', component: CoverDumbWars, w: 1920, h: 1080},
