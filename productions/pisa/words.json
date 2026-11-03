@@ -1,0 +1,1498 @@
+{
+  "language": "en",
+  "duration": 82.556,
+  "words": [
+    {
+      "word": "Engineers",
+      "start": 0.0,
+      "end": 0.78,
+      "probability": 0.82714
+    },
+    {
+      "word": "save",
+      "start": 0.78,
+      "end": 1.34,
+      "probability": 0.55605
+    },
+    {
+      "word": "the",
+      "start": 1.34,
+      "end": 1.68,
+      "probability": 0.99713
+    },
+    {
+      "word": "Leaning",
+      "start": 1.68,
+      "end": 2.08,
+      "probability": 0.84984
+    },
+    {
+      "word": "Tower",
+      "start": 2.08,
+      "end": 2.36,
+      "probability": 0.97296
+    },
+    {
+      "word": "of",
+      "start": 2.36,
+      "end": 2.7,
+      "probability": 0.99015
+    },
+    {
+      "word": "Pisa",
+      "start": 2.7,
+      "end": 2.88,
+      "probability": 0.96294
+    },
+    {
+      "word": "by",
+      "start": 2.88,
+      "end": 3.34,
+      "probability": 0.97331
+    },
+    {
+      "word": "digging",
+      "start": 3.34,
+      "end": 3.64,
+      "probability": 0.994
+    },
+    {
+      "word": "the",
+      "start": 3.64,
+      "end": 3.88,
+      "probability": 0.98078
+    },
+    {
+      "word": "dirt",
+      "start": 3.88,
+      "end": 4.06,
+      "probability": 0.99912
+    },
+    {
+      "word": "out",
+      "start": 4.06,
+      "end": 4.32,
+      "probability": 0.98209
+    },
+    {
+      "word": "from",
+      "start": 4.32,
+      "end": 4.58,
+      "probability": 0.99026
+    },
+    {
+      "word": "under",
+      "start": 4.58,
+      "end": 4.94,
+      "probability": 0.98857
+    },
+    {
+      "word": "it.",
+      "start": 4.94,
+      "end": 5.22,
+      "probability": 0.99404
+    },
+    {
+      "word": "It's",
+      "start": 5.86,
+      "end": 6.08,
+      "probability": 0.96408
+    },
+    {
+      "word": "1173,",
+      "start": 6.08,
+      "end": 6.98,
+      "probability": 0.92931
+    },
+    {
+      "word": "and",
+      "start": 7.36,
+      "end": 7.46,
+      "probability": 0.99674
+    },
+    {
+      "word": "Proud",
+      "start": 7.46,
+      "end": 7.86,
+      "probability": 0.52982
+    },
+    {
+      "word": "Pisa",
+      "start": 7.86,
+      "end": 8.28,
+      "probability": 0.98816
+    },
+    {
+      "word": "is",
+      "start": 8.28,
+      "end": 8.5,
+      "probability": 0.99744
+    },
+    {
+      "word": "building",
+      "start": 8.5,
+      "end": 8.76,
+      "probability": 0.99904
+    },
+    {
+      "word": "a",
+      "start": 8.76,
+      "end": 9.0,
+      "probability": 0.99754
+    },
+    {
+      "word": "marble",
+      "start": 9.0,
+      "end": 9.42,
+      "probability": 0.94802
+    },
+    {
+      "word": "bell",
+      "start": 9.42,
+      "end": 9.68,
+      "probability": 0.98513
+    },
+    {
+      "word": "tower.",
+      "start": 9.68,
+      "end": 10.0,
+      "probability": 0.99331
+    },
+    {
+      "word": "A",
+      "start": 10.4,
+      "end": 10.54,
+      "probability": 0.99079
+    },
+    {
+      "word": "few",
+      "start": 10.54,
+      "end": 10.66,
+      "probability": 0.99972
+    },
+    {
+      "word": "floors",
+      "start": 10.66,
+      "end": 10.88,
+      "probability": 0.99968
+    },
+    {
+      "word": "up,",
+      "start": 10.88,
+      "end": 11.16,
+      "probability": 0.99885
+    },
+    {
+      "word": "one",
+      "start": 11.5,
+      "end": 11.68,
+      "probability": 0.99449
+    },
+    {
+      "word": "side",
+      "start": 11.68,
+      "end": 12.04,
+      "probability": 0.99736
+    },
+    {
+      "word": "starts",
+      "start": 12.04,
+      "end": 12.46,
+      "probability": 0.95517
+    },
+    {
+      "word": "sinking",
+      "start": 12.46,
+      "end": 13.14,
+      "probability": 0.9803
+    },
+    {
+      "word": "into",
+      "start": 13.14,
+      "end": 13.66,
+      "probability": 0.98029
+    },
+    {
+      "word": "soft",
+      "start": 13.66,
+      "end": 13.98,
+      "probability": 0.99284
+    },
+    {
+      "word": "clay.",
+      "start": 13.98,
+      "end": 14.34,
+      "probability": 0.99628
+    },
+    {
+      "word": "So",
+      "start": 14.68,
+      "end": 14.86,
+      "probability": 0.97901
+    },
+    {
+      "word": "the",
+      "start": 14.86,
+      "end": 14.94,
+      "probability": 0.87283
+    },
+    {
+      "word": "builders",
+      "start": 14.94,
+      "end": 15.14,
+      "probability": 0.37135
+    },
+    {
+      "word": "cheat",
+      "start": 15.14,
+      "end": 15.46,
+      "probability": 0.98637
+    },
+    {
+      "word": "with",
+      "start": 15.46,
+      "end": 15.86,
+      "probability": 0.57688
+    },
+    {
+      "word": "taller",
+      "start": 15.86,
+      "end": 16.46,
+      "probability": 0.99025
+    },
+    {
+      "word": "floors",
+      "start": 16.46,
+      "end": 16.94,
+      "probability": 0.99855
+    },
+    {
+      "word": "on",
+      "start": 16.94,
+      "end": 17.28,
+      "probability": 0.99655
+    },
+    {
+      "word": "the",
+      "start": 17.28,
+      "end": 17.42,
+      "probability": 0.99876
+    },
+    {
+      "word": "low",
+      "start": 17.42,
+      "end": 17.62,
+      "probability": 0.99723
+    },
+    {
+      "word": "side.",
+      "start": 17.62,
+      "end": 17.96,
+      "probability": 0.99405
+    },
+    {
+      "word": "Now",
+      "start": 18.44,
+      "end": 18.66,
+      "probability": 0.99692
+    },
+    {
+      "word": "it's",
+      "start": 18.66,
+      "end": 19.14,
+      "probability": 0.81358
+    },
+    {
+      "word": "leaning",
+      "start": 19.14,
+      "end": 19.42,
+      "probability": 0.99082
+    },
+    {
+      "word": "and",
+      "start": 19.42,
+      "end": 19.8,
+      "probability": 0.9868
+    },
+    {
+      "word": "curved",
+      "start": 19.8,
+      "end": 20.12,
+      "probability": 0.99
+    },
+    {
+      "word": "like",
+      "start": 20.12,
+      "end": 20.36,
+      "probability": 0.98112
+    },
+    {
+      "word": "a",
+      "start": 20.36,
+      "end": 20.46,
+      "probability": 0.99777
+    },
+    {
+      "word": "banana.",
+      "start": 20.46,
+      "end": 20.7,
+      "probability": 0.9982
+    },
+    {
+      "word": "In",
+      "start": 21.46,
+      "end": 21.62,
+      "probability": 0.99486
+    },
+    {
+      "word": "1838,",
+      "start": 21.62,
+      "end": 22.32,
+      "probability": 0.99604
+    },
+    {
+      "word": "an",
+      "start": 22.64,
+      "end": 22.7,
+      "probability": 0.99132
+    },
+    {
+      "word": "architect",
+      "start": 22.7,
+      "end": 23.0,
+      "probability": 0.99357
+    },
+    {
+      "word": "digs",
+      "start": 23.0,
+      "end": 23.44,
+      "probability": 0.99242
+    },
+    {
+      "word": "a",
+      "start": 23.44,
+      "end": 23.62,
+      "probability": 0.99628
+    },
+    {
+      "word": "walkway",
+      "start": 23.62,
+      "end": 24.0,
+      "probability": 0.99269
+    },
+    {
+      "word": "around",
+      "start": 24.0,
+      "end": 24.28,
+      "probability": 0.99863
+    },
+    {
+      "word": "it,",
+      "start": 24.28,
+      "end": 24.58,
+      "probability": 0.99275
+    },
+    {
+      "word": "hits",
+      "start": 24.7,
+      "end": 24.9,
+      "probability": 0.96506
+    },
+    {
+      "word": "groundwater,",
+      "start": 24.9,
+      "end": 25.34,
+      "probability": 0.83678
+    },
+    {
+      "word": "and",
+      "start": 25.72,
+      "end": 25.88,
+      "probability": 0.9987
+    },
+    {
+      "word": "it",
+      "start": 25.88,
+      "end": 26.0,
+      "probability": 0.9893
+    },
+    {
+      "word": "leans",
+      "start": 26.0,
+      "end": 26.44,
+      "probability": 0.9928
+    },
+    {
+      "word": "more.",
+      "start": 26.44,
+      "end": 27.12,
+      "probability": 0.99264
+    },
+    {
+      "word": "In",
+      "start": 27.86,
+      "end": 28.12,
+      "probability": 0.70152
+    },
+    {
+      "word": "the",
+      "start": 28.12,
+      "end": 28.24,
+      "probability": 0.99374
+    },
+    {
+      "word": "1930s,",
+      "start": 28.24,
+      "end": 29.1,
+      "probability": 0.90604
+    },
+    {
+      "word": "workers",
+      "start": 29.28,
+      "end": 29.44,
+      "probability": 0.99377
+    },
+    {
+      "word": "pump",
+      "start": 29.44,
+      "end": 29.76,
+      "probability": 0.86978
+    },
+    {
+      "word": "80",
+      "start": 29.76,
+      "end": 30.2,
+      "probability": 0.91308
+    },
+    {
+      "word": "tons",
+      "start": 30.2,
+      "end": 30.52,
+      "probability": 0.91665
+    },
+    {
+      "word": "of",
+      "start": 30.52,
+      "end": 30.7,
+      "probability": 0.99469
+    },
+    {
+      "word": "cement",
+      "start": 30.7,
+      "end": 31.0,
+      "probability": 0.99876
+    },
+    {
+      "word": "into",
+      "start": 31.0,
+      "end": 31.28,
+      "probability": 0.99057
+    },
+    {
+      "word": "the",
+      "start": 31.28,
+      "end": 31.38,
+      "probability": 0.99612
+    },
+    {
+      "word": "foundation.",
+      "start": 31.38,
+      "end": 31.74,
+      "probability": 0.98518
+    },
+    {
+      "word": "It",
+      "start": 32.3,
+      "end": 32.32,
+      "probability": 0.97893
+    },
+    {
+      "word": "leans",
+      "start": 32.32,
+      "end": 32.86,
+      "probability": 0.99102
+    },
+    {
+      "word": "more.",
+      "start": 32.86,
+      "end": 33.52,
+      "probability": 0.79886
+    },
+    {
+      "word": "Engineers",
+      "start": 34.5,
+      "end": 34.72,
+      "probability": 0.66428
+    },
+    {
+      "word": "stack",
+      "start": 34.72,
+      "end": 35.16,
+      "probability": 0.98137
+    },
+    {
+      "word": "600",
+      "start": 35.16,
+      "end": 35.74,
+      "probability": 0.98756
+    },
+    {
+      "word": "tons",
+      "start": 35.74,
+      "end": 36.08,
+      "probability": 0.99636
+    },
+    {
+      "word": "of",
+      "start": 36.08,
+      "end": 36.28,
+      "probability": 0.9983
+    },
+    {
+      "word": "lead",
+      "start": 36.28,
+      "end": 36.42,
+      "probability": 0.99287
+    },
+    {
+      "word": "on",
+      "start": 36.42,
+      "end": 36.64,
+      "probability": 0.99789
+    },
+    {
+      "word": "the",
+      "start": 36.64,
+      "end": 36.74,
+      "probability": 0.999
+    },
+    {
+      "word": "high",
+      "start": 36.74,
+      "end": 37.0,
+      "probability": 0.99755
+    },
+    {
+      "word": "side,",
+      "start": 37.0,
+      "end": 37.3,
+      "probability": 0.98975
+    },
+    {
+      "word": "and",
+      "start": 37.64,
+      "end": 37.8,
+      "probability": 0.99108
+    },
+    {
+      "word": "it",
+      "start": 37.8,
+      "end": 37.92,
+      "probability": 0.99683
+    },
+    {
+      "word": "finally",
+      "start": 37.92,
+      "end": 38.4,
+      "probability": 0.98921
+    },
+    {
+      "word": "leans",
+      "start": 38.4,
+      "end": 39.02,
+      "probability": 0.99891
+    },
+    {
+      "word": "back.",
+      "start": 39.02,
+      "end": 39.36,
+      "probability": 0.99953
+    },
+    {
+      "word": "But",
+      "start": 39.76,
+      "end": 39.92,
+      "probability": 0.98949
+    },
+    {
+      "word": "the",
+      "start": 39.92,
+      "end": 40.08,
+      "probability": 0.97586
+    },
+    {
+      "word": "lead",
+      "start": 40.08,
+      "end": 40.36,
+      "probability": 0.99606
+    },
+    {
+      "word": "is",
+      "start": 40.36,
+      "end": 40.74,
+      "probability": 0.99812
+    },
+    {
+      "word": "ugly,",
+      "start": 40.74,
+      "end": 41.18,
+      "probability": 0.99524
+    },
+    {
+      "word": "so",
+      "start": 41.42,
+      "end": 41.72,
+      "probability": 0.99645
+    },
+    {
+      "word": "they",
+      "start": 41.72,
+      "end": 41.9,
+      "probability": 0.98801
+    },
+    {
+      "word": "try",
+      "start": 41.9,
+      "end": 42.16,
+      "probability": 0.99655
+    },
+    {
+      "word": "hidden",
+      "start": 42.16,
+      "end": 42.44,
+      "probability": 0.97646
+    },
+    {
+      "word": "steel",
+      "start": 42.44,
+      "end": 42.74,
+      "probability": 0.99033
+    },
+    {
+      "word": "cables",
+      "start": 42.74,
+      "end": 43.16,
+      "probability": 0.9927
+    },
+    {
+      "word": "instead.",
+      "start": 43.16,
+      "end": 43.52,
+      "probability": 0.98778
+    },
+    {
+      "word": "They",
+      "start": 44.06,
+      "end": 44.24,
+      "probability": 0.9947
+    },
+    {
+      "word": "dig",
+      "start": 44.24,
+      "end": 44.38,
+      "probability": 0.99865
+    },
+    {
+      "word": "on",
+      "start": 44.38,
+      "end": 44.52,
+      "probability": 0.99636
+    },
+    {
+      "word": "the",
+      "start": 44.52,
+      "end": 44.64,
+      "probability": 0.99885
+    },
+    {
+      "word": "low",
+      "start": 44.64,
+      "end": 44.78,
+      "probability": 0.99891
+    },
+    {
+      "word": "side,",
+      "start": 44.78,
+      "end": 45.06,
+      "probability": 0.99593
+    },
+    {
+      "word": "and",
+      "start": 45.34,
+      "end": 45.52,
+      "probability": 0.99797
+    },
+    {
+      "word": "it",
+      "start": 45.52,
+      "end": 45.66,
+      "probability": 0.99649
+    },
+    {
+      "word": "tips",
+      "start": 45.66,
+      "end": 45.92,
+      "probability": 0.99667
+    },
+    {
+      "word": "as",
+      "start": 45.92,
+      "end": 46.16,
+      "probability": 0.99638
+    },
+    {
+      "word": "much",
+      "start": 46.16,
+      "end": 46.4,
+      "probability": 0.99921
+    },
+    {
+      "word": "in",
+      "start": 46.4,
+      "end": 46.66,
+      "probability": 0.99127
+    },
+    {
+      "word": "two",
+      "start": 46.66,
+      "end": 46.94,
+      "probability": 0.94362
+    },
+    {
+      "word": "days",
+      "start": 46.94,
+      "end": 47.18,
+      "probability": 0.99918
+    },
+    {
+      "word": "as",
+      "start": 47.18,
+      "end": 47.48,
+      "probability": 0.99104
+    },
+    {
+      "word": "it",
+      "start": 47.48,
+      "end": 47.6,
+      "probability": 0.99848
+    },
+    {
+      "word": "used",
+      "start": 47.6,
+      "end": 47.86,
+      "probability": 0.99792
+    },
+    {
+      "word": "to",
+      "start": 47.86,
+      "end": 48.12,
+      "probability": 0.99764
+    },
+    {
+      "word": "in",
+      "start": 48.12,
+      "end": 48.3,
+      "probability": 0.99573
+    },
+    {
+      "word": "a",
+      "start": 48.3,
+      "end": 48.5,
+      "probability": 0.99779
+    },
+    {
+      "word": "year.",
+      "start": 48.5,
+      "end": 48.82,
+      "probability": 0.99918
+    },
+    {
+      "word": "Luckily,",
+      "start": 49.62,
+      "end": 49.86,
+      "probability": 0.98821
+    },
+    {
+      "word": "they",
+      "start": 50.02,
+      "end": 50.16,
+      "probability": 0.99758
+    },
+    {
+      "word": "had",
+      "start": 50.16,
+      "end": 50.38,
+      "probability": 0.99174
+    },
+    {
+      "word": "more",
+      "start": 50.38,
+      "end": 50.58,
+      "probability": 0.9992
+    },
+    {
+      "word": "lead.",
+      "start": 50.58,
+      "end": 50.82,
+      "probability": 0.99802
+    },
+    {
+      "word": "Unluckily,",
+      "start": 51.46,
+      "end": 51.98,
+      "probability": 0.9785
+    },
+    {
+      "word": "the",
+      "start": 52.38,
+      "end": 52.58,
+      "probability": 0.99633
+    },
+    {
+      "word": "whole",
+      "start": 52.58,
+      "end": 52.78,
+      "probability": 0.99798
+    },
+    {
+      "word": "point",
+      "start": 52.78,
+      "end": 53.08,
+      "probability": 0.99924
+    },
+    {
+      "word": "was",
+      "start": 53.08,
+      "end": 53.3,
+      "probability": 0.9984
+    },
+    {
+      "word": "getting",
+      "start": 53.3,
+      "end": 53.6,
+      "probability": 0.9975
+    },
+    {
+      "word": "rid",
+      "start": 53.6,
+      "end": 53.98,
+      "probability": 0.99929
+    },
+    {
+      "word": "of",
+      "start": 53.98,
+      "end": 54.26,
+      "probability": 0.99872
+    },
+    {
+      "word": "the",
+      "start": 54.26,
+      "end": 54.42,
+      "probability": 0.99433
+    },
+    {
+      "word": "lead.",
+      "start": 54.42,
+      "end": 54.64,
+      "probability": 0.99808
+    },
+    {
+      "word": "You",
+      "start": 54.64,
+      "end": 55.18,
+      "probability": 0.95435
+    },
+    {
+      "word": "see,",
+      "start": 55.18,
+      "end": 55.38,
+      "probability": 0.99804
+    },
+    {
+      "word": "the",
+      "start": 55.58,
+      "end": 55.62,
+      "probability": 0.99567
+    },
+    {
+      "word": "more",
+      "start": 55.62,
+      "end": 55.82,
+      "probability": 0.99854
+    },
+    {
+      "word": "16",
+      "start": 55.82,
+      "end": 56.38,
+      "probability": 0.8828
+    },
+    {
+      "word": ",000",
+      "start": 56.38,
+      "end": 56.94,
+      "probability": 0.94716
+    },
+    {
+      "word": "tons",
+      "start": 56.94,
+      "end": 57.16,
+      "probability": 0.87326
+    },
+    {
+      "word": "lean",
+      "start": 57.16,
+      "end": 57.52,
+      "probability": 0.99462
+    },
+    {
+      "word": "on",
+      "start": 57.52,
+      "end": 57.78,
+      "probability": 0.9983
+    },
+    {
+      "word": "soft",
+      "start": 57.78,
+      "end": 58.1,
+      "probability": 0.98986
+    },
+    {
+      "word": "clay,",
+      "start": 58.1,
+      "end": 58.42,
+      "probability": 0.97996
+    },
+    {
+      "word": "the",
+      "start": 58.74,
+      "end": 58.92,
+      "probability": 0.99752
+    },
+    {
+      "word": "more",
+      "start": 58.92,
+      "end": 59.2,
+      "probability": 0.99606
+    },
+    {
+      "word": "the",
+      "start": 59.2,
+      "end": 59.5,
+      "probability": 0.96337
+    },
+    {
+      "word": "low",
+      "start": 59.5,
+      "end": 59.8,
+      "probability": 0.98009
+    },
+    {
+      "word": "side",
+      "start": 59.8,
+      "end": 60.06,
+      "probability": 0.83497
+    },
+    {
+      "word": "sinks.",
+      "start": 60.06,
+      "end": 60.4,
+      "probability": 0.99224
+    },
+    {
+      "word": "Ever",
+      "start": 61.06,
+      "end": 61.26,
+      "probability": 0.99268
+    },
+    {
+      "word": "fixed",
+      "start": 61.26,
+      "end": 61.48,
+      "probability": 0.94829
+    },
+    {
+      "word": "a",
+      "start": 61.48,
+      "end": 61.64,
+      "probability": 0.99663
+    },
+    {
+      "word": "wobbly",
+      "start": 61.64,
+      "end": 61.9,
+      "probability": 0.99556
+    },
+    {
+      "word": "table?",
+      "start": 61.9,
+      "end": 62.1,
+      "probability": 0.99823
+    },
+    {
+      "word": "Don't",
+      "start": 62.64,
+      "end": 62.9,
+      "probability": 0.99238
+    },
+    {
+      "word": "prop",
+      "start": 62.9,
+      "end": 63.12,
+      "probability": 0.99771
+    },
+    {
+      "word": "up",
+      "start": 63.12,
+      "end": 63.32,
+      "probability": 0.99427
+    },
+    {
+      "word": "the",
+      "start": 63.32,
+      "end": 63.52,
+      "probability": 0.98943
+    },
+    {
+      "word": "short",
+      "start": 63.52,
+      "end": 63.74,
+      "probability": 0.99693
+    },
+    {
+      "word": "leg.",
+      "start": 63.74,
+      "end": 64.02,
+      "probability": 0.95677
+    },
+    {
+      "word": "Trim",
+      "start": 64.5,
+      "end": 64.62,
+      "probability": 0.9787
+    },
+    {
+      "word": "the",
+      "start": 64.62,
+      "end": 64.82,
+      "probability": 0.9976
+    },
+    {
+      "word": "long",
+      "start": 64.82,
+      "end": 65.1,
+      "probability": 0.99682
+    },
+    {
+      "word": "one.",
+      "start": 65.1,
+      "end": 65.34,
+      "probability": 0.99727
+    },
+    {
+      "word": "So",
+      "start": 65.76,
+      "end": 65.96,
+      "probability": 0.98728
+    },
+    {
+      "word": "they",
+      "start": 65.96,
+      "end": 66.1,
+      "probability": 0.8515
+    },
+    {
+      "word": "drilled",
+      "start": 66.1,
+      "end": 66.32,
+      "probability": 0.99543
+    },
+    {
+      "word": "under",
+      "start": 66.32,
+      "end": 66.58,
+      "probability": 0.992
+    },
+    {
+      "word": "the",
+      "start": 66.58,
+      "end": 66.72,
+      "probability": 0.99842
+    },
+    {
+      "word": "high",
+      "start": 66.72,
+      "end": 66.92,
+      "probability": 0.99442
+    },
+    {
+      "word": "side",
+      "start": 66.92,
+      "end": 67.14,
+      "probability": 0.96611
+    },
+    {
+      "word": "and",
+      "start": 67.14,
+      "end": 67.4,
+      "probability": 0.92364
+    },
+    {
+      "word": "pulled",
+      "start": 67.4,
+      "end": 67.66,
+      "probability": 0.99641
+    },
+    {
+      "word": "out",
+      "start": 67.66,
+      "end": 67.84,
+      "probability": 0.99558
+    },
+    {
+      "word": "dirt,",
+      "start": 67.84,
+      "end": 68.12,
+      "probability": 0.9992
+    },
+    {
+      "word": "one",
+      "start": 68.52,
+      "end": 68.88,
+      "probability": 0.99251
+    },
+    {
+      "word": "bucket",
+      "start": 68.88,
+      "end": 69.22,
+      "probability": 0.99969
+    },
+    {
+      "word": "at",
+      "start": 69.22,
+      "end": 69.46,
+      "probability": 0.99908
+    },
+    {
+      "word": "a",
+      "start": 69.46,
+      "end": 69.58,
+      "probability": 0.98953
+    },
+    {
+      "word": "time.",
+      "start": 69.58,
+      "end": 69.8,
+      "probability": 0.99979
+    },
+    {
+      "word": "In",
+      "start": 70.12,
+      "end": 70.26,
+      "probability": 0.99805
+    },
+    {
+      "word": "2008,",
+      "start": 70.26,
+      "end": 70.82,
+      "probability": 0.99784
+    },
+    {
+      "word": "engineers",
+      "start": 71.34,
+      "end": 71.52,
+      "probability": 0.996
+    },
+    {
+      "word": "declared",
+      "start": 71.52,
+      "end": 72.06,
+      "probability": 0.99815
+    },
+    {
+      "word": "it",
+      "start": 72.06,
+      "end": 72.22,
+      "probability": 0.98746
+    },
+    {
+      "word": "stable",
+      "start": 72.22,
+      "end": 72.5,
+      "probability": 0.99702
+    },
+    {
+      "word": "for",
+      "start": 72.5,
+      "end": 72.74,
+      "probability": 0.99703
+    },
+    {
+      "word": "at",
+      "start": 72.74,
+      "end": 72.86,
+      "probability": 0.99675
+    },
+    {
+      "word": "least",
+      "start": 72.86,
+      "end": 73.16,
+      "probability": 0.99917
+    },
+    {
+      "word": "200",
+      "start": 73.16,
+      "end": 73.72,
+      "probability": 0.96362
+    },
+    {
+      "word": "years.",
+      "start": 73.72,
+      "end": 74.28,
+      "probability": 0.99833
+    },
+    {
+      "word": "800",
+      "start": 74.86,
+      "end": 75.26,
+      "probability": 0.88628
+    },
+    {
+      "word": "years",
+      "start": 75.26,
+      "end": 75.88,
+      "probability": 0.99696
+    },
+    {
+      "word": "later,",
+      "start": 75.88,
+      "end": 76.24,
+      "probability": 0.99902
+    },
+    {
+      "word": "they",
+      "start": 76.4,
+      "end": 76.6,
+      "probability": 0.9974
+    },
+    {
+      "word": "finally",
+      "start": 76.6,
+      "end": 77.1,
+      "probability": 0.97869
+    },
+    {
+      "word": "could",
+      "start": 77.1,
+      "end": 77.54,
+      "probability": 0.99707
+    },
+    {
+      "word": "straighten",
+      "start": 77.54,
+      "end": 77.96,
+      "probability": 0.99803
+    },
+    {
+      "word": "it.",
+      "start": 77.96,
+      "end": 78.1,
+      "probability": 0.99593
+    },
+    {
+      "word": "They",
+      "start": 78.48,
+      "end": 78.66,
+      "probability": 0.99464
+    },
+    {
+      "word": "stopped",
+      "start": 78.66,
+      "end": 78.88,
+      "probability": 0.99713
+    },
+    {
+      "word": "at",
+      "start": 78.88,
+      "end": 79.1,
+      "probability": 0.99607
+    },
+    {
+      "word": "10%.",
+      "start": 79.1,
+      "end": 79.9,
+      "probability": 0.85004
+    },
+    {
+      "word": "Nobody",
+      "start": 79.9,
+      "end": 80.32,
+      "probability": 0.992
+    },
+    {
+      "word": "flies",
+      "start": 80.32,
+      "end": 80.62,
+      "probability": 0.98996
+    },
+    {
+      "word": "to",
+      "start": 80.62,
+      "end": 80.8,
+      "probability": 0.99603
+    },
+    {
+      "word": "Italy",
+      "start": 80.8,
+      "end": 81.02,
+      "probability": 0.99803
+    },
+    {
+      "word": "to",
+      "start": 81.02,
+      "end": 81.24,
+      "probability": 0.99775
+    },
+    {
+      "word": "hold",
+      "start": 81.24,
+      "end": 81.38,
+      "probability": 0.99837
+    },
+    {
+      "word": "up",
+      "start": 81.38,
+      "end": 81.52,
+      "probability": 0.99605
+    },
+    {
+      "word": "a",
+      "start": 81.52,
+      "end": 81.64,
+      "probability": 0.99843
+    },
+    {
+      "word": "straight",
+      "start": 81.64,
+      "end": 81.92,
+      "probability": 0.98766
+    },
+    {
+      "word": "tower.",
+      "start": 81.92,
+      "end": 82.16,
+      "probability": 0.98151
+    }
+  ],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 5.22,
+      "text": "Engineers save the Leaning Tower of Pisa by digging the dirt out from under it."
+    },
+    {
+      "start": 5.86,
+      "end": 10.0,
+      "text": "It's 1173, and Proud Pisa is building a marble bell tower."
+    },
+    {
+      "start": 10.4,
+      "end": 14.34,
+      "text": "A few floors up, one side starts sinking into soft clay."
+    },
+    {
+      "start": 14.68,
+      "end": 17.96,
+      "text": "So the builders cheat with taller floors on the low side."
+    },
+    {
+      "start": 18.44,
+      "end": 20.7,
+      "text": "Now it's leaning and curved like a banana."
+    },
+    {
+      "start": 21.46,
+      "end": 27.12,
+      "text": "In 1838, an architect digs a walkway around it, hits groundwater, and it leans more."
+    },
+    {
+      "start": 27.86,
+      "end": 31.74,
+      "text": "In the 1930s, workers pump 80 tons of cement into the foundation."
+    },
+    {
+      "start": 32.3,
+      "end": 33.52,
+      "text": "It leans more."
+    },
+    {
+      "start": 34.5,
+      "end": 39.36,
+      "text": "Engineers stack 600 tons of lead on the high side, and it finally leans back."
+    },
+    {
+      "start": 39.76,
+      "end": 43.52,
+      "text": "But the lead is ugly, so they try hidden steel cables instead."
+    },
+    {
+      "start": 44.06,
+      "end": 48.82,
+      "text": "They dig on the low side, and it tips as much in two days as it used to in a year."
+    },
+    {
+      "start": 49.62,
+      "end": 50.82,
+      "text": "Luckily, they had more lead."
+    },
+    {
+      "start": 51.46,
+      "end": 54.64,
+      "text": "Unluckily, the whole point was getting rid of the lead."
+    },
+    {
+      "start": 54.64,
+      "end": 60.4,
+      "text": "You see, the more 16,000 tons lean on soft clay, the more the low side sinks."
+    },
+    {
+      "start": 61.06,
+      "end": 62.1,
+      "text": "Ever fixed a wobbly table?"
+    },
+    {
+      "start": 62.64,
+      "end": 64.02,
+      "text": "Don't prop up the short leg."
+    },
+    {
+      "start": 64.5,
+      "end": 65.34,
+      "text": "Trim the long one."
+    },
+    {
+      "start": 65.76,
+      "end": 69.8,
+      "text": "So they drilled under the high side and pulled out dirt, one bucket at a time."
+    },
+    {
+      "start": 70.12,
+      "end": 74.28,
+      "text": "In 2008, engineers declared it stable for at least 200 years."
+    },
+    {
+      "start": 74.86,
+      "end": 78.1,
+      "text": "800 years later, they finally could straighten it."
+    },
+    {
+      "start": 78.48,
+      "end": 79.9,
+      "text": "They stopped at 10%."
+    },
+    {
+      "start": 79.9,
+      "end": 82.16,
+      "text": "Nobody flies to Italy to hold up a straight tower."
+    }
+  ]
+}

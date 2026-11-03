@@ -188,3 +188,7 @@ Video giudicato buono nel complesso e tenuto così, ma:
 - Le modifiche solo audio non richiedono un nuovo render: rifai il mix e rimontalo sul video già fatto (~10–15 min).
 - **Master audio:** `tools/remux.sh` usa `tools/master_audio.py` (guadagno → limitatore con sovracampionamento 4x → AAC 320k), che ripete finché il file FINALE è a -14 LUFS ±0,2 con picco reale ≤ -1 dBTP misurato dopo la codifica. Il vecchio loudnorm in un solo passaggio dava picchi fino a +0,1 dBTP dopo l'AAC.
 - Livelli degli effetti di riferimento (stems.py, con la voce a ~ -18/-19 LUFS): transizioni ~ -25, oggetti ~ -25/-26, impatti ~ -28 LUFS; musica ~10 dB sotto la voce.
+
+## Torre di Pisa · Short 2.5D
+
+Consegnato il 3 novembre 2026. Il progetto Remotion indipendente si trova in `productions/pisa`. Durata 82,57 s, cast Zylux, torre a logge con inclinazione animata e sezioni del terreno per distinguere il lato alto dal lato basso. Il WAV fornito rimane a velocità originale. Master finale −14,1 LUFS e −1,4 dBTP. Due copertine e cinque tracce separate per CapCut.

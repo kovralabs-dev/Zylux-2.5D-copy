@@ -37,3 +37,7 @@ Già realizzati: Clock Dream, Walk in Circles, The Pig on Trial (processo al mai
 
 Durate stimate da proporre: Mincemeat e Torre Eiffel 10–12 min, Guerra del Maiale 8–10, Onoda ~10, Norton ~8.
 Struttura dei lunghi: si parte dal momento più assurdo, mini colpo di scena ogni 60–90 s, un "debito" aperto all'inizio e pagato alla fine, capitoli brevi, 2–3 momenti 3D.
+
+## Altri Short realizzati
+
+- **Torre di Pisa** — completato il 3 novembre 2026, su voice-over fornito. Il salvataggio per sottoescavazione e la correzione parziale della pendenza. Progetto `productions/pisa`.
