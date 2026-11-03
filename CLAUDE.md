@@ -139,6 +139,7 @@ tools/                    pipeline (vedi sotto); tools/music/<id>.py = colonna s
 
 ## Pipeline per un NUOVO Short
 **Manuale completo passo per passo (storyboard, regole fisiche, controlli, audio, consegna, lezioni dai feedback): `docs/COME_FARE_I_VIDEO.md`. Leggilo prima di iniziare un video.**
+**Skill completa e autosufficiente (per altre chat o altre IA): `.claude/skills/zylux-video/SKILL.md`** (script, animazione, camera, transizioni, sottotitoli, musica, SFX, controlli, render, CapCut, copertina, consegna).
 Ambiente: `npm install` e `python3 -m venv .venv && .venv/bin/pip install faster-whisper numpy scipy`.
 1. Script: dallo all'utente (vedi sopra) e aspetta il WAV. Nel frattempo puoi già lavorare: `.venv/bin/python tools/estimate_words.py <id>` crea tempi stimati e una voce muta; quando arriva il WAV, `transcribe.py` riallinea tutto da solo (i cue sono parole, non secondi).
 2. Crea `src/videos/<id>/` copiando `clock-dream` come modello. Metti `script.txt` e `public/videos/<id>/voice.wav`.
